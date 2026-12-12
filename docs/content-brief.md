@@ -75,3 +75,4 @@ refined, not flashy, not gloomy, silky steam.
 1. Logo: SVG files for all five variants, clear space and minimum size. Fonts arrived 2026-12-12 (architecture §5.3), but the serif used for "A HERITAGE JOURNEY" is not among them: which font is it? The supplied Great Vibes file is an old version without Vietnamese: please re-check any Vietnamese text set with it in the artwork. The identity lockup is **EN + VI only**: is a Thai version planned, or does Thai appear only in the site UI? May the organiser block (national emblem + names) appear on the website?
 2. Illustrator: commissioned or in-house, and the number of illustrations per dish.
 3. Is the English language final or provisional, and should the default for unknown browsers be English?
+4. **Phở gà** is not in the book: please send its text and sources. Until then the site shows a neutral sensory description with no historical claims (content-flow §2, chapter 4).

@@ -12,17 +12,20 @@
  *   0.430–0.540  page turn → spread 2   (narrow: the view follows the leaf to the left, bridge page)
  *   0.555–0.655  the book flattens, the camera frames spread 2 (narrow: the bridge page) straight on
  *   0.655–0.800  hold on the bridge text, to be read
- *   0.800–0.930  zoom / pan into the right (map) page until it fills the viewport, then hold
+ *   0.800–0.930  moderate zoom while the map page slides onto the live map's mainland (left of centre on
+ *                desktop), measured in the next section (MapAlign, mapAlign.ts)
+ *   0.830–0.960  the book around the printed map dissolves into the cream (`--trim`), then hold
  *
  * The section is TOTAL_SVH + 100svh tall (bookTimeline.ts): the book timeline runs over the first
- * SCROLL_SVH of scroll, then EXIT_SVH dissolves the stage into the next section held underneath.
+ * SCROLL_SVH of scroll, then EXIT_SVH hands over to the next section, settled underneath: the live map
+ * fades in under the printed one (journey-handoff, exit 0–0.4), then the stage fades out (EXIT_FADE).
  *
  * Works with or without Lenis (ScrollTrigger + native sticky). Reduced motion: stacked panels, no 3D.
  */
 import { lazy, type ReactNode, Suspense, useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { gsap, type ScrollTrigger, useGSAP } from '@/lib/gsap'
+import { gsap, ScrollTrigger, useGSAP } from '@/lib/gsap'
 import { MOTION_QUERIES } from '@/lib/motion'
 import { scrollToTarget } from '@/lib/scroll'
 import { cn } from '@/lib/utils'
@@ -33,14 +36,20 @@ import {
   type BookFrame,
   type BookGeometry,
   BOOK_END,
+  type Box,
   computeFrame,
+  EXIT_FADE,
   EXIT_SVH,
   exitProgress,
+  fallbackAlign,
   hingeZ,
+  MARKS,
+  type MapAlign,
   OPEN_PROGRESS,
   TOTAL_SVH,
   wrapTransform,
 } from './bookTimeline'
+import { liveMainland, printedMainland } from './mapAlign'
 import type { CoverText } from './coverArt'
 import { supportsWebGL, useMediaQuery, useNearViewport } from './hooks'
 
@@ -123,6 +132,10 @@ interface Parts {
   shadowLeft: HTMLElement
   shades: Record<'coverFront' | 'coverBack' | 'leafFront' | 'leafBack', HTMLElement>
   texts: HTMLElement[]
+  /** The map page's caption: printed in with the texts, dissolved with the book (`trim`). */
+  caption: HTMLElement | null
+  /** The map page's panel, holding the printed map (`mapSlot`). */
+  slot: HTMLElement | null
 }
 
 function collectParts(stage: HTMLElement): Parts | null {
@@ -147,7 +160,9 @@ function collectParts(stage: HTMLElement): Parts | null {
     under,
     shadowLeft,
     shades: { coverFront, coverBack, leafFront, leafBack },
-    texts: Array.from(stage.querySelectorAll<HTMLElement>('[data-book-text]')),
+    texts: Array.from(stage.querySelectorAll<HTMLElement>('[data-book-text]:not(.pho-map-caption)')),
+    caption: stage.querySelector<HTMLElement>('.pho-map-caption'),
+    slot: stage.querySelector<HTMLElement>('[data-book-map-slot]'),
   }
 }
 
@@ -165,6 +180,14 @@ function measure(stage: HTMLElement, parts: Parts, narrow: boolean): BookGeometr
   if (!pageW || !pageH) return null
   const sceneW = parts.scene.clientWidth
   const sceneH = parts.scene.clientHeight
+  // The map panel on its page (first flex child of the page body, which fills the page).
+  let panel: Box = { x: 0, y: 0, w: pageW, h: pageH }
+  const body = parts.slot?.parentElement
+  if (parts.slot && body) {
+    const bcs = getComputedStyle(body)
+    const pcs = getComputedStyle(parts.slot)
+    panel = { x: px(bcs.paddingLeft), y: px(bcs.paddingTop), w: px(pcs.width), h: px(pcs.height) }
+  }
   return {
     pageW,
     pageH,
@@ -177,6 +200,7 @@ function measure(stage: HTMLElement, parts: Parts, narrow: boolean): BookGeometr
     offsetX: px(wcs.left) + px(wcs.marginLeft) + pageW - sceneW / 2,
     offsetY: px(wcs.top) + px(wcs.marginTop) + pageH / 2 - sceneH / 2,
     narrow,
+    panel,
   }
 }
 
@@ -193,6 +217,44 @@ function fitPages(stage: HTMLElement) {
 }
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t
+const smoothstep = (t: number) => t * t * (3 - 2 * t)
+const clamp01 = (t: number) => Math.min(1, Math.max(0, t))
+
+/** Overall progress (0–1 over TOTAL_SVH) from which the map alignment is read. */
+const ALIGN_FROM = MARKS.mapZoom[0] * BOOK_END - 0.01
+
+/** Measured boxes for the map handoff; `dirty` once the DOM they come from may have changed. */
+interface AlignState {
+  printed: Box | null
+  target: Box | null
+  dirty: boolean
+}
+
+/**
+ * Size the printed map's SVG (book.css `.pho-print-map`). On a portrait stage the live map below is
+ * portrait too (insets) and fills the stage, so the printed one is laid out at the stage's size, the very
+ * same composition, and scaled down into its panel: insets and labels then coincide at the swap. On a
+ * landscape stage the live map is landscape (islands in place) and the printed one keeps the panel's
+ * portrait layout with insets; they hand over in the exit crossfade. Returns the display scale.
+ */
+function layoutPrintedMap(slot: HTMLElement | null, g: BookGeometry): number {
+  if (!slot) return 1
+  const replica = g.stageH > g.stageW && g.panel.w > 0 && g.panel.h > 0
+  const r = replica ? Math.min(g.panel.w / g.stageW, g.panel.h / g.stageH) : 1
+  if (replica) {
+    slot.style.setProperty('--print-w', `${g.stageW}px`)
+    slot.style.setProperty('--print-h', `${g.stageH}px`)
+    slot.style.setProperty('--print-r', r.toFixed(5))
+  } else {
+    for (const v of ['--print-w', '--print-h', '--print-r']) slot.style.removeProperty(v)
+  }
+  return r
+}
+
+/** The measured alignment, or the centred fallback until both maps are measured. */
+function alignOf({ printed, target }: AlignState, g: BookGeometry): MapAlign {
+  return printed && target ? { printed, target } : fallbackAlign(g, printed ?? g.panel)
+}
 const show = (el: HTMLElement | null, opacity: number, collapse = false) => {
   if (!el) return
   el.style.opacity = opacity.toFixed(3)
@@ -218,6 +280,9 @@ function BookScroll({ id = 'book', mapSlot, className }: BookSectionProps) {
 
   const partsRef = useRef<Parts | null>(null)
   const geoRef = useRef<BookGeometry | null>(null)
+  const alignRef = useRef<AlignState>({ printed: null, target: null, dirty: true })
+  /** Display scale of the printed map's SVG in its panel (layoutPrintedMap). */
+  const printRef = useRef(1)
   const progressRef = useRef({ p: 0 })
   const triggerRef = useRef<ScrollTrigger | null>(null)
   const sceneApiRef = useRef<BookSceneApi | null>(null)
@@ -226,13 +291,26 @@ function BookScroll({ id = 'book', mapSlot, className }: BookSectionProps) {
   const [webgl] = useState(() => typeof document !== 'undefined' && supportsWebGL())
   const near = useNearViewport(rootRef, '120% 0px')
 
+  /** Re-measure the printed and the live mainland when stale (reads only: called before any write of a frame). */
+  const refreshAlign = useCallback(() => {
+    const st = alignRef.current
+    const parts = partsRef.current
+    const g = geoRef.current
+    const stage = stageRef.current
+    if (!st.dirty || !parts || !g || !stage) return
+    st.dirty = false
+    st.printed = parts.slot ? printedMainland(parts.slot, g.panel, printRef.current) : null
+    st.target = liveMainland(stage)
+  }, [])
+
   /** Apply the current frame to the DOM book, the UI and the three.js book. */
   const draw = useCallback(() => {
     const parts = partsRef.current
     const g = geoRef.current
     if (!parts || !g) return
     const p = progressRef.current.p
-    const f: BookFrame = computeFrame(Math.min(1, p / BOOK_END), g)
+    if (p >= ALIGN_FROM && p < 1) refreshAlign()
+    const f: BookFrame = computeFrame(Math.min(1, p / BOOK_END), g, alignOf(alignRef.current, g))
     const T = g.thickness
 
     parts.wrap.style.transform = wrapTransform(f)
@@ -248,9 +326,12 @@ function BookScroll({ id = 'book', mapSlot, className }: BookSectionProps) {
     parts.shades.leafFront.style.opacity = (f.turn < 0.5 ? turning(f.turn) : 0).toFixed(3)
     parts.shades.leafBack.style.opacity = (f.turn >= 0.5 ? turning(f.turn) : 0).toFixed(3)
     // Squared so the left contact shadow builds late in the opening instead of a grey patch half-way.
-    parts.shadowLeft.style.opacity = (f.cover * f.cover).toFixed(3)
+    parts.shadowLeft.style.opacity = (f.cover * f.cover * f.trim).toFixed(3)
     const text = f.text.toFixed(3)
-    for (const el of parts.texts) el.style.opacity = text
+    for (const el of parts.texts) el.style.setProperty('opacity', text)
+    if (parts.caption) parts.caption.style.opacity = (f.text * f.trim).toFixed(3)
+    // The printed map's labels, pins and strokes reach the live map's screen size as the maps meet (book.css).
+    parts.slot?.style.setProperty('--print', (f.print / printRef.current).toFixed(4))
 
     // Handoff: while the three.js book is up, the DOM book waits underneath (opacity 0, still in the
     // accessibility tree); during the crossfade it is fully there and only the canvas fades out.
@@ -264,16 +345,18 @@ function BookScroll({ id = 'book', mapSlot, className }: BookSectionProps) {
 
     sceneApiRef.current?.update(f)
 
-    // Exit: the map page keeps zooming through and the stage dissolves, revealing the live map that the
-    // next section holds underneath (see EXIT_SVH). Gone (and click-through) once the exit is done.
+    // Exit (see EXIT_SVH): the printed map holds still, exactly on the live map's mainland. The stage turns
+    // see-through (only the printed map is left on it; the next section's cream is underneath), the live map
+    // fades in under it, then the stage fades out. Click-through from the start of the exit.
     const x = exitProgress(p)
     const stage = stageRef.current
     if (stage) {
-      const fade = Math.min(1, x / 0.6)
-      show(stage, 1 - fade * fade * (3 - 2 * fade))
-      parts.scene.style.transform = x > 0 ? `scale(${(1 + 0.14 * x * x).toFixed(4)})` : ''
+      stage.style.setProperty('--trim', f.trim.toFixed(3))
+      stage.style.backgroundColor = x > 0 ? 'transparent' : ''
+      stage.style.pointerEvents = x > 0 ? 'none' : ''
+      show(stage, 1 - smoothstep(clamp01((x - EXIT_FADE[0]) / (EXIT_FADE[1] - EXIT_FADE[0]))))
     }
-  }, [])
+  }, [refreshAlign])
 
   // Measure the DOM spread, fit the text, size the three.js book from it. Again on resize, fonts, language.
   useLayoutEffect(() => {
@@ -289,6 +372,8 @@ function BookScroll({ id = 'book', mapSlot, className }: BookSectionProps) {
       const g = measure(stage, parts, narrow)
       if (!g) return
       geoRef.current = g
+      alignRef.current.dirty = true
+      printRef.current = layoutPrintedMap(parts.slot, g)
       sceneApiRef.current?.setGeometry(g)
       draw()
     }
@@ -307,6 +392,37 @@ function BookScroll({ id = 'book', mapSlot, className }: BookSectionProps) {
       if (raf) cancelAnimationFrame(raf)
     }
   }, [narrow, lang, draw])
+
+  // The alignment goes stale when either map (re)renders or moves: the printed one in the slot (lazy load,
+  // resize), the live one in the next section (lazy load, its camera), or any layout change
+  // (ScrollTrigger refresh). While the handoff is on screen, redraw with fresh boxes.
+  useLayoutEffect(() => {
+    const stage = stageRef.current
+    if (!stage) return
+    let raf = 0
+    const stale = () => {
+      alignRef.current.dirty = true
+      const p = progressRef.current.p
+      if (!raf && p >= ALIGN_FROM && p < 1) {
+        raf = requestAnimationFrame(() => {
+          raf = 0
+          draw()
+        })
+      }
+    }
+    const watch = { subtree: true, childList: true, attributes: true, attributeFilter: ['transform', 'viewBox'] }
+    const mo = new MutationObserver(stale)
+    const slot = stage.querySelector('[data-book-map-slot]')
+    if (slot) mo.observe(slot, watch)
+    const journey = document.getElementById('journey')
+    if (journey) mo.observe(journey, watch)
+    ScrollTrigger.addEventListener('refresh', stale)
+    return () => {
+      mo.disconnect()
+      ScrollTrigger.removeEventListener('refresh', stale)
+      if (raf) cancelAnimationFrame(raf)
+    }
+  }, [draw])
 
   // One scrubbed progress for the whole section (works with Lenis feeding ScrollTrigger, or native scroll).
   useGSAP(

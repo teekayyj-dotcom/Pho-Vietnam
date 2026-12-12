@@ -112,7 +112,7 @@ function DevToolbar({ mode, setMode, activeDishId, onDish }: ToolbarProps) {
             title="Nam Định → Pleiku transit, framed with Hoàng Sa and Trường Sa"
             onClick={() => {
               onDish(null)
-              cam.flyTo(cam.frameWithArchipelagos(['37', '52']))
+              cam.flyTo(cam.frameWithArchipelagos(['37', '79']))
             }}
           >
             37→52 + archipelagos

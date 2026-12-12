@@ -87,5 +87,10 @@
     "91": "An Giang",
     "92": "Cần Thơ",
     "96": "Cà Mau"
+  },
+  "journey": {
+    "intro": "Chín bát phở, từ Bắc vào Nam. Cuộn xuống để theo làn hơi ấm từ món này sang món khác.",
+    "skip": "Bỏ qua hành trình",
+    "exploreLead": "Hành trình kết thúc tại đây. Hãy tự do khám phá bản đồ: chọn một món phở hoặc bất kỳ tỉnh nào."
   }
 }

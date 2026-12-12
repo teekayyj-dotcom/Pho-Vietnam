@@ -441,3 +441,97 @@
   min-height: inherit;
   overflow: visible;
 }
+
+/* ---------------------------------------------------------------- map handoff (scroll mode) */
+/*
+ * BookSection writes --trim (1 → 0) at the end of the timeline: everything around the printed map
+ * dissolves into the cream, so only the map is left when it lands on the live map. Opacity goes on the
+ * faces and flat parts; the board is preserve-3d, but it is flat and seen straight on by then.
+ */
+.pho-book-stage {
+  --trim: 1;
+}
+.pho-book-stage :is(
+    .pho-book-board,
+    .pho-book-block-edge,
+    .pho-book-shadow.is-right,
+    .pho-book-cover > .pho-book-edge,
+    .pho-book-cover > .pho-book-face,
+    .pho-book-leaf > .pho-book-face
+  ) {
+  opacity: var(--trim);
+}
+/* The map page's paper and gutter shade, then the panel's ground and frame, and the printed sea. */
+.pho-book-stage [data-book-map-page] {
+  background: none;
+}
+.pho-book-stage [data-book-map-page]::before {
+  background:
+    linear-gradient(90deg, rgb(138 106 31 / 0.16), rgb(138 106 31 / 0) 14%),
+    var(--color-cream);
+  opacity: var(--trim);
+}
+.pho-book-stage .pho-map-panel {
+  background: none;
+  box-shadow: none;
+}
+.pho-book-stage .pho-map-panel::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--color-sand-light);
+  box-shadow: inset 0 0 0 1px rgb(11 53 64 / 0.1);
+  opacity: var(--trim);
+}
+.pho-book-stage .pho-map-panel::after {
+  opacity: var(--trim);
+}
+.pho-book-stage [data-book-map-slot] .vn-map :is(.sea, .sea-label) {
+  opacity: var(--trim);
+}
+
+/*
+ * The printed map's SVG, centred in its panel: the panel's size by default; on portrait stages laid out
+ * at the stage's size and scaled down (--print-w / --print-h / --print-r, set by BookSection), so that it
+ * is the same composition as the live map below.
+ */
+.pho-print-map {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--print-w, 100%);
+  height: var(--print-h, 100%);
+  transform: translate(-50%, -50%) scale(var(--print-r, 1));
+}
+
+/*
+ * The printed map's constant-size marks (map.css: labels, pins, halos in the overlay; non-scaling strokes and
+ * coast washes) are scaled by --print (set per frame by BookSection): 1 on the page, then down to
+ * 1 / the final magnification, so at the swap they match the live map's on screen. Same values as map.css.
+ */
+.pho-book-stage [data-book-map-slot] .vn-map .overlay [data-ax] > * {
+  scale: var(--print, 1);
+}
+.pho-book-stage [data-book-map-slot] .vn-map .province {
+  stroke-width: calc(0.6px * var(--print, 1));
+}
+.pho-book-stage [data-book-map-slot] .vn-map .coastline {
+  stroke-width: calc(0.9px * var(--print, 1));
+}
+.pho-book-stage [data-book-map-slot] .vn-map .coastline-gold {
+  stroke-width: calc(1.4px * var(--print, 1));
+  transform: translate(calc(0.8px * var(--print, 1) / var(--cam-k)), calc(0.9px * var(--print, 1) / var(--cam-k)));
+}
+.pho-book-stage [data-book-map-slot] .vn-map .archipelago {
+  stroke-width: calc(0.9px * var(--print, 1));
+}
+.pho-book-stage [data-book-map-slot] .vn-map .inset-frame {
+  stroke-width: calc(0.8px * var(--print, 1));
+}
+.pho-book-stage [data-book-map-slot] .vn-map .coast-wash {
+  stroke-width: calc(10px * var(--print, 1) / var(--cam-k));
+}
+.pho-book-stage [data-book-map-slot] .vn-map .coast-wash-wide {
+  stroke-width: calc(28px * var(--print, 1) / var(--cam-k));
+}

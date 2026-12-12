@@ -17,7 +17,8 @@ const ZOOM_STEP = 1.6
 
 /**
  * Explicit "+ / − / whole country" buttons for explore mode (no custom pinch-zoom, architecture §6.7).
- * Zooming in centres on the selected province when there is one.
+ * Zooming in centres on the selected province when there is one. Placed at the bottom-left of the
+ * camera's focus rect (12px in), i.e. clear of any area excluded by `focusInsets`.
  */
 export function ExploreControls({ camera, frame, selectedCode, text }: ExploreControlsProps) {
   const zoom = (factor: number) => {
@@ -37,6 +38,10 @@ export function ExploreControls({ camera, frame, selectedCode, text }: ExploreCo
     } else camera.tweenTo(target, { duration: 0.7, ease: 'power1.out' })
   }
 
+  // Bottom-left corner of the focus rect, so the buttons never sit under a panel or a bottom sheet.
+  const f = camera.focusRect()
+  const place = { left: Math.round(f.x) + 12, bottom: Math.round(frame.height - (f.y + f.h)) + 12 }
+
   const buttons = [
     ['zoomIn', ZOOM_STEP, Plus],
     ['zoomOut', 1 / ZOOM_STEP, Minus],
@@ -47,7 +52,8 @@ export function ExploreControls({ camera, frame, selectedCode, text }: ExploreCo
     <div
       role="group"
       aria-label={text.t('map:controls.label')}
-      className="absolute bottom-3 left-3 z-(--z-hud) flex flex-col gap-1.5"
+      className="absolute z-(--z-hud) flex flex-col gap-1.5"
+      style={place}
     >
       {buttons.map(([key, factor, Icon]) => (
         <button

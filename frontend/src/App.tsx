@@ -11,6 +11,7 @@ const GatePage = lazy(() => import('@/pages/GatePage').then((m) => ({ default: m
 const StyleguidePage = import.meta.env.DEV ? lazy(() => import('@/pages/StyleguidePage')) : null
 const MapDevPage = import.meta.env.DEV ? lazy(() => import('@/pages/dev/MapDevPage')) : null
 const BookDevPage = import.meta.env.DEV ? lazy(() => import('@/pages/dev/BookDevPage')) : null
+const JourneyPanelsDevPage = import.meta.env.DEV ? lazy(() => import('@/pages/dev/JourneyPanelsDevPage')) : null
 
 /** Unknown page under a language → that language's home. */
 function LangHomeRedirect() {
@@ -32,6 +33,7 @@ export default function App() {
           {StyleguidePage ? <Route path="/dev/styleguide" element={<StyleguidePage />} /> : null}
           {MapDevPage ? <Route path="/dev/map" element={<MapDevPage />} /> : null}
           {BookDevPage ? <Route path="/dev/book" element={<BookDevPage />} /> : null}
+          {JourneyPanelsDevPage ? <Route path="/dev/journey-panels" element={<JourneyPanelsDevPage />} /> : null}
           <Route path=":lang" element={<LangLayout />}>
             <Route index element={<HomePage />} />
             <Route path="*" element={<LangHomeRedirect />} />

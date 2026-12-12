@@ -17,12 +17,11 @@ flowchart TB
   B --> C[2 · Closed book<br/>three.js cover]
   C --> D[3 · Spread 1<br/>Lời chào]
   D --> E[4 · Spread 2<br/>bridge + map page]
-  E --> F[5 · Map journey<br/>9 dishes, north → south]
+  E --> F[5 · Map journey<br/>9 dishes, north → south<br/>ends in free exploration]
   F --> G[6 · Chef Quân<br/>5-finger method]
   G --> H[7 · Phở follows the Vietnamese<br/>diaspora interlude]
   H --> I[8 · Seven flavours<br/>pinned statement]
-  I --> J[9 · Explore the map]
-  J --> K[10 · Bangkok<br/>event]
+  I --> K[10 · Bangkok<br/>event]
   K --> L[11 · Outro<br/>heritage · thanks · book closes · sources]
 ```
 
@@ -33,11 +32,11 @@ flowchart TB
 | 2 | Closed book | three.js on cream | the "object": a souvenir book | cover (§2 below) | **title and byline to confirm, chef photo not cleared** |
 | 3 | Spread 1 | DOM pages, cream | welcome | book p.01 *Lời chào* | ready |
 | 4 | Spread 2 | DOM pages, cream | bridge into the journey | book p.02, p.08 | ready |
-| 5 | Map journey | live SVG map | the 9 dishes | book pp.02, 04, 10–14 + research | **Phở chay needs a stronger source** |
+| 5 | Map journey | live SVG map | the 9 dishes, then free exploration as the finale | book pp.02, 04, 10–14 + research | `story` drafted 2026-12-12. **Phở gà text from the client**; Phở chay needs a stronger source |
 | 6 | Chef Quân | teal stage | the craft | book pp.05–06 | **needs a version without the Hạ Long examples** |
 | 7 | Diaspora | cream | phở around the world | book p.07 | ready (optional section) |
 | 8 | Seven flavours | teal stage | the emotional peak | book p.08 | ready |
-| 9 | Explore | live SVG map | free exploration | dish data | ready |
+| 9 | ~~Explore~~ | | merged into step 5 as its finale (2026-12-12) | | removed |
 | 10 | Bangkok | sand gradient | the event | book p.09 last paragraph, p.17 | **venue not cleared for publication** |
 | 11 | Outro | cream → book closes | heritage, thanks, credits | book pp.19–20, back cover | ready |
 
@@ -77,28 +76,33 @@ Buttons: **Open the book** / **Skip to the map** (keyboard and impatient visitor
 - Scrolling on: the book lies flat, the camera moves into the right page, and the printed map becomes the live map (book-flow-research §4).
 
 ### 5 · Map journey: 9 chapters, north → south
-Each chapter uses the same template:
-1. Number and name, place with the merger note (e.g. "Nam Định, now part of Ninh Bình").
-2. A one-line lead: the tasting tip where the book has one (pp.10–14).
-3. Body: 1–2 short paragraphs.
+Each chapter uses the same template (keys in `frontend/src/content/locales/{en,th,vi}/dishes.json`):
+1. Number and `name`, `place` with the merger note (e.g. "Nam Định, now part of Ninh Bình").
+2. `summary`: a one-line lead, the tasting tip where the book has one (pp.10–14).
+3. `story`: one paragraph of about 50–85 words, shown in the chapter panel while the camera sits on the dish. Drafted in vi on 2026-12-12 from the book text and §3; en and th are drafts for the translator.
+   `photoAlt`: plain-text alt for the dish photo (no `<vi>` markup: an alt attribute cannot carry a language run).
 4. Info panel: **broth · noodles · served with · how to enjoy · heritage** (only where true).
 5. One illustration (line art, placeholder first) and the source line.
 
 Between chapters, a **transit**: the steam trail draws from one dish to the next, with the distance in km (computed). On **Nam Định → Pleiku**, the long leg down the central coast, the camera pulls back to frame **Hoàng Sa and Trường Sa**.
+
+**City clusters (decided 2026-12-12).** Chapters 3–5 (Phở Hà Nội, Phở gà, Phở cuốn Trúc Bạch) hold the camera on Hà Nội: only the active pin and the panel content change, with no transit between them.
+Chapters 8–9 (Phở chay Lái Thiêu, Phở Sài Gòn) do the same on TP. Hồ Chí Minh.
 
 | # | Dish | Province (code) | Text from the book | Gap to fill |
 |---|---|---|---|---|
 | 1 | Phở Tráng Kìm | Tuyên Quang (08) | p.04: black-chicken phở, wild pepper, cardamom, mắc khén, noodles from the Dáy people's upland rice. Photo caption A19 | Post-2025 commune name |
 | 2 | Phở vịt quay Cao Bằng | Cao Bằng (04) | p.04: roast duck with mắc mật | One more source line |
 | 3 | Phở Hà Nội | Hà Nội (01) | p.02 (the sound of bowls, the first spoonful before any seasoning), p.10 tasting tip "Nếm nước dùng trước" | Heritage line (exact wording, architecture §9.3) |
-| 4 | Phở gà | Hà Nội (01) | Not in the book | Added 2026-12-12; text and sources needed (photo: `Phoga.jpg`) |
+| 4 | Phở gà | Hà Nội (01) | Not in the book | Added 2026-12-12. **Text pending from the client**: the current `story` is a neutral sensory placeholder (clear broth, shredded chicken, lime leaf), no history claims (photo: `Phoga.jpg`) |
 | 5 | Phở cuốn Trúc Bạch | Hà Nội (01) | p.04 (Ngũ Xã: the whole sheet wraps the filling), p.14 tasting tip | Current ward name |
 | 6 | Phở Nam Định | Ninh Bình (37) | p.02 (Vân Cù village, Mr Vũ Văn Đê, thin, soft and chewy noodles, 2024 national heritage listing), p.11 "Câu chuyện của người giữ nghề" | Heritage line |
 | 7 | Phở khô Pleiku | Gia Lai (52) | p.04: "phở hai tô", the mixed noodles in one bowl and the hot broth in another | |
 | 8 | Phở chay Lái Thiêu | TP.HCM (79) | p.13: "a pause in the journey", taste the broth on its own first | Research in §3, a stronger source wanted |
 | 9 | Phở Sài Gòn | TP.HCM (79) | p.02 (herbs and seasoning on the table, the diner completes the bowl), p.12 tasting tip | |
 
-The journey ends on Sài Gòn. The camera pulls back to the whole country, archipelagos included.
+The journey ends on Sài Gòn. The camera pulls back to the whole country, archipelagos included, and the map becomes interactive: **free exploration is the journey's finale**
+(hover, focus or tap any of the 34 provinces; the 7 dish provinces are highlighted and selecting one opens its dish card). It replaces the separate Explore section (old step 9), which duplicated the map.
 
 ### 6 · Chef Quân: the 5-finger method (teal stage)
 Book pp.05–06: the chef teaches with five fingers, each one a thing to watch:
@@ -120,10 +124,10 @@ Optional: cut it if time is short.
 
 ### 8 · Seven flavours (teal stage, pinned statement)
 Book p.08, second paragraph: salty, sweet, sour, spicy, bitter; the sixth is *ngon* (delicious); the seventh, over all of them, is *vị Việt*, the soul of Vietnam.
-Revealed word by word (SplitText; Thai via `Intl.Segmenter`). This is the emotional peak, just before the visitor takes over the map.
+Revealed word by word (SplitText; Thai via `Intl.Segmenter`). This is the emotional peak, just before Bangkok.
 
-### 9 · Explore the map
-The same map, now interactive: hover, focus or tap any of the 34 provinces. The 7 dish provinces (9 dishes) are highlighted, and selecting one opens its dish card.
+### 9 · Explore the map (merged into step 5)
+Removed as a separate section on 2026-12-12: free exploration is now the finale of the map journey (step 5). The header's map link points to `#journey`.
 
 ### 10 · Bangkok
 - Book p.09, last paragraph only: *"Một cái tên thật giản dị. Chỉ một tiếng thôi, phở… Ở Bangkok hôm nay, câu chuyện ấy lại bắt đầu khi một người nâng thìa nước dùng đầu tiên lên."*
@@ -188,3 +192,5 @@ These sources are mostly recipe and lifestyle pages, so **do not state an origin
 4. Bangkok venue: cleared for publication?
 5. Keep the diaspora interlude (§7)?
 6. Deadline before 22/12/2026?
+7. **Phở gà:** the client's text and sources (the site shows a neutral placeholder).
+8. Photos for chapter 2 (Cao Bằng) and chapter 7 (Pleiku): their `photoAlt` is written from the book text and must be checked against the photo when it arrives.

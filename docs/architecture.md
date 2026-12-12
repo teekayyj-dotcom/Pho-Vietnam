@@ -121,7 +121,9 @@ The current scaffold has a single catch-all route behind the gate. Target route 
 <BookSection>       three.js closed book (cover) → cover opens → DOM spread: greeting → page turn → bridge + map page → dive into the map (content-flow.md)
 <JourneySection>    pinned <VietnamMap mode="journey"> as the stage; chapters scroll over it
    <Chapter id="pho-trang-kim"> … <Transit> (steam trail) … <Chapter id="pho-vit-quay-cao-bang"> … (north → south, §9.1)
-<ExploreSection>    the same map in mode="explore": hover/focus/click any of the 34 provinces; dish provinces are highlighted
+   finale: the same map in mode="explore" (hover/focus/click any of the 34 provinces; dish provinces highlighted).
+           Replaces the separate <ExploreSection>, removed 2026-12-12 because it duplicated the map.
+<ChefSection> · <SevenFlavoursSection> · <BangkokSection>   (content-flow.md steps 6–10)
 <OutroSection>      full-country frame incl. Hoàng Sa & Trường Sa, heritage note (§9.3), credits, data sources
 ```
 
@@ -579,7 +581,7 @@ Journey order runs north → south.
 | 8 | **Phở chay Lái Thiêu** | phường Lái Thiêu (former Thuận An, Bình Dương), anchor ≈ [106.70, 10.91] | **TP. Hồ Chí Minh (79)** | TP. HCM + Bình Dương + Bà Rịa–Vũng Tàu; ward per Resolution 1685/NQ-UBTVQH15 | Mộc | added 2026-12-12. Copy must say "Lái Thiêu (formerly Bình Dương, now TP. Hồ Chí Minh)" |
 | 9 | **Phở Sài Gòn** | TP. Hồ Chí Minh | **TP. Hồ Chí Minh (79)** | TP. HCM + Bình Dương + Bà Rịa–Vũng Tàu | Mộc | confirmed |
 
-Elements are proposals for art direction, so adjust them with the illustrator. Hà Nội (01) hosts three dishes and TP. Hồ Chí Minh (79) two, so each is one chapter with two dish beats or two consecutive chapters. Both work with the camera because they share the target; the pins use the dish anchors.
+Elements are proposals for art direction, so adjust them with the illustrator. Hà Nội (01) hosts three dishes and TP. Hồ Chí Minh (79) two. **Decided 2026-12-12:** they stay consecutive chapters, but chapters 3–5 hold the camera on Hà Nội and only switch the active pin and the panel content (no transit, no camera move); chapters 8–9 do the same on TP. Hồ Chí Minh. The pins use the dish anchors.
 
 **Hoàng Sa and Trường Sa in the journey.** No dish sits on the archipelagos, but they must be part of the story's map, not just its legend. The **Nam Định → Pleiku transit** (the long leg down the central coast) pulls the camera back to a frame
 that includes **Quần đảo Hoàng Sa (TP. Đà Nẵng)** and **Quần đảo Trường Sa (tỉnh Khánh Hòa)**, with the steam trail sweeping over the East Sea (Biển Đông). The **outro** frames the whole country, archipelagos included.
@@ -616,23 +618,20 @@ export interface Asset {
 ```
 
 ```jsonc
-// src/content/locales/en/dishes.json  (th and vi mirror the same keys)
+// src/content/locales/en/dishes.json  (th and vi mirror the same keys; the number comes from `order`)
 {
   "pho-nam-dinh": {
-    "number": "No.06",
     "name": "Phở Nam Định",
-    "place": "Nam Định — now part of Ninh Bình province",
-    "kicker": "…",
-    "lede": "…",
-    "topics": [
-      { "label": "broth — nước dùng", "body": "…" },
-      { "label": "craft — nghề", "body": "…" },
-      { "label": "heritage — di sản", "body": "…" }
-    ],
-    "alt": { "hero": "…" }
+    "place": "<vi>Nam Định</vi>, now part of <vi>Ninh Bình</vi> province",
+    "summary": "…",   // one-line lead (tooltips, cards)
+    "story": "…",     // chapter panel paragraph, ~50–85 words; vi is the source, en/th translated
+    "photoAlt": "…"   // plain text, no <vi> markup
   }
 }
 ```
+
+In en/th, Vietnamese names inside sentences are wrapped in `<vi>…</vi>` (`parseLangRuns` in `src/lib/text.ts` gives them `lang="vi"`).
+Topic panels (broth / noodles / heritage) can be added later as extra keys. Phở gà's `story` is a neutral placeholder until the client sends text (content-flow §2, chapter 4).
 
 ### 9.3 Heritage statements (exact wording)
 

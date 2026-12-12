@@ -29,6 +29,29 @@ export interface BookGeometry {
   offsetY: number
   /** One page at a time (portrait / narrow screens). */
   narrow: boolean
+  /** The map panel on the map page, in page px from the page's top-left (fallback for the map alignment). */
+  panel: Box
+}
+
+/** Axis-aligned box in px. */
+export interface Box {
+  x: number
+  y: number
+  w: number
+  h: number
+}
+
+/**
+ * How the map page lands on the live map below (FLIP by geometry, measured in BookSection): the printed
+ * mainland's box on the map page, and the box the live map's mainland occupies on the settled stage.
+ * The last camera move puts the first onto the second (uniform scale + translation: the book is flat
+ * and parallel to the screen by then, and both maps are the same Mercator projection up to a similarity).
+ */
+export interface MapAlign {
+  /** Printed mainland, page px from the map page's top-left. */
+  printed: Box
+  /** Live mainland, px from the stage's top-left, as it sits once the next section is settled underneath. */
+  target: Box
 }
 
 /** One rendered state of the book. */
@@ -48,6 +71,17 @@ export interface BookFrame {
   text: number
   /** Pages lifting a few degrees from the spine (DOM only, after the handoff), 0 → 1. */
   lift: number
+  /**
+   * The book around the printed map, 1 → 0: boards, edges, shadows, the bridge page, the paper, gutter,
+   * caption, panel and the printed sea dissolve into the cream, leaving the printed map alone (DOM only).
+   */
+  trim: number
+  /**
+   * Scale for the printed map's constant-size marks (labels, pins, strokes), in its own px: 1 → 1 / the
+   * final magnification over the map zoom, so they shrink back from print size to exactly the live map's
+   * screen size by the time the two maps meet (DOM only).
+   */
+  print: number
   /** UI opacities. */
   hint: number
   openUi: number
@@ -69,13 +103,18 @@ export const SCROLL_SVH = 700
 
 /**
  * Exit into the next section, after the book timeline (in svh). The next section (JourneySection) is pulled
- * up under the sticky stage by `EXIT_SVH + 100` svh and holds its first frame there, so the book can zoom
- * through and dissolve into it instead of scrolling away as a block. The section is TOTAL_SVH + 100svh tall.
+ * up under the sticky stage by `EXIT_SVH + 100` svh and holds its first frame there. By then the printed map
+ * sits exactly on the live map's mainland, alone on the cream: the live map fades in underneath it
+ * (journey-handoff, exit 0–0.4), then the stage fades out (EXIT_FADE), so the swap is a crossfade of two
+ * maps already in the same place. The section is TOTAL_SVH + 100svh tall.
  */
 export const EXIT_SVH = 60
 export const TOTAL_SVH = SCROLL_SVH + EXIT_SVH
 /** Scroll progress (0–1 over TOTAL_SVH) where the book timeline ends and the exit begins. */
 export const BOOK_END = SCROLL_SVH / TOTAL_SVH
+
+/** Part of the exit (0–1) over which the stage, i.e. the printed map, fades out onto the live map. */
+export const EXIT_FADE = [0.42, 0.8] as const
 
 /** The exit, 0 → 1, from overall scroll progress. */
 export function exitProgress(p: number): number {
@@ -103,9 +142,14 @@ export const MARKS = {
    */
   bridgeZoom: [0.555, 0.655],
   bridgeHold: [0.655, 0.8],
-  /** Zoom / pan from the bridge framing into the right (map) page until it fills the viewport, then hold. */
+  /**
+   * Camera from the bridge framing onto the live map: a moderate zoom while the map page slides to where
+   * the live map's mainland sits (left of centre on desktop, under the header on phones), see `MapAlign`.
+   */
   mapZoom: [0.8, 0.93],
-  /** @deprecated Alias of `mapZoom` (the map page fills the viewport at its end). */
+  /** Meanwhile the book around the printed map dissolves into the cream (`trim`); then hold to the exit. */
+  mapTrim: [0.83, 0.96],
+  /** @deprecated Alias of `mapZoom`. */
   flatten: [0.8, 0.93],
 } as const
 
@@ -135,18 +179,55 @@ export function hingeZ(cover: number, thickness: number): number {
   return thickness * (1 - cover)
 }
 
-/**
- * Scale at which the right page covers the viewport once the book is flat, accounting for the page
- * sitting `thickness` above the table (so it is slightly magnified by the perspective).
- */
-export function fillScale(g: BookGeometry): number {
-  // 1.5% overscan, so no sliver of the board shows at the viewport's edge after pixel rounding.
-  return depthScale(Math.max(g.stageW / g.pageW, g.stageH / g.pageH) * 1.015, g)
-}
-
 /** Scale that makes the flat page block (top `thickness` above the table) appear `m` times its size. */
 function depthScale(m: number, g: BookGeometry): number {
   return (m * g.perspective) / (g.perspective + m * g.thickness)
+}
+
+/** Height of the map page above the table (BookSection lays the page under the leaf at translateZ(T − 1)). */
+const mapPageZ = (g: BookGeometry) => g.thickness - 1
+
+/** On-screen magnification of the flat map page at wrap scale `s` (perspective included). */
+function mapMagnification(s: number, g: BookGeometry): number {
+  return (s * g.perspective) / (g.perspective - s * mapPageZ(g))
+}
+
+/**
+ * Flat pose that shows the map page `M` times its size with its point (u, v) (page px from its top-left) at
+ * stage point (sx, sy). Inverse of: screen = centre + k·(offset + s·(X + fx), offset + s·Y + y), k = M / s.
+ */
+function mapPose(g: BookGeometry, M: number, u: number, v: number, sx: number, sy: number) {
+  const s = (M * g.perspective) / (g.perspective + M * mapPageZ(g))
+  const k = M / s
+  const fx = ((sx - g.stageW / 2) / k - g.offsetX) / s - u
+  const y = (sy - g.stageH / 2) / k - g.offsetY - s * (v - g.pageH / 2)
+  return { s, fx, y }
+}
+
+/** Where page point (u, v) of the map page shows on the stage for a flat pose. */
+function mapPoint(g: BookGeometry, s: number, fx: number, y: number, u: number, v: number): [number, number] {
+  const k = mapMagnification(s, g) / s
+  return [
+    g.stageW / 2 + k * (g.offsetX + s * (u + fx)),
+    g.stageH / 2 + k * (g.offsetY + s * (v - g.pageH / 2) + y),
+  ]
+}
+
+/**
+ * Without a live map to land on (it has not loaded, or the page has none): the map panel, centred,
+ * at most 88% of the stage. The printed box is mapped with the same similarity.
+ */
+export function fallbackAlign(g: BookGeometry, printed: Box = g.panel): MapAlign {
+  const { panel } = g
+  const M = Math.min((g.stageW * 0.88) / panel.w, (g.stageH * 0.88) / panel.h)
+  const ox = g.stageW / 2 - (panel.x + panel.w / 2) * M
+  const oy = g.stageH / 2 - (panel.y + panel.h / 2) * M
+  return { printed, target: { x: ox + printed.x * M, y: oy + printed.y * M, w: printed.w * M, h: printed.h * M } }
+}
+
+/** Magnification that maps the printed box onto the target (mean of both axes: they agree to rounding). */
+export function alignMagnification(a: MapAlign): number {
+  return (a.target.w + a.target.h) / (a.printed.w + a.printed.h)
 }
 
 /**
@@ -167,7 +248,7 @@ export function bridgeFraming(g: BookGeometry): { s: number; fx: number } {
   return { s: depthScale(m, g), fx: g.narrow ? boardW / 2 : 0 }
 }
 
-export function computeFrame(p: number, g: BookGeometry): BookFrame {
+export function computeFrame(p: number, g: BookGeometry, align: MapAlign = fallbackAlign(g)): BookFrame {
   const a = seg(p, MARKS.turnToViewer, sineInOut)
   const o = seg(p, MARKS.pose, sineInOut)
   const b = seg(p, MARKS.bridgeZoom, power2InOut)
@@ -182,18 +263,27 @@ export function computeFrame(p: number, g: BookGeometry): BookFrame {
   // Up to the bridge: tilted pose → flat, framed on spread 2.
   const rx = lerp(lerp(lerp(START.rx, FACING.rx, a), HANDOFF.rx, o), 0, b)
   const rz = lerp(lerp(lerp(START.rz, FACING.rz, a), HANDOFF.rz, o), 0, b)
-  const y = lerp(lerp(lerp(START.y, FACING.y, a), -0.015, o), 0, b) * g.stageH
+  let y = lerp(lerp(lerp(START.y, FACING.y, a), -0.015, o), 0, b) * g.stageH
   let s = lerp(lerp(START.s, FACING.s, a), bridge.s, b)
   let fx = lerp(lerp(closedFx, focusFx, o), bridge.fx, b)
+  let print = 1
 
-  // Bridge → map page: a camera move in screen space, so the map page only ever travels toward the
-  // centre: the scale grows geometrically while the map page centre's on-screen offset shrinks to 0.
+  // Bridge → live map: a camera move in screen space. The printed mainland's centre travels in a straight
+  // line from where the bridge framing shows it to where the live mainland sits, while the magnification
+  // grows geometrically to the one that matches the two maps (a moderate zoom: ~1.2× on desktop).
   if (m > 0) {
-    const mapCentre = g.pageW / 2
-    s = bridge.s * (fillScale(g) / bridge.s) ** m
-    fx = lerp(bridge.s * (mapCentre + bridge.fx), 0, m) / s - mapCentre
+    const { printed, target } = align
+    const u = printed.x + printed.w / 2
+    const v = printed.y + printed.h / 2
+    const [bx, by] = mapPoint(g, bridge.s, bridge.fx, 0, u, v)
+    const M0 = mapMagnification(bridge.s, g)
+    const M = M0 * (alignMagnification(align) / M0) ** m
+    const pose = mapPose(g, M, u, v, lerp(bx, target.x + target.w / 2, m), lerp(by, target.y + target.h / 2, m))
+    s = pose.s
+    fx = pose.fx
+    y = pose.y
+    print = alignMagnification(align) ** -m
   }
-
   return {
     y,
     rx,
@@ -206,6 +296,8 @@ export function computeFrame(p: number, g: BookGeometry): BookFrame {
     text: seg(p, MARKS.textIn, sineOut),
     // Pages lift from the spine after the handoff, and lie flat again as the camera frames the bridge.
     lift: seg(p, [0.33, 0.37], sineInOut) * (1 - seg(p, [0.555, 0.61], sineInOut)),
+    trim: 1 - seg(p, MARKS.mapTrim, sineInOut),
+    print,
     hint: 1 - seg(p, [0.008, 0.045]),
     openUi: 1 - seg(p, [0.09, 0.14]),
     skipUi: 1 - seg(p, [0.81, 0.86]),
@@ -215,7 +307,7 @@ export function computeFrame(p: number, g: BookGeometry): BookFrame {
 /** The CSS transform of the book wrap for a frame (three.js applies the same numbers). */
 export function wrapTransform(f: BookFrame): string {
   // scale3d, not scale(): the depth of the page block scales with the book, as in three.js (setScalar),
-  // which fillScale / bridgeFraming's perspective correction assume.
+  // which bridgeFraming's and mapPose's perspective corrections assume.
   const s = f.s.toFixed(4)
   return (
     `translate3d(0px, ${f.y.toFixed(2)}px, 0px) rotateX(${f.rx.toFixed(3)}deg) ` +

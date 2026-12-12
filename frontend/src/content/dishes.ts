@@ -4,7 +4,9 @@ import type { Dish, Element } from './types'
  * The 9 dishes in journey order, north → south (docs/architecture.md §9.1).
  * Province codes follow the post-1 July 2025 34-unit scheme and join the TopoJSON feature ids.
  * Anchors are approximate locality coordinates for the map pin and the steam trail only.
- * Hà Nội (01) hosts three dishes and TP. Hồ Chí Minh (79) two; their anchors are offset so pins do not overlap.
+ * Hà Nội (01) hosts five dishes and TP. Hồ Chí Minh (79) two. Inside the Hà Nội cluster the anchors are
+ * symbolic, spread about 0.07° around the old quarter so the five pins stay readable at the cluster zoom.
+ * Cao Bằng and Pleiku were dropped on 2026-12-12 (client list); tái lăn and phở xào were added.
  */
 export const dishes: readonly Dish[] = [
   {
@@ -22,18 +24,8 @@ export const dishes: readonly Dish[] = [
     assets: [],
   },
   {
-    id: 'pho-vit-quay-cao-bang',
-    order: 2,
-    provinceCode: '04',
-    locality: {},
-    anchor: [106.26, 22.67],
-    element: 'hoa',
-    tags: ['vit'],
-    assets: [],
-  },
-  {
     id: 'pho-ha-noi',
-    order: 3,
+    order: 2,
     provinceCode: '01',
     locality: {},
     anchor: [105.852, 21.028],
@@ -44,43 +36,53 @@ export const dishes: readonly Dish[] = [
   },
   {
     id: 'pho-ga',
-    order: 4,
+    order: 3,
     provinceCode: '01',
     locality: {},
-    anchor: [105.824, 21.012],
+    anchor: [105.78, 21.0],
     element: 'thuy',
     tags: ['ga'],
     assets: [],
   },
   {
-    id: 'pho-cuon-truc-bach',
+    id: 'pho-tai-lan',
+    order: 4,
+    provinceCode: '01',
+    locality: {},
+    anchor: [105.875, 20.965],
+    element: 'hoa',
+    tags: ['bo', 'xao'],
+    assets: [],
+  },
+  {
+    id: 'pho-xao',
     order: 5,
     provinceCode: '01',
+    locality: {},
+    anchor: [105.93, 21.04],
+    element: 'hoa',
+    tags: ['bo', 'xao'],
+    assets: [],
+  },
+  {
+    id: 'pho-cuon-truc-bach',
+    order: 6,
+    provinceCode: '01',
     locality: { note: 'Ngũ Xã, Trúc Bạch area. Ward names changed in the 2025 reform: verify the current ward.' },
-    anchor: [105.842, 21.046],
+    anchor: [105.835, 21.095],
     element: 'moc',
     tags: ['bo', 'cuon'],
     assets: [],
   },
   {
     id: 'pho-nam-dinh',
-    order: 6,
+    order: 7,
     provinceCode: '37',
     locality: { formerProvince: 'Nam Định' },
     anchor: [106.17, 20.42],
     element: 'tho',
     heritage: 'national-ich',
     tags: ['bo'],
-    assets: [],
-  },
-  {
-    id: 'pho-kho-pleiku',
-    order: 7,
-    provinceCode: '52',
-    locality: {},
-    anchor: [108.0, 13.98],
-    element: 'tho',
-    tags: ['kho'],
     assets: [],
   },
   {
@@ -111,12 +113,12 @@ export const dishes: readonly Dish[] = [
 
 export type DishId =
   | 'pho-trang-kim'
-  | 'pho-vit-quay-cao-bang'
   | 'pho-ha-noi'
   | 'pho-ga'
+  | 'pho-tai-lan'
+  | 'pho-xao'
   | 'pho-cuon-truc-bach'
   | 'pho-nam-dinh'
-  | 'pho-kho-pleiku'
   | 'pho-chay-lai-thieu'
   | 'pho-sai-gon'
 

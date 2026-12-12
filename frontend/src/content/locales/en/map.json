@@ -87,5 +87,10 @@
     "91": "An Giang",
     "92": "Cần Thơ",
     "96": "Cà Mau"
+  },
+  "journey": {
+    "intro": "Nine bowls, north to south. Scroll to follow the steam from one dish to the next.",
+    "skip": "Skip the journey",
+    "exploreLead": "The journey ends here. Explore the map freely: pick a dish or any province."
   }
 }

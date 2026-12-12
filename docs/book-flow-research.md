@@ -14,7 +14,7 @@ flowchart LR
   B -->|scroll: cover opens| S1[Spread 1<br/>inside cover · Lời chào]
   S1 -->|scroll: page turns| S2[Spread 2<br/>bridge text · map printed on the page]
   S2 -->|scroll: dive into the page| J[Map journey<br/>8 dishes, as in v1]
-  J --> E[Explore] --> O[Outro<br/>optional: book closes on the back cover]
+  J -->|finale: free exploration| O[Outro<br/>optional: book closes on the back cover]
 ```
 
 | Step | What the visitor sees | Content source |

@@ -8,7 +8,7 @@ export type Element = 'kim' | 'moc' | 'thuy' | 'hoa' | 'tho'
 /** [longitude, latitude] in degrees. */
 export type LonLat = [number, number]
 
-export type DishTag = 'bo' | 'ga' | 'vit' | 'kho' | 'cuon' | 'trang-tay' | 'chay'
+export type DishTag = 'bo' | 'ga' | 'cuon' | 'trang-tay' | 'chay' | 'xao'
 
 export interface Asset {
   id: string

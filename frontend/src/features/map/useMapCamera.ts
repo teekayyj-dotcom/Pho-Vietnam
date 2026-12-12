@@ -42,6 +42,20 @@ export function useMapCamera() {
         const b = provinceBounds(codes)
         return camera.frame(unionBounds(b ? [b, ...archipelagoBounds] : archipelagoBounds), { fill: 0.92, ...opts })
       },
+      /** Frame lon/lat points, e.g. the dish anchors of one city cluster (with `minSpan` / `maxK` to taste). */
+      framePoints: (points: readonly (readonly [number, number])[], opts?: FrameOptions): CameraState => {
+        const px = points.map((p) => frame.projection([p[0], p[1]])).filter((p): p is [number, number] => !!p)
+        if (!px.length) return camera.home()
+        const xs = px.map((p) => p[0])
+        const ys = px.map((p) => p[1])
+        return camera.frame(
+          [
+            [Math.min(...xs), Math.min(...ys)],
+            [Math.max(...xs), Math.max(...ys)],
+          ],
+          opts,
+        )
+      },
       home: () => camera.home(),
       flyTo: (s: CameraState, duration?: number) => camera.tweenTo(s, { duration }),
       jumpTo: (s: CameraState) => {

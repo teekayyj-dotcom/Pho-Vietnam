@@ -6,13 +6,6 @@
     "story": "In <vi>Tráng Kìm</vi>, in the former <vi>Hà Giang</vi> province, phở is made with black chicken. The rice sheets are poured by hand from the upland rice of the <vi>Dáy</vi> people. In Chef Quân’s recipe, both the meat and the giblets of the black chicken are cooked with wild pepper, black cardamom and <vi>mắc khén</vi>. Take some noodles first, then a piece of chicken: upland rice, black chicken and mountain spices meet in one bite. Here the noodle deserves to be remembered as much as the broth.",
     "photoAlt": "A white bowl with a blue pattern holding Phở Tráng Kìm: pieces of chicken in an amber broth, topped with coriander and spring onion, on a red floral cloth."
   },
-  "pho-vit-quay-cao-bang": {
-    "name": "Phở vịt quay Cao Bằng",
-    "place": "<vi>Cao Bằng</vi>",
-    "summary": "Roast duck scented with <vi>mắc mật</vi> leaves, laid in a hot bowl of phở.",
-    "story": "In <vi>Cao Bằng</vi>, phở takes on the fragrance of the roast. In one local way of making roast-duck phở, duck scented with <vi>mắc mật</vi> leaves is laid in a bowl of hot broth, and the scent of the leaves travels from the duck into the broth. It is one way of keeping a dish’s own character: letting the aroma of the roast steep into every spoonful. Taste a spoonful of broth first, then eat it with a piece of duck.",
-    "photoAlt": "A bowl of Phở vịt quay Cao Bằng: pieces of roast duck over rice noodles in hot broth."
-  },
   "pho-ha-noi": {
     "name": "Phở Hà Nội",
     "place": "<vi>Hà Nội</vi>",
@@ -27,6 +20,20 @@
     "story": "Beside the beef bowl, <vi>phở gà</vi> brings a lighter beat to the <vi>Hà Nội</vi> stop. A clear chicken broth, shredded chicken over soft noodles, a little spring onion and a few threads of lime leaf. As the bowl is set down, the scent of lime leaf rises with the steam. Taste a spoonful of broth first for the gentle sweetness of the chicken, then take some noodles with a piece of meat.",
     "photoAlt": "A white bowl of Phở gà: shredded chicken, spring onion and herbs in a clear chicken broth, on a red floral cloth."
   },
+  "pho-tai-lan": {
+    "name": "Phở tái lăn",
+    "place": "<vi>Hà Nội</vi>",
+    "summary": "Beef tossed quickly in a hot pan with garlic, then laid into the bowl of broth.",
+    "story": "<vi>Phở tái lăn</vi> changes the rhythm of the <vi>Hà Nội</vi> stop with the heat of the pan. The beef is tossed quickly over a high flame with garlic, seared outside and still tender within, then laid over the noodles and covered with broth. The aroma of fried garlic and a little beef fat folds into the bowl, giving the broth more depth than the familiar rare or well-done bowl. Eat it hot, with spring onion and a little pepper.",
+    "photoAlt": "A white bowl of Phở tái lăn: garlic-tossed beef over rice noodles in broth, scattered with spring onion, on a red floral cloth."
+  },
+  "pho-xao": {
+    "name": "Phở xào",
+    "place": "<vi>Hà Nội</vi>",
+    "summary": "Rice noodles stir-fried with beef, leafy greens, onion, carrot and shiitake mushrooms, served without broth.",
+    "story": "<vi>Phở xào</vi> shows that the rice noodle can stand on its own, without broth. The noodles are stir-fried in a large pan with beef, leafy greens, onion, carrot and shiitake mushrooms, until each strand is dry on the surface, seasoned through and still soft. It comes to the table on a plate and is eaten straight away. After the clear broths, it is another way to taste the noodle itself.",
+    "photoAlt": "A brown glazed dish of Phở xào: rice noodles stir-fried with beef, shiitake mushrooms, carrot, onion and greens, on a red floral cloth."
+  },
   "pho-cuon-truc-bach": {
     "name": "Phở cuốn Trúc Bạch",
     "place": "<vi>Ngũ Xã</vi>, <vi>Trúc Bạch</vi>, <vi>Hà Nội</vi>",
@@ -40,13 +47,6 @@
     "summary": "Thin, soft and springy noodles from <vi>Vân Cù</vi> village that keep the broth clear.",
     "story": "To speak of <vi>Phở Nam Định</vi> is to speak of the noodle. The noodle makers of <vi>Vân Cù</vi> village prize sheets that are thin, soft and springy. According to Mr <vi>Vũ Văn Đê</vi>, a poorly made sheet can break, fall apart and cloud the broth: the clarity of the bowl is kept by the whole batch of noodles. In 2024, the folk knowledge of <vi>Phở Nam Định</vi> was listed as national intangible cultural heritage of Vietnam.",
     "photoAlt": "A white bowl with a blue pattern holding Phở Nam Định: pink rare beef covering the noodles, chopped spring onion and shredded white onion in a clear broth."
-  },
-  "pho-kho-pleiku": {
-    "name": "Phở khô Pleiku",
-    "place": "<vi>Pleiku</vi>, <vi>Gia Lai</vi>",
-    "summary": "“Two-bowl phở”: the noodles tossed in one bowl, the hot broth in the other.",
-    "story": "In the Central Highlands, from <vi>Gia Lai</vi> to <vi>Kon Tum</vi>, you meet “two-bowl phở”. In <vi>Pleiku</vi>, <vi>phở khô</vi> is served in two parts: the dressed noodles in one bowl, the hot broth in another. You take some noodles, then sip a spoonful of broth, and the two meet as you eat. Though they sit in two bowls, the noodles and the broth still make one bowl of phở.",
-    "photoAlt": "Phở khô Pleiku served in two bowls side by side: dressed rice noodles in one, hot broth in the other."
   },
   "pho-chay-lai-thieu": {
     "name": "Phở chay Lái Thiêu",

@@ -122,7 +122,7 @@ Tasks
    archipelagos in place; portrait: mainland + **two insets**), and renders provinces, archipelagos with halos, the Biển Đông label and localized labels (en/th/vi), in the identity styling of architecture §6.8.
 3. **Explore mode**: roving-tabindex keyboard navigation, hover/focus highlight, tooltip, select → Sheet/side panel, Esc, +/−/reset zoom.
 4. **Camera**: `useMapCamera` (bounds → `{k,x,y}`, animated with GSAP on a proxy, `vector-effect: non-scaling-stroke`).
-5. **Journey binding**: dish registry → ScrollTrigger per chapter → camera target, active-province wash, dewdrop pins, and the **steam trail** drawn between consecutive dish anchors (DrawSVG on scrub). The Nam Định → Pleiku transit and the outro frame Hoàng Sa and Trường Sa.
+5. **Journey binding**: dish registry → ScrollTrigger per chapter → camera target, active-province wash, dewdrop pins, and the **steam trail** drawn between consecutive dish anchors (DrawSVG on scrub). The Nam Định → Lái Thiêu transit and the outro frame Hoàng Sa and Trường Sa.
 6. **HUD**: transit km counters (no latitude rail, dropped 2026-12-12) (distances computed from chapter anchors with `d3.geoDistance`).
 7. *(Stretch)* Topographic contour texture: precompute contours from AWS Terrain Tiles with `d3-contour` at build time, simplify, clip to land, render as faint lines. Add the attribution.
 
@@ -152,9 +152,9 @@ Tasks
 
 Tasks
 - Content types and registry (`content/types.ts`, `dishes.ts`) from architecture §9. Seed the **9 dishes** in journey order (north → south) with province codes as mapped in architecture §9.1:
-  Phở Tráng Kìm (Tuyên Quang 08) · Phở vịt quay Cao Bằng (04) · Phở Hà Nội (01) · Phở gà (01) · Phở cuốn Trúc Bạch (01) · Phở Nam Định (Ninh Bình 37) · Phở khô Pleiku (Gia Lai 52) · Phở chay Lái Thiêu (79) · Phở Sài Gòn (79).
+  Phở Tráng Kìm (Tuyên Quang 08) · Phở Hà Nội (01) · Phở gà (01) · Phở tái lăn (01) · Phở xào (01) · Phở cuốn Trúc Bạch (01) · Phở Nam Định (Ninh Bình 37) · Phở chay Lái Thiêu (79) · Phở Sài Gòn (79).
 - Sections, in the order of [content-flow.md](./content-flow.md): `HeroSection` (teal stage: gold logo → ribbon waves → line-art bowl, steam), `BookSection` (Phase 4b), `Chapter` (dish number, name, place incl. merger note, info panel with topics: broth / noodles / herbs / craft / heritage, illustration strip),
-  `Transit` (steam trail; the Nam Định → Pleiku transit frames Hoàng Sa and Trường Sa; none inside the Hà Nội cluster, chapters 3–5, or the TP.HCM cluster, 8–9, where the camera holds and only the pin and panel change),
+  `Transit` (steam trail; the Nam Định → Lái Thiêu transit frames Hoàng Sa and Trường Sa; none inside the Hà Nội cluster, chapters 2–6, or the TP.HCM cluster, 8–9, where the camera holds and only the pin and panel change),
   the journey finale (free exploration of the same map; the separate `ExploreSection` was removed 2026-12-12), `ChefSection` (Chef Quân's 5-finger method, needs a version without the Hạ Long examples), `DiasporaSection` (optional), `SevenFlavoursSection` (pinned statement), `BangkokSection` (event; venue only once cleared), `OutroSection` (heritage note, thanks, the book closes on the back cover, credits, data attributions), `/:lang/about`.
 - Editorial: per-dish keys `name`, `place`, `summary`, `story` (chapter paragraph) and `photoAlt` in `content/locales/*/dishes.json`. `story` and `photoAlt` drafted 2026-12-12 (Phở gà: placeholder, text pending from the client). Write Vietnamese copy, fact-check each dish and place claim (origin stories, villages, 2025 merger context such as "Nam Định, now part of Ninh Bình", the exact post-2025 commune for Tráng Kìm and ward for Trúc Bạch),
   then translate to English and Thai. Keep `docs/content-sources.md` with references per claim, starting with the Nhân Dân source for the national-heritage status of Phở Hà Nội and Phở Nam Định. *(Create it when content work starts.)*

@@ -84,20 +84,20 @@ Each chapter uses the same template (keys in `frontend/src/content/locales/{en,t
 4. Info panel: **broth · noodles · served with · how to enjoy · heritage** (only where true).
 5. One illustration (line art, placeholder first) and the source line.
 
-Between chapters, a **transit**: the steam trail draws from one dish to the next, with the distance in km (computed). On **Nam Định → Pleiku**, the long leg down the central coast, the camera pulls back to frame **Hoàng Sa and Trường Sa**.
+Between chapters, a **transit**: the steam trail draws from one dish to the next, with the distance in km (computed). On **Nam Định → Lái Thiêu**, the long leg down the whole coast, the camera pulls back to frame **Hoàng Sa and Trường Sa**.
 
-**City clusters (decided 2026-12-12).** Chapters 3–5 (Phở Hà Nội, Phở gà, Phở cuốn Trúc Bạch) hold the camera on Hà Nội: only the active pin and the panel content change, with no transit between them.
+**City clusters (decided 2026-12-12).** Chapters 2–6 (Phở Hà Nội, Phở gà, Phở tái lăn, Phở xào, Phở cuốn Trúc Bạch) hold the camera on Hà Nội, framed on the five dish anchors: only the active pin and the panel content change, with no transit between them.
 Chapters 8–9 (Phở chay Lái Thiêu, Phở Sài Gòn) do the same on TP. Hồ Chí Minh.
 
 | # | Dish | Province (code) | Text from the book | Gap to fill |
 |---|---|---|---|---|
 | 1 | Phở Tráng Kìm | Tuyên Quang (08) | p.04: black-chicken phở, wild pepper, cardamom, mắc khén, noodles from the Dáy people's upland rice. Photo caption A19 | Post-2025 commune name |
-| 2 | Phở vịt quay Cao Bằng | Cao Bằng (04) | p.04: roast duck with mắc mật | One more source line |
-| 3 | Phở Hà Nội | Hà Nội (01) | p.02 (the sound of bowls, the first spoonful before any seasoning), p.10 tasting tip "Nếm nước dùng trước" | Heritage line (exact wording, architecture §9.3) |
-| 4 | Phở gà | Hà Nội (01) | Not in the book | Added 2026-12-12. **Text pending from the client**: the current `story` is a neutral sensory placeholder (clear broth, shredded chicken, lime leaf), no history claims (photo: `Phoga.jpg`) |
-| 5 | Phở cuốn Trúc Bạch | Hà Nội (01) | p.04 (Ngũ Xã: the whole sheet wraps the filling), p.14 tasting tip | Current ward name |
-| 6 | Phở Nam Định | Ninh Bình (37) | p.02 (Vân Cù village, Mr Vũ Văn Đê, thin, soft and chewy noodles, 2024 national heritage listing), p.11 "Câu chuyện của người giữ nghề" | Heritage line |
-| 7 | Phở khô Pleiku | Gia Lai (52) | p.04: "phở hai tô", the mixed noodles in one bowl and the hot broth in another | |
+| 2 | Phở Hà Nội | Hà Nội (01) | p.02 (the sound of bowls, the first spoonful before any seasoning), p.10 tasting tip "Nếm nước dùng trước" | Heritage line (exact wording, architecture §9.3) |
+| 3 | Phở gà | Hà Nội (01) | Not in the book | Added 2026-12-12. **Text pending from the client**: the current `story` is a neutral sensory placeholder (clear broth, shredded chicken, lime leaf), no history claims (photo: `Phoga.jpg`) |
+| 4 | Phở tái lăn | Hà Nội (01) | Not in the book | Added 2026-12-12. **Text pending from the client**: neutral description of the technique (beef tossed in a hot pan with garlic, laid into the broth), no history claims (photo: `Photailan.jpg`) |
+| 5 | Phở xào | Hà Nội (01) | Not in the book | Added 2026-12-12. **Text pending from the client**: neutral description (stir-fried noodles with beef and vegetables, no broth), no history claims (photo: `Phoxao.jpg`) |
+| 6 | Phở cuốn Trúc Bạch | Hà Nội (01) | p.04 (Ngũ Xã: the whole sheet wraps the filling), p.14 tasting tip | Current ward name |
+| 7 | Phở Nam Định | Ninh Bình (37) | p.02 (Vân Cù village, Mr Vũ Văn Đê, thin, soft and chewy noodles, 2024 national heritage listing), p.11 "Câu chuyện của người giữ nghề" | Heritage line |
 | 8 | Phở chay Lái Thiêu | TP.HCM (79) | p.13: "a pause in the journey", taste the broth on its own first | Research in §3, a stronger source wanted |
 | 9 | Phở Sài Gòn | TP.HCM (79) | p.02 (herbs and seasoning on the table, the diner completes the bowl), p.12 tasting tip | |
 
@@ -148,16 +148,16 @@ The chef photo replaces the empty frame on the book cover, and the cover byline 
 | File | Use | Notes |
 |---|---|---|
 | `person/ChefQuan.jpg` (745×745) | Book cover byline photo; Chef section | Copied to `frontend/src/assets/people/chef-quan.jpg` |
-| `pho_img/Phohanoi.jpg` | Chapter 3, Phở Hà Nội | |
-| `pho_img/Phocuon.jpg` | Chapter 5, Phở cuốn Trúc Bạch | |
-| `pho_img/Phonamdinh.jpg` | Chapter 6, Phở Nam Định | |
+| `pho_img/Phohanoi.jpg` | Chapter 2, Phở Hà Nội | |
+| `pho_img/Phocuon.jpg` | Chapter 6, Phở cuốn Trúc Bạch | |
+| `pho_img/Phonamdinh.jpg` | Chapter 7, Phở Nam Định | |
 | `pho_img/Phochay.jpg` (800×529, smaller) | Chapter 8, Phở chay Lái Thiêu | Studio shot, different look from the others; low resolution |
 | `pho_img/Phosaigon.jpg` | Chapter 9, Phở Sài Gòn | |
 | `pho_img/Photrangtay.jpg` | Chapter 1, Phở Tráng Kìm | Confirmed by the client 2026-12-12 ("phở tráng tay" is Phở Tráng Kìm) |
-| `pho_img/Phoga.jpg` | Chapter 4, Phở gà | |
-| `pho_img/Photailan.jpg` | Bangkok section? | Phở served in Thailand: a natural fit for section 10 |
-| `pho_img/Phoxao.jpg` | not mapped yet | Stir-fried phở; not one of the 8 dishes |
-| — | Chapter 2 (Cao Bằng roast duck), Chapter 7 (Pleiku dry phở) | **No photo yet** |
+| `pho_img/Phoga.jpg` | Chapter 3, Phở gà | |
+| `pho_img/Photailan.jpg` | Chapter 4, Phở tái lăn | The name is *tái lăn*, not *Thái Lan*; the photo shows garlic-tossed beef in broth |
+| `pho_img/Phoxao.jpg` | Chapter 5, Phở xào | Stir-fried phở on a plate |
+| — | Bangkok section | **No photo yet** (Photailan was phở tái lăn, not Thailand) |
 
 Asset review (2026-12-12, guardrails G1–G3): no smoke-like imagery, no religious or royal symbols. The woven baskets in some backgrounds were raised and the client does not consider them an issue.
 Processing before use: resize to 640/1024/1600 px and export AVIF/WebP (implementation plan, Phase 2b). The originals stay in `docs/source/`.
@@ -193,4 +193,5 @@ These sources are mostly recipe and lifestyle pages, so **do not state an origin
 5. Keep the diaspora interlude (§7)?
 6. Deadline before 22/12/2026?
 7. **Phở gà:** the client's text and sources (the site shows a neutral placeholder).
-8. Photos for chapter 2 (Cao Bằng) and chapter 7 (Pleiku): their `photoAlt` is written from the book text and must be checked against the photo when it arrives.
+8. **Phở tái lăn and Phở xào:** the client's text and sources (added 2026-12-12, not in the book; the site shows neutral descriptions).
+9. A photo for the Bangkok section.

@@ -6,19 +6,19 @@ Implementation details live in [architecture.md](./architecture.md) (§5 i18n, �
 
 ## 1. Main content: phở dishes
 
-The main content is **phở dishes** (*các món phở*). There are **9 dishes**. **Phở gà** (chicken phở, Hà Nội) was added on 2026-12-12. **Phở Huế was dropped** on 2026-12-12 (no sources, not in the client's book). Phở hải sản Quảng Ninh / Hạ Long (seafood phở) was **dropped from the whole site** on 2026-12-12, including every passage about it in the client's book text (pp. 03, 05–06 examples, 09, station 06). **Phở chay** (vegetarian phở) was **added** on 2026-12-12, placed at Lái Thiêu (research: [content-flow.md](./content-flow.md) §3).
+The main content is **phở dishes** (*các món phở*). There are **9 dishes**, fixed by the client's list on 2026-12-12: Phở Tráng Kìm (*phở tráng tay*), Phở Hà Nội, Phở gà, Phở tái lăn, Phở xào, Phở cuốn, Phở Nam Định, Phở chay, Phở Sài Gòn. **Phở vịt quay Cao Bằng and Phở khô Pleiku were dropped** on 2026-12-12; **Phở tái lăn and Phở xào were added** the same day (both Hà Nội; not in the client's book). **Phở Huế was dropped** on 2026-12-12 (no sources, not in the client's book). Phở hải sản Quảng Ninh / Hạ Long (seafood phở) was **dropped from the whole site** on 2026-12-12, including every passage about it in the client's book text (pp. 03, 05–06 examples, 09, station 06). **Phở chay** (vegetarian phở) was **added** on 2026-12-12, placed at Lái Thiêu (research: [content-flow.md](./content-flow.md) §3).
 
 | # | Dish (Vietnamese original) | English description | Place in brief | Province after 1 Jul 2025 (code) | Status |
 |---|---|---|---|---|---|
-| 1 | **Phở Hà Nội** | Hà Nội phở | Hà Nội | Hà Nội (01) | confirmed |
-| 2 | **Phở gà** | chicken phở: clear chicken broth, sliced chicken, lime leaves | Hà Nội | Hà Nội (01) | added 2026-12-12 |
-| 3 | **Phở Nam Định** | Nam Định phở | Nam Định | **Ninh Bình (37)**: Nam Định merged into Ninh Bình | confirmed |
-| 4 | **Phở Sài Gòn** | Sài Gòn phở | Sài Gòn / TP. Hồ Chí Minh | TP. Hồ Chí Minh (79) | confirmed |
-| 5 | **Phở khô Pleiku** (Gia Lai) | "dry" phở of Pleiku, served with the broth on the side | Pleiku, Gia Lai | Gia Lai (52) | confirmed |
-| 6 | **Phở Tráng Kìm** (Hà Giang, *tráng bánh tay*) | Tráng Kìm phở with hand-poured, hand-steamed rice sheets | Tráng Kìm, Hà Giang | **Tuyên Quang (08)**: Hà Giang merged into Tuyên Quang | confirmed |
-| 7 | **Phở vịt quay Cao Bằng** | Cao Bằng roast-duck phở | Cao Bằng | Cao Bằng (04) | confirmed |
-| 8 | **Phở cuốn Trúc Bạch** (Hà Nội) | rolled phở of the Trúc Bạch area | Trúc Bạch, Hà Nội | Hà Nội (01) | confirmed |
-| 9 | **Phở chay Lái Thiêu** | vegetarian phở: clear vegetable-and-mushroom broth, fried tofu skin, vegetarian chả | Lái Thiêu (former Thuận An, Bình Dương) | **TP. Hồ Chí Minh (79)**: Bình Dương merged into TP.HCM; now *phường Lái Thiêu* (Resolution 1685/NQ-UBTVQH15) | added 2026-12-12, sources to strengthen |
+| 1 | **Phở Tráng Kìm** (Hà Giang, *tráng bánh tay*) | Tráng Kìm phở with hand-poured, hand-steamed rice sheets | Tráng Kìm, Hà Giang | **Tuyên Quang (08)**: Hà Giang merged into Tuyên Quang | confirmed |
+| 2 | **Phở Hà Nội** | Hà Nội phở | Hà Nội | Hà Nội (01) | confirmed |
+| 3 | **Phở gà** | chicken phở: clear chicken broth, shredded chicken, lime leaves | Hà Nội | Hà Nội (01) | added 2026-12-12, text pending |
+| 4 | **Phở tái lăn** | beef tossed quickly in a hot pan with garlic, then laid into the broth | Hà Nội | Hà Nội (01) | added 2026-12-12, text pending |
+| 5 | **Phở xào** | stir-fried rice noodles with beef and vegetables, no broth | Hà Nội | Hà Nội (01) | added 2026-12-12, text pending |
+| 6 | **Phở cuốn Trúc Bạch** (Hà Nội) | rolled phở of the Trúc Bạch area | Trúc Bạch, Hà Nội | Hà Nội (01) | confirmed |
+| 7 | **Phở Nam Định** | Nam Định phở | Nam Định | **Ninh Bình (37)**: Nam Định merged into Ninh Bình | confirmed |
+| 8 | **Phở chay Lái Thiêu** | vegetarian phở: clear vegetable-and-mushroom broth, fried tofu skin, vegetarian chả | Lái Thiêu (former Thuận An, Bình Dương) | **TP. Hồ Chí Minh (79)**: Bình Dương merged into TP.HCM; now *phường Lái Thiêu* (Resolution 1685/NQ-UBTVQH15) | added 2026-12-12, sources to strengthen |
+| 9 | **Phở Sài Gòn** | Sài Gòn phở | Sài Gòn / TP. Hồ Chí Minh | TP. Hồ Chí Minh (79) | confirmed |
 
 The province mapping was verified on 2026-12-08 against two 34-province datasets (see architecture §9.1). Still open: the post-2025 commune name for Tráng Kìm and the ward name for Trúc Bạch. District level was abolished and communes and wards were reorganised in 2025.
 

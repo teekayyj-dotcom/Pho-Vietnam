@@ -379,7 +379,7 @@ Post-processing notes:
 
 | Mode | Input | Behaviour |
 |---|---|---|
-| **Journey** (pinned behind chapters) | scroll | Each chapter (dish) has a `provinceCode`. `useMapCamera` computes the union bounds via `path.bounds()` → `{k, x, y}`. A ScrollTrigger per chapter (`start: 'top center'`, `end: 'bottom center'`) tweens the camera proxy toward that chapter (`scrub: 0.7`, similar in feel to the reference). The active province gets a `sand-gold` wash (mask bleed-in), its dewdrop pin condenses, and the **steam trail** draws from the previous dish to this one (§7.5). On the Nam Định → Pleiku transit and in the outro the camera frames Hoàng Sa and Trường Sa too. |
+| **Journey** (pinned behind chapters) | scroll | Each chapter (dish) has a `provinceCode`. `useMapCamera` computes the union bounds via `path.bounds()` → `{k, x, y}`. A ScrollTrigger per chapter (`start: 'top center'`, `end: 'bottom center'`) tweens the camera proxy toward that chapter (`scrub: 0.7`, similar in feel to the reference). The active province gets a `sand-gold` wash (mask bleed-in), its dewdrop pin condenses, and the **steam trail** draws from the previous dish to this one (§7.5). On the Nam Định → Lái Thiêu transit and in the outro the camera frames Hoàng Sa and Trường Sa too. |
 | **Explore** | pointer / touch / keyboard | Hover or focus → highlight + tooltip (shadcn `Tooltip`/`HoverCard`) with the province name and signature dish. Click / Enter → select → bottom `Sheet` on mobile, side panel on desktop, with the dish content (or "no featured dish yet" for other provinces) and a link to `/:lang/dish/:id`. Esc clears the selection. |
 | Ambient | time | Slow wisps over the active region (≤ 2 filtered elements), slow ribbon-wave drift, an optional DrawSVG coastline reveal on first entry. Paused under reduced motion. |
 
@@ -561,7 +561,7 @@ Teal stage sections use a `.stage` class that remaps `--background`/`--foregroun
 
 ## 9. Content model
 
-The main content is **phở dishes**: 9 dishes (on 2026-12-12 Phở hải sản Quảng Ninh and Phở Huế were dropped, and Phở chay Lái Thiêu and Phở gà were added). The full brief is in [content-brief.md](./content-brief.md). Each dish is one journey chapter, joined to the map by its **official
+The main content is **phở dishes**: 9 dishes (on 2026-12-12 Phở hải sản Quảng Ninh, Phở Huế, Phở vịt quay Cao Bằng and Phở khô Pleiku were dropped, and Phở chay Lái Thiêu, Phở gà, Phở tái lăn and Phở xào were added). The full brief is in [content-brief.md](./content-brief.md). Each dish is one journey chapter, joined to the map by its **official
 2025 province code**.
 
 ### 9.1 Dish → province mapping (post-1 July 2025, 34-unit scheme)
@@ -572,18 +572,20 @@ Journey order runs north → south.
 | # | Dish (vi) | Locality | Province 2025 (code) | 2025 merger | Element | Status |
 |---|---|---|---|---|---|---|
 | 1 | **Phở Tráng Kìm** (hand-poured rice sheets, *tráng bánh tay*) | Tráng Kìm, former Quản Bạ district, former Hà Giang province | **Tuyên Quang (08)** | Tuyên Quang + Hà Giang | Thổ | confirmed. The exact post-2025 commune name is still to verify (district level abolished; Resolution 1684/NQ-UBTVQH15 reorganised Tuyên Quang's communes) |
-| 2 | **Phở vịt quay Cao Bằng** | Cao Bằng | **Cao Bằng (04)** | unchanged | Hỏa | confirmed |
-| 3 | **Phở Hà Nội** | Hà Nội | **Hà Nội (01)** | unchanged | Kim | confirmed. National intangible cultural heritage |
-| 4 | **Phở gà** | Hà Nội | **Hà Nội (01)** | unchanged | Thủy | added 2026-12-12. Anchor offset from Phở Hà Nội so pins do not overlap |
-| 5 | **Phở cuốn Trúc Bạch** | Ngũ Xã / Trúc Bạch area, Hà Nội | **Hà Nội (01)** | province unchanged. Ward names changed in the 2025 commune reform, so verify the current ward | Mộc | confirmed |
-| 6 | **Phở Nam Định** | former Nam Định province | **Ninh Bình (37)** | Hà Nam + Ninh Bình + Nam Định | Thổ | confirmed. National intangible cultural heritage. Copy must say "Nam Định (now part of Ninh Bình province)" |
-| 7 | **Phở khô Pleiku** | Pleiku, Gia Lai | **Gia Lai (52)** | Gia Lai + Bình Định | Thổ | confirmed |
+| 2 | **Phở Hà Nội** | Hà Nội | **Hà Nội (01)** | unchanged | Kim | confirmed. National intangible cultural heritage |
+| 3 | **Phở gà** | Hà Nội | **Hà Nội (01)** | unchanged | Thủy | added 2026-12-12. Text pending from the client |
+| 4 | **Phở tái lăn** | Hà Nội | **Hà Nội (01)** | unchanged | Hỏa | added 2026-12-12 (photo `Photailan.jpg`). Not in the book: neutral text, pending from the client |
+| 5 | **Phở xào** | Hà Nội | **Hà Nội (01)** | unchanged | Hỏa | added 2026-12-12 (photo `Phoxao.jpg`). Not in the book: neutral text, pending from the client |
+| 6 | **Phở cuốn Trúc Bạch** | Ngũ Xã / Trúc Bạch area, Hà Nội | **Hà Nội (01)** | province unchanged. Ward names changed in the 2025 commune reform, so verify the current ward | Mộc | confirmed |
+| 7 | **Phở Nam Định** | former Nam Định province | **Ninh Bình (37)** | Hà Nam + Ninh Bình + Nam Định | Thổ | confirmed. National intangible cultural heritage. Copy must say "Nam Định (now part of Ninh Bình province)" |
 | 8 | **Phở chay Lái Thiêu** | phường Lái Thiêu (former Thuận An, Bình Dương), anchor ≈ [106.70, 10.91] | **TP. Hồ Chí Minh (79)** | TP. HCM + Bình Dương + Bà Rịa–Vũng Tàu; ward per Resolution 1685/NQ-UBTVQH15 | Mộc | added 2026-12-12. Copy must say "Lái Thiêu (formerly Bình Dương, now TP. Hồ Chí Minh)" |
 | 9 | **Phở Sài Gòn** | TP. Hồ Chí Minh | **TP. Hồ Chí Minh (79)** | TP. HCM + Bình Dương + Bà Rịa–Vũng Tàu | Mộc | confirmed |
 
-Elements are proposals for art direction, so adjust them with the illustrator. Hà Nội (01) hosts three dishes and TP. Hồ Chí Minh (79) two. **Decided 2026-12-12:** they stay consecutive chapters, but chapters 3–5 hold the camera on Hà Nội and only switch the active pin and the panel content (no transit, no camera move); chapters 8–9 do the same on TP. Hồ Chí Minh. The pins use the dish anchors.
+Dropped 2026-12-12 (client list): Phở vịt quay Cao Bằng (04), Phở khô Pleiku (Gia Lai 52).
 
-**Hoàng Sa and Trường Sa in the journey.** No dish sits on the archipelagos, but they must be part of the story's map, not just its legend. The **Nam Định → Pleiku transit** (the long leg down the central coast) pulls the camera back to a frame
+Elements are proposals for art direction, so adjust them with the illustrator. Hà Nội (01) hosts five dishes and TP. Hồ Chí Minh (79) two. **Decided 2026-12-12:** they stay consecutive chapters, but chapters 2–6 hold the camera on Hà Nội and only switch the active pin and the panel content (no transit, no camera move); chapters 8–9 do the same on TP. Hồ Chí Minh. The cluster beats frame the dish anchors (not the whole province) with a deeper zoom cap; inside Hà Nội the anchors are symbolic, spread about 0.07° around the old quarter so the five pins read apart.
+
+**Hoàng Sa and Trường Sa in the journey.** No dish sits on the archipelagos, but they must be part of the story's map, not just its legend. The **Nam Định → Lái Thiêu transit** (the long leg down the whole coast) pulls the camera back to a frame
 that includes **Quần đảo Hoàng Sa (TP. Đà Nẵng)** and **Quần đảo Trường Sa (tỉnh Khánh Hòa)**, with the steam trail sweeping over the East Sea (Biển Đông). The **outro** frames the whole country, archipelagos included.
 
 ### 9.2 Types

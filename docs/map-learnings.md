@@ -77,7 +77,7 @@ Recommendation: update architecture §6.6 to this single-driver model before bui
 
 ## 5. Things to change for v2
 
-- **Sea leg.** v1 sends the long trail over the East Sea on Nam Định → Sài Gòn, with hand-set waypoints per layout. In v2 (no Huế) the long leg is Nam Định → Pleiku, which passes the
+- **Sea leg.** v1 sends the long trail over the East Sea on Nam Định → Sài Gòn, with hand-set waypoints per layout. In v2 (no Huế; Pleiku dropped 2026-12-12) the long leg is Nam Định → Lái Thiêu, which passes the
   archipelagos. Decide which leg goes over the sea and re-tune `SEA_WAYPOINTS`.
 - **Content model.** v1 has a separate "stop" and "style" (one stop can open several phở styles). v2 is one dish = one chapter (architecture §9.2), with Hà Nội hosting two.
   Keep the province → dishes lookup (`stopsByProvince`) for tooltips.

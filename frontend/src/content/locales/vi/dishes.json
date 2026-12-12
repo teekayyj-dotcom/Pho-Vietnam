@@ -6,13 +6,6 @@
     "story": "Ở Tráng Kìm, Hà Giang cũ, có phở gà đen. Bánh phở được tráng tay từ gạo nương của người Dáy. Trong cách nấu của Chef Quân, gà đen được dùng cả thịt lẫn nội tạng, nấu với tiêu rừng, thảo quả và mắc khén. Hãy gắp một đũa bánh trước, rồi ăn cùng miếng gà: cái thơm của gạo nương, vị gà đen và hương gia vị vùng cao gặp nhau. Chiếc bánh phở ở đây đáng nhớ ngang với nồi nước dùng.",
     "photoAlt": "Bát sứ trắng viền hoa xanh đựng phở gà đen Tráng Kìm: những miếng gà trong nước dùng màu hổ phách, phủ ngò và hành, đặt trên khăn hoa đỏ."
   },
-  "pho-vit-quay-cao-bang": {
-    "name": "Phở vịt quay Cao Bằng",
-    "place": "Cao Bằng",
-    "summary": "Vịt quay thơm lá mắc mật, đặt trên bát phở nóng.",
-    "story": "Sang Cao Bằng, bát phở mang theo hương của món quay. Ở một cách làm phở vịt quay nơi đây, miếng vịt thơm lá mắc mật được đặt vào bát nước dùng nóng, và hương mắc mật theo miếng vịt lan dần vào nước. Đó là một cách giữ vị riêng: để hương của món quay thấm vào từng thìa nước dùng. Hãy nếm một thìa nước trước, rồi ăn cùng một miếng vịt.",
-    "photoAlt": "Bát phở vịt quay Cao Bằng: những miếng vịt quay đặt trên bánh phở trong nước dùng nóng."
-  },
   "pho-ha-noi": {
     "name": "Phở Hà Nội",
     "place": "Hà Nội",
@@ -27,6 +20,20 @@
     "story": "Bên cạnh bát phở bò, phở gà mang đến một nhịp nhẹ hơn trong chặng Hà Nội. Nước dùng gà trong, thịt gà xé đặt trên sợi bánh mềm, điểm hành lá và chút lá chanh thái chỉ. Khi bát vừa được đặt xuống, hương lá chanh bay lên cùng hơi nóng. Hãy nếm một thìa nước dùng trước để cảm nhận vị ngọt nhẹ của gà, rồi gắp một đũa bánh cùng miếng thịt.",
     "photoAlt": "Bát sứ trắng đựng phở gà: thịt gà xé, hành lá và rau thơm trong nước dùng gà trong, đặt trên khăn hoa đỏ."
   },
+  "pho-tai-lan": {
+    "name": "Phở tái lăn",
+    "place": "Hà Nội",
+    "summary": "Thịt bò lăn nhanh trên chảo nóng cùng tỏi, rồi đặt vào bát nước dùng.",
+    "story": "Phở tái lăn đổi nhịp chặng Hà Nội bằng hơi nóng của chảo. Thịt bò được lăn nhanh trên lửa lớn cùng tỏi, săn mặt mà bên trong vẫn mềm, rồi đặt lên bánh phở và chan nước dùng. Mùi tỏi phi cùng chút mỡ bò hòa vào bát, cho nước dùng thêm phần đậm đà so với bát phở tái hay chín quen thuộc. Hãy ăn khi còn nóng, cùng hành lá và chút hạt tiêu.",
+    "photoAlt": "Bát sứ trắng đựng phở tái lăn: thịt bò xào lăn đặt trên bánh phở trong nước dùng, rắc hành lá, đặt trên khăn hoa đỏ."
+  },
+  "pho-xao": {
+    "name": "Phở xào",
+    "place": "Hà Nội",
+    "summary": "Bánh phở xào cùng thịt bò, rau cải, hành tây, cà rốt và nấm hương, không chan nước dùng.",
+    "story": "Phở xào cho thấy sợi bánh phở cũng có thể đứng riêng, không cần nước dùng. Bánh phở được xào trên chảo lớn cùng thịt bò, rau cải, hành tây, cà rốt và nấm hương, đến khi sợi bánh ráo mặt, thấm vị mà vẫn giữ độ mềm. Món được bày ra đĩa và ăn ngay khi còn nóng. Sau những bát nước dùng trong, đây là một cách khác để nếm chính chiếc bánh phở.",
+    "photoAlt": "Đĩa gốm men nâu đựng phở xào: bánh phở xào cùng thịt bò, nấm hương, cà rốt, hành tây và rau cải, đặt trên khăn hoa đỏ."
+  },
   "pho-cuon-truc-bach": {
     "name": "Phở cuốn Trúc Bạch",
     "place": "Ngũ Xã, Trúc Bạch, Hà Nội",
@@ -40,13 +47,6 @@
     "summary": "Bánh phở làng Vân Cù mỏng, mềm mà dai, giữ cho bát nước dùng trong.",
     "story": "Nói đến phở Nam Định là nói đến sợi bánh. Người làm bánh ở làng Vân Cù coi trọng độ mỏng, mềm và dai. Theo ông Vũ Văn Đê, bánh tráng chưa đạt có thể gãy, nát và làm đục nước: cái trong của bát phở được giữ từ cả mẻ bánh. Năm 2024, tri thức dân gian Phở Nam Định được đưa vào Danh mục di sản văn hóa phi vật thể quốc gia.",
     "photoAlt": "Bát sứ trắng viền hoa xanh đựng Phở Nam Định: thịt bò tái hồng phủ kín mặt bánh, hành lá thái nhỏ và hành trắng thái sợi trong nước dùng trong."
-  },
-  "pho-kho-pleiku": {
-    "name": "Phở khô Pleiku",
-    "place": "Pleiku, Gia Lai",
-    "summary": "“Phở hai tô”: bánh phở trộn trong một tô, nước dùng nóng trong tô kia.",
-    "story": "Qua Tây Nguyên, từ Gia Lai đến Kon Tum, ta gặp cách ăn phở hai tô. Ở Pleiku, bát phở khô được dọn thành hai phần: bánh phở đã trộn để một tô, nước dùng nóng để một tô. Người ăn gắp một đũa bánh rồi nhấp một thìa nước, để hai phần gặp nhau trong lúc ăn. Sợi bánh và thìa nước, tuy nằm ở hai tô, vẫn cùng làm nên một bát phở.",
-    "photoAlt": "Phở khô Pleiku dọn trong hai tô: một tô bánh phở đã trộn và một tô nước dùng nóng đặt cạnh nhau."
   },
   "pho-chay-lai-thieu": {
     "name": "Phở chay Lái Thiêu",

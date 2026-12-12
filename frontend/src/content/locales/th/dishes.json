@@ -1,0 +1,65 @@
+{
+  "pho-trang-kim": {
+    "name": "Phở Tráng Kìm",
+    "place": "<vi>Tráng Kìm</vi> จังหวัด <vi>Hà Giang</vi> เดิม ปัจจุบันอยู่ในจังหวัด <vi>Tuyên Quang</vi>",
+    "summary": "แผ่นเส้นเฝอละเลงด้วยมือจากข้าวไร่ของชาว Dáy เสิร์ฟกับไก่ดำ มั้กเคิน (mắc khén) และกระวาน",
+    "story": "เรื่องราวของชามนี้กำลังเรียบเรียง",
+    "photoAlt": "ชามPhở Tráng Kìm"
+  },
+  "pho-vit-quay-cao-bang": {
+    "name": "Phở vịt quay Cao Bằng",
+    "place": "<vi>Cao Bằng</vi>",
+    "summary": "เป็ดย่างหอมกลิ่นใบมั้กมัด (mắc mật) วางบนเฝอชามร้อน",
+    "story": "เรื่องราวของชามนี้กำลังเรียบเรียง",
+    "photoAlt": "ชามPhở vịt quay Cao Bằng"
+  },
+  "pho-ha-noi": {
+    "name": "Phở Hà Nội",
+    "place": "<vi>Hà Nội</vi>",
+    "summary": "น้ำซุปใส รสกลมกล่อม ลองชิมน้ำซุปสักช้อนก่อนปรุงเพิ่ม",
+    "story": "เรื่องราวของชามนี้กำลังเรียบเรียง",
+    "photoAlt": "ชามPhở Hà Nội"
+  },
+  "pho-ga": {
+    "name": "Phở gà",
+    "place": "<vi>Hà Nội</vi>",
+    "summary": "น้ำซุปไก่ใส ไก่หั่นบาง และใบมะนาวซอยฝอย",
+    "story": "เรื่องราวของชามนี้กำลังเรียบเรียง",
+    "photoAlt": "ชามPhở gà"
+  },
+  "pho-cuon-truc-bach": {
+    "name": "Phở cuốn Trúc Bạch",
+    "place": "<vi>Ngũ Xã</vi> <vi>Trúc Bạch</vi> <vi>Hà Nội</vi>",
+    "summary": "แผ่นเส้นเฝอทั้งแผ่นม้วนห่อเนื้อวัวผัดกับผักหอม จิ้มน้ำจิ้มเปรี้ยวหวาน",
+    "story": "เรื่องราวของชามนี้กำลังเรียบเรียง",
+    "photoAlt": "ชามPhở cuốn Trúc Bạch"
+  },
+  "pho-nam-dinh": {
+    "name": "Phở Nam Định",
+    "place": "<vi>Nam Định</vi> ปัจจุบันอยู่ในจังหวัด <vi>Ninh Bình</vi>",
+    "summary": "เส้นเฝอจากหมู่บ้าน Vân Cù บาง นุ่ม และเหนียว กับน้ำซุปรสเข้ม",
+    "story": "เรื่องราวของชามนี้กำลังเรียบเรียง",
+    "photoAlt": "ชามPhở Nam Định"
+  },
+  "pho-kho-pleiku": {
+    "name": "Phở khô Pleiku",
+    "place": "<vi>Pleiku</vi> จังหวัด <vi>Gia Lai</vi>",
+    "summary": "“เฝอสองชาม” เส้นคลุกอยู่ในชามหนึ่ง น้ำซุปร้อนอยู่อีกชามหนึ่ง",
+    "story": "เรื่องราวของชามนี้กำลังเรียบเรียง",
+    "photoAlt": "ชามPhở khô Pleiku"
+  },
+  "pho-chay-lai-thieu": {
+    "name": "Phở chay Lái Thiêu",
+    "place": "<vi>Lái Thiêu</vi> (เดิมอยู่ในจังหวัด <vi>Bình Dương</vi>) ปัจจุบันอยู่ในนคร <vi>Hồ Chí Minh</vi>",
+    "summary": "ช่วงพักในการเดินทาง น้ำซุปผักและเห็ดใส ฟองเต้าหู้ทอด และหมูยอเจ",
+    "story": "เรื่องราวของชามนี้กำลังเรียบเรียง",
+    "photoAlt": "ชามPhở chay Lái Thiêu"
+  },
+  "pho-sai-gon": {
+    "name": "Phở Sài Gòn",
+    "place": "<vi>Sài Gòn</vi> นคร <vi>Hồ Chí Minh</vi>",
+    "summary": "ผักหอม ถั่วงอก และเครื่องปรุงวางรออยู่บนโต๊ะ ให้ผู้กินปรุงชามของตนเอง",
+    "story": "เรื่องราวของชามนี้กำลังเรียบเรียง",
+    "photoAlt": "ชามPhở Sài Gòn"
+  }
+}

@@ -1,0 +1,10 @@
+# Run from the repo root:  docker compose -f infra/docker-compose.yml up --build
+services:
+  frontend:
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile
+    image: pho-thai-frontend:latest
+    ports:
+      - "8080:80"
+    restart: unless-stopped

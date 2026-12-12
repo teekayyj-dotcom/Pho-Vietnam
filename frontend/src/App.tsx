@@ -1,0 +1,44 @@
+import { lazy, Suspense } from 'react'
+import { Navigate, Route, Routes, useParams } from 'react-router-dom'
+
+import { Loader } from '@/features/loader'
+import { HomePage } from '@/pages/HomePage'
+import { LangLayout } from '@/pages/LangLayout'
+
+/** The gate only shows on a first visit, so it (and the `motion` library behind BlurText) loads on demand. */
+const GatePage = lazy(() => import('@/pages/GatePage').then((m) => ({ default: m.GatePage })))
+
+const StyleguidePage = import.meta.env.DEV ? lazy(() => import('@/pages/StyleguidePage')) : null
+const MapDevPage = import.meta.env.DEV ? lazy(() => import('@/pages/dev/MapDevPage')) : null
+const BookDevPage = import.meta.env.DEV ? lazy(() => import('@/pages/dev/BookDevPage')) : null
+
+/** Unknown page under a language → that language's home. */
+function LangHomeRedirect() {
+  const { lang } = useParams()
+  return <Navigate to={`/${lang ?? ''}`} replace />
+}
+
+/**
+ * Routes (architecture §4.1). The URL language (/en, /th, /vi) is the source of truth on a page.
+ * The loading screen sits above every route until fonts and identity assets are ready.
+ */
+export default function App() {
+  return (
+    <>
+      <Loader />
+      <Suspense fallback={<div className="min-h-svh" />}>
+        <Routes>
+          <Route path="/" element={<GatePage />} />
+          {StyleguidePage ? <Route path="/dev/styleguide" element={<StyleguidePage />} /> : null}
+          {MapDevPage ? <Route path="/dev/map" element={<MapDevPage />} /> : null}
+          {BookDevPage ? <Route path="/dev/book" element={<BookDevPage />} /> : null}
+          <Route path=":lang" element={<LangLayout />}>
+            <Route index element={<HomePage />} />
+            <Route path="*" element={<LangHomeRedirect />} />
+          </Route>
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </Suspense>
+    </>
+  )
+}

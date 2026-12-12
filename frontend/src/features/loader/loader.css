@@ -1,0 +1,142 @@
+/*
+ * Loading screen (architecture §7.5 silky steam, §8 identity). Composition after the landscape poster:
+ * teal stage gradient, gold logo slightly above centre, the ribbon wave sweeping along the lower right.
+ * Only transform / opacity / clip-path are animated (GSAP, Loader.tsx); everything else is static here.
+ */
+
+.loader {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--z-gate) + 10);
+  contain: layout paint;
+  touch-action: none;
+  overscroll-behavior: contain;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.loader__curtain {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background-color: var(--color-teal-deep);
+  background-image: var(--gradient-stage);
+  color: var(--color-steam);
+}
+
+/* Logo + progress, optically a little above centre (the ribbon owns the lower band). */
+.loader__center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(2rem, 6vh, 3.5rem);
+  padding: 1.5rem 1.5rem 14vh;
+}
+
+.loader__logo {
+  display: block;
+  /* Interim low-res PNG (324 px): never wider than ~420 CSS px. */
+  width: clamp(13.5rem, 44vw, 26.25rem);
+  height: auto;
+  aspect-ratio: 324 / 166;
+  transform-origin: 50% 60%;
+}
+
+.loader__meter {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.loader__track {
+  position: relative;
+  width: clamp(7.5rem, 16vw, 11rem);
+  height: 1px;
+  overflow: hidden;
+  background: color-mix(in oklab, var(--color-gold-pale) 18%, transparent);
+}
+
+.loader__bar {
+  position: absolute;
+  inset: 0;
+  background: var(--color-gold-pale);
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+}
+
+.loader__pct {
+  display: block;
+  min-width: 6ch;
+  /* Tracking adds trailing space after the last glyph: pad the start so the number stays centred. */
+  padding-inline-start: 0.28em;
+  font-family: var(--font-caps);
+  font-weight: 500;
+  font-size: 0.72rem;
+  line-height: 1.3;
+  letter-spacing: 0.28em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in oklab, var(--color-gold-pale) 82%, transparent);
+}
+
+/* The identity's ribbon wave, rising from lower left to the right edge as on the poster. */
+.loader__ribbon {
+  position: absolute;
+  right: -8vw;
+  bottom: -6vh;
+  width: clamp(34rem, 100vw, 72rem);
+  aspect-ratio: 758 / 286;
+  pointer-events: none;
+}
+
+.loader__ribbon-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Two warm-white steam wisps lifting off the ribbon's crest (same coordinate space as the ribbon PNG). */
+.loader__wisps {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* A gold-pale hairline that rides the curtain's lower edge as the loader lifts away. */
+.loader__edge {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--color-gold-pale) 22%,
+    var(--color-gold-pale) 78%,
+    transparent
+  );
+}
+
+/* Entrance start states, so nothing flashes before GSAP runs. Reduced motion shows everything at once. */
+@media (prefers-reduced-motion: no-preference) {
+  .loader__logo,
+  .loader__ribbon-img,
+  .loader__meter,
+  .loader__wisps {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loader__wisps {
+    display: none;
+  }
+}

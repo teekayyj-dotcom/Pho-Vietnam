@@ -1,0 +1,443 @@
+/*
+ * The DOM book (book-flow-research §4b, the CodePen technique rewritten with our tokens).
+ * Every size derives from --page-w, so JS measures the spread and sizes the three.js book from it.
+ * Only `transform` / `opacity` are animated (from BookSection); shadows and gradients are static.
+ * Never put `opacity` or `overflow: hidden` on a preserve-3d element: both flatten it.
+ */
+
+/* ---------------------------------------------------------------- stage (scroll mode) */
+.pho-book-stage {
+  --page-ratio: 0.74;
+  --page-w: min(34vw, calc(60svh * 0.74));
+  --page-h: calc(var(--page-w) / var(--page-ratio));
+  --book-t: calc(var(--page-w) * 0.04);
+  --board: max(3px, calc(var(--page-w) * 0.01));
+  --overhang: calc(var(--page-w) * 0.022);
+  --type: calc(var(--page-w) * 0.031);
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+/* Portrait / narrow: one page at a time, so one page nearly fills the width. */
+.pho-book-stage[data-narrow] {
+  --page-ratio: 0.62;
+  --page-w: min(86vw, calc(70svh * 0.62));
+  --type: calc(var(--page-w) * 0.037);
+}
+
+.pho-book-scene {
+  position: absolute;
+  inset: 0;
+  perspective: calc(var(--page-h) * 3.2);
+  perspective-origin: 50% 50%;
+}
+
+.pho-book-wrap {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--page-w) * 2);
+  height: var(--page-h);
+  margin-left: calc(var(--page-w) * -1);
+  margin-top: calc(var(--page-h) / -2);
+  transform-origin: 50% 50%;
+  transform-style: preserve-3d;
+}
+
+/* Cover boards: the back board (right), the front cover leaf (swings to the left). */
+.pho-book-board,
+.pho-book-cover {
+  position: absolute;
+  left: var(--page-w);
+  top: calc(var(--overhang) * -1);
+  width: calc(var(--page-w) + var(--overhang));
+  height: calc(var(--page-h) + var(--overhang) * 2);
+  transform-style: preserve-3d;
+}
+.pho-book-board {
+  background: var(--color-teal-deep);
+  border-radius: 0 3px 3px 0;
+}
+.pho-book-cover {
+  transform-origin: 0 50%;
+}
+
+/* Visible front edge of a board (the near edge after the tilt). */
+.pho-book-edge {
+  position: absolute;
+  left: 0;
+  top: 100%;
+  width: 100%;
+  height: var(--board);
+  transform-origin: 50% 0;
+  transform: rotateX(-90deg);
+  background: var(--color-teal-night);
+}
+.pho-book-cover > .pho-book-edge {
+  transform: rotateX(90deg);
+}
+
+/* Front edge of the page block: fine page lines, from the top page down to the table. */
+.pho-book-block-edge {
+  position: absolute;
+  left: var(--page-w);
+  top: var(--page-h);
+  width: var(--page-w);
+  height: var(--book-t);
+  transform-origin: 50% 0;
+  transform: translateZ(var(--book-t)) rotateX(-90deg);
+  background: repeating-linear-gradient(
+    to bottom,
+    var(--color-cream) 0 calc(var(--book-t) / 12),
+    var(--color-sand-light) calc(var(--book-t) / 12) calc(var(--book-t) / 6)
+  );
+}
+
+/* Faces: two-sided leaves are a preserve-3d parent with a front and a back face. */
+.pho-book-face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.pho-book-cover > .pho-book-face.is-front {
+  transform: translateZ(var(--board));
+  border-radius: 0 4px 4px 0;
+}
+.pho-book-cover > .pho-book-face.is-back {
+  transform: rotateY(180deg);
+  background: var(--color-teal-deep);
+  border-radius: 4px 0 0 4px;
+}
+/* The endpaper on the inside of the cover, flush with the spine (on the right once the cover is open). */
+.pho-book-endpaper {
+  position: absolute;
+  right: 0;
+  top: var(--overhang);
+  width: var(--page-w);
+  height: var(--page-h);
+}
+
+/* The turning page (front: the greeting, back: the bridge text) and the page under it (the map page). */
+.pho-book-leaf,
+.pho-book-under {
+  position: absolute;
+  left: var(--page-w);
+  top: 0;
+  width: var(--page-w);
+  height: var(--page-h);
+  transform-origin: 0 50%;
+  transform-style: preserve-3d;
+}
+.pho-book-leaf > .pho-book-face.is-back {
+  transform: rotateY(180deg);
+}
+
+/* Shade that darkens a leaf while it turns (opacity driven from JS). */
+.pho-book-shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(90deg, rgb(11 53 64 / 0.35), rgb(11 53 64 / 0.08));
+}
+.pho-book-shade[data-side='left'] {
+  background: linear-gradient(270deg, rgb(11 53 64 / 0.35), rgb(11 53 64 / 0.08));
+}
+
+/* Soft contact shadows (static). Same boxes as the three.js shadow planes. */
+.pho-book-shadow {
+  position: absolute;
+  top: calc(var(--page-h) * -0.1);
+  width: calc(var(--page-w) * 1.18);
+  height: calc(var(--page-h) * 1.2);
+  background: radial-gradient(
+    closest-side,
+    rgb(11 53 64 / 0.26),
+    rgb(11 53 64 / 0.12) 60%,
+    rgb(11 53 64 / 0)
+  );
+  transform: translateZ(calc(var(--board) * -1 - 1px));
+  pointer-events: none;
+}
+.pho-book-shadow.is-right {
+  left: calc(var(--page-w) * 0.94);
+}
+.pho-book-shadow.is-left {
+  left: calc(var(--page-w) * -0.12);
+}
+
+/* ---------------------------------------------------------------- pages (shared by both modes) */
+.pho-page {
+  position: absolute;
+  inset: 0;
+  background: var(--color-cream);
+  color: var(--color-ink);
+}
+/* Gutter shade by the spine. */
+.pho-page::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgb(138 106 31 / 0.16), rgb(138 106 31 / 0) 14%);
+}
+.pho-page[data-spine='right']::before {
+  background: linear-gradient(270deg, rgb(138 106 31 / 0.16), rgb(138 106 31 / 0) 14%);
+}
+
+.pho-page-body {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: calc(var(--page-w) * 0.085) calc(var(--page-w) * 0.09);
+  font-size: calc(var(--type) * var(--fit, 1));
+  line-height: 1.6;
+  overflow: hidden;
+}
+.pho-page[data-spine='left'] .pho-page-body {
+  padding-left: calc(var(--page-w) * 0.11);
+}
+.pho-page[data-spine='right'] .pho-page-body {
+  padding-right: calc(var(--page-w) * 0.11);
+}
+
+.pho-caps {
+  font-family: var(--font-caps);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.3em;
+  line-height: 1.3;
+}
+
+.pho-greeting h3 {
+  font-family: var(--font-script);
+  font-weight: 400;
+  font-size: 2.6em;
+  line-height: 1.2;
+  color: var(--color-teal-deep);
+  margin-bottom: 0.35em;
+  outline: none;
+}
+.pho-greeting h3:lang(th) {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.7em;
+}
+.pho-greeting p + p {
+  margin-top: 0.7em;
+}
+.pho-greeting .is-motto {
+  font-weight: 700;
+  color: var(--color-teal-deep);
+}
+
+.pho-bridge {
+  justify-content: center;
+  gap: 1.4em;
+}
+.pho-bridge .is-lead {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.75em;
+  line-height: 1.3;
+  color: var(--color-teal-deep);
+  text-wrap: balance;
+}
+.pho-bridge .is-rule {
+  width: 3em;
+  height: 1px;
+  background: var(--color-gold-deep);
+  opacity: 0.5;
+}
+.pho-bridge .is-body {
+  font-size: 1.15em;
+  color: var(--color-ink-soft);
+  text-wrap: pretty;
+}
+
+.pho-inside {
+  align-items: center;
+  text-align: center;
+  gap: 0.9em;
+}
+.pho-inside .is-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.6em;
+  line-height: 1.25;
+  color: var(--color-teal-deep);
+  text-wrap: balance;
+}
+.pho-inside .is-photo {
+  flex: 1 1 auto;
+  width: 78%;
+  margin-top: 0.6em;
+  border-radius: 2px;
+  background: var(--color-sand-light);
+  box-shadow: inset 0 0 0 1px rgb(11 53 64 / 0.1);
+  position: relative;
+}
+.pho-inside .is-photo::after {
+  content: '';
+  position: absolute;
+  inset: 6%;
+  border: 1px solid rgb(11 53 64 / 0.08);
+}
+
+.pho-map-page {
+  gap: 0.8em;
+}
+.pho-map-panel {
+  position: relative;
+  flex: 1 1 auto;
+  border-radius: 2px;
+  background: var(--color-sand-light);
+  box-shadow: inset 0 0 0 1px rgb(11 53 64 / 0.1);
+}
+.pho-map-panel::after {
+  content: '';
+  position: absolute;
+  inset: 5%;
+  border: 1px solid rgb(11 53 64 / 0.08);
+  pointer-events: none;
+}
+.pho-map-caption {
+  font-size: 0.72em;
+  color: var(--color-ink-soft);
+  text-align: center;
+}
+
+/* ---------------------------------------------------------------- cover face (CSS cover) */
+/* Mirrors COVER_LAYOUT in coverArt.ts (fractions of the board width = cqw, height = cqh). */
+.pho-cover {
+  position: absolute;
+  inset: 0;
+  container-type: size;
+  overflow: hidden;
+  background: var(--color-teal-deep);
+  background-image: var(--gradient-stage);
+  color: var(--color-gold-pale);
+  text-align: center;
+}
+.pho-cover > * {
+  position: absolute;
+  margin: 0;
+}
+.pho-cover .is-ribbon {
+  width: 135cqw;
+  max-width: none;
+  left: -18cqw;
+  bottom: -9.17cqw;
+  opacity: 0.3;
+}
+.pho-cover .is-frame {
+  inset: 4.5cqw;
+  border: 1px solid rgb(241 230 192 / 0.35);
+}
+.pho-cover .is-logo {
+  top: 9.5cqh;
+  left: 18cqw;
+  width: 64cqw;
+}
+.pho-cover .is-title {
+  top: calc(9.5cqh + 64cqw * 166 / 324 + 4.5cqw);
+  left: 10cqw;
+  width: 80cqw;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 5.6cqw;
+  line-height: 1.25;
+  color: var(--color-gold);
+}
+.pho-cover .is-title:lang(th) {
+  line-height: 1.5;
+}
+.pho-cover .is-oval {
+  left: 35cqw;
+  top: calc(66.5cqh - 19cqw);
+  width: 30cqw;
+  height: 38cqw;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--color-teal-night);
+  box-shadow: 0 0 0 max(1.5px, 0.3cqw) rgb(241 230 192 / 0.85);
+}
+.pho-cover .is-oval img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.35);
+  transform-origin: 50% 35%;
+}
+.pho-cover .is-byline {
+  left: 0;
+  right: 0;
+  top: calc(66.5cqh + 19cqw + 5cqw);
+  font-size: 4cqw;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--color-steam);
+}
+.pho-cover .is-place {
+  left: 0;
+  right: 0;
+  top: 92.5cqh;
+  translate: 0 -50%;
+  font-size: 2.8cqw;
+}
+
+/* ---------------------------------------------------------------- UI over the stage */
+.pho-book-ui {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: max(1.75rem, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.9rem;
+  pointer-events: none;
+}
+.pho-book-ui > * {
+  pointer-events: auto;
+}
+
+/* ---------------------------------------------------------------- reduced motion: stacked panels */
+.pho-book-flat {
+  --page-w: min(42vw, 27rem);
+  --page-ratio: 0.74;
+  --type: clamp(0.8rem, calc(var(--page-w) * 0.034), 0.95rem);
+}
+.pho-book-flat[data-narrow] {
+  --page-w: min(88vw, 27rem);
+}
+.pho-book-flat .pho-flat-cover {
+  position: relative;
+  width: calc(var(--page-w) * 1.022);
+  aspect-ratio: 0.73;
+  border-radius: 4px;
+  box-shadow: 0 24px 48px -24px rgb(11 53 64 / 0.35);
+}
+.pho-book-flat .pho-flat-cover .pho-cover {
+  border-radius: 4px;
+}
+.pho-book-flat .pho-flat-spread {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  box-shadow: 0 24px 48px -28px rgb(11 53 64 / 0.3);
+}
+.pho-book-flat .pho-page {
+  position: relative;
+  width: var(--page-w);
+  min-height: calc(var(--page-w) / var(--page-ratio));
+}
+.pho-book-flat .pho-page-body {
+  position: relative;
+  min-height: inherit;
+  overflow: visible;
+}

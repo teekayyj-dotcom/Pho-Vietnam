@@ -1,0 +1,65 @@
+{
+  "pho-trang-kim": {
+    "name": "Phở Tráng Kìm",
+    "place": "Tráng Kìm, tỉnh Hà Giang cũ, nay thuộc tỉnh Tuyên Quang",
+    "summary": "Bánh phở tráng tay từ gạo nương của người Dáy, ăn cùng gà đen, mắc khén và thảo quả.",
+    "story": "Câu chuyện của món phở này đang được biên soạn.",
+    "photoAlt": "Bát Phở Tráng Kìm"
+  },
+  "pho-vit-quay-cao-bang": {
+    "name": "Phở vịt quay Cao Bằng",
+    "place": "Cao Bằng",
+    "summary": "Vịt quay thơm lá mắc mật, đặt trên bát phở nóng.",
+    "story": "Câu chuyện của món phở này đang được biên soạn.",
+    "photoAlt": "Bát Phở vịt quay Cao Bằng"
+  },
+  "pho-ha-noi": {
+    "name": "Phở Hà Nội",
+    "place": "Hà Nội",
+    "summary": "Nước dùng trong, vị thanh: hãy nếm một thìa nước dùng trước khi nêm thêm.",
+    "story": "Câu chuyện của món phở này đang được biên soạn.",
+    "photoAlt": "Bát Phở Hà Nội"
+  },
+  "pho-ga": {
+    "name": "Phở gà",
+    "place": "Hà Nội",
+    "summary": "Nước dùng gà trong, thịt gà thái mỏng và chút lá chanh thái chỉ.",
+    "story": "Câu chuyện của món phở này đang được biên soạn.",
+    "photoAlt": "Bát Phở gà"
+  },
+  "pho-cuon-truc-bach": {
+    "name": "Phở cuốn Trúc Bạch",
+    "place": "Ngũ Xã, Trúc Bạch, Hà Nội",
+    "summary": "Cả tấm bánh phở để nguyên, cuốn thịt bò xào và rau thơm, chấm nước chấm chua ngọt.",
+    "story": "Câu chuyện của món phở này đang được biên soạn.",
+    "photoAlt": "Bát Phở cuốn Trúc Bạch"
+  },
+  "pho-nam-dinh": {
+    "name": "Phở Nam Định",
+    "place": "Nam Định, nay thuộc tỉnh Ninh Bình",
+    "summary": "Bánh phở làng Vân Cù mỏng, mềm mà dai, nước dùng đậm vị.",
+    "story": "Câu chuyện của món phở này đang được biên soạn.",
+    "photoAlt": "Bát Phở Nam Định"
+  },
+  "pho-kho-pleiku": {
+    "name": "Phở khô Pleiku",
+    "place": "Pleiku, Gia Lai",
+    "summary": "“Phở hai tô”: bánh phở trộn trong một tô, nước dùng nóng trong tô kia.",
+    "story": "Câu chuyện của món phở này đang được biên soạn.",
+    "photoAlt": "Bát Phở khô Pleiku"
+  },
+  "pho-chay-lai-thieu": {
+    "name": "Phở chay Lái Thiêu",
+    "place": "Lái Thiêu (tỉnh Bình Dương cũ), nay thuộc TP. Hồ Chí Minh",
+    "summary": "Một khoảng lặng trong hành trình: nước dùng rau củ và nấm trong veo, váng đậu chiên, chả chay.",
+    "story": "Câu chuyện của món phở này đang được biên soạn.",
+    "photoAlt": "Bát Phở chay Lái Thiêu"
+  },
+  "pho-sai-gon": {
+    "name": "Phở Sài Gòn",
+    "place": "Sài Gòn, TP. Hồ Chí Minh",
+    "summary": "Rau thơm, giá và gia vị bày sẵn trên bàn: người ăn tự hoàn thiện bát phở của mình.",
+    "story": "Câu chuyện của món phở này đang được biên soạn.",
+    "photoAlt": "Bát Phở Sài Gòn"
+  }
+}

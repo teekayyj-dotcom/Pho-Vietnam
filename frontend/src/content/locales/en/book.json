@@ -1,0 +1,30 @@
+{
+  "label": "The book: Phở – A Heritage Journey",
+  "hint": "Scroll to open the book",
+  "actions": {
+    "open": "Open the book",
+    "skip": "Skip to the map"
+  },
+  "cover": {
+    "title": "Phở – A Heritage Journey",
+    "byline": "Chef Quân",
+    "photoAlt": "Chef Quân (Nguyễn Thường Quân)",
+    "place": "Bangkok, 22–23/12/2026"
+  },
+  "greeting": {
+    "title": "Welcome",
+    "salutation": "Dear guests,",
+    "p1": "We invite you to begin the journey with a spoonful of broth, a strand of phở noodle or a bite of <vi>phở cuốn</vi>. Each way of tasting opens a story about the place where the dish has been kept alive and the people who make it.",
+    "p2": "This book invites you to discover the craft of traditional phở, from a batch of fresh rice noodles to the first spoonful of broth, and then to savour the flavour each region brings to the bowl.",
+    "p3": "Today, that journey has brought us to Bangkok. As we invite you to enjoy a bowl of Vietnamese phở right here, we are proud to share the message of this programme:",
+    "motto": "Phở – A Heritage Journey.",
+    "closing": "We offer you this book as a keepsake of our meeting, with our warmest wishes for happy moments around the table."
+  },
+  "bridge": {
+    "line1": "Sometimes, phở is Vietnam. And sometimes, Vietnam is phở too.",
+    "line2": "Phở is memory. Following phở, we travel through the heritage regions of Vietnam, each with its own flavour, its own story."
+  },
+  "map": {
+    "caption": "Map"
+  }
+}

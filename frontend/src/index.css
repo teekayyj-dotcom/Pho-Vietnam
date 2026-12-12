@@ -1,0 +1,166 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens: architecture §5.3 (fonts) and §8.2 (palette, gradients).
+ * `static` keeps every token emitted on :root even when no utility uses it,
+ * so GSAP / inline styles can read them (e.g. var(--gradient-stage), var(--z-hud)).
+ */
+@theme static {
+  /* Identity palette (§8.2) */
+  --color-cream: #fbf5ea;
+  --color-sand-light: #f3e6cf;
+  --color-sand: #e7c89f;
+  --color-sand-gold: #d5a559;
+  --color-gold-pale: #f1e6c0;
+  --color-gold: #ddc681;
+  --color-gold-deep: #8a6a1f;
+  --color-teal-wash: #cfe5e2;
+  --color-teal-glow: #0e8080;
+  --color-teal: #007d7f;
+  --color-teal-deep: #0d535f;
+  --color-teal-night: #104c59;
+  --color-ink: #0b3540;
+  --color-ink-soft: #3d5e63;
+  --color-plum: #a32355;
+  --color-plum-deep: #7e204d;
+  --color-steam: #fffdf8;
+
+  /* Gradients (§8.2) */
+  --gradient-stage: radial-gradient(
+    ellipse at 50% 45%,
+    var(--color-teal-glow),
+    var(--color-teal-deep) 55%,
+    var(--color-teal-night)
+  );
+  --gradient-sand: linear-gradient(180deg, var(--color-sand-gold), var(--color-sand) 55%, var(--color-cream));
+  --gradient-gold: linear-gradient(180deg, var(--color-gold-pale), var(--color-gold));
+
+  /* Fonts (§5.3) */
+  --font-sans:    "Montserrat Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Montserrat Variable", ui-sans-serif, system-ui, sans-serif;   /* 700 */
+  --font-caps:    "Montserrat Variable", ui-sans-serif, system-ui, sans-serif;   /* 500, uppercase, tracked */
+  --font-script:  "Great Vibes", cursive;
+
+  /* Motion: slow, soft "silky steam" easing */
+  --ease-silk: cubic-bezier(0.22, 0.61, 0.36, 1);
+
+  /* Z-layers (ascending) */
+  --z-stage: 0;
+  --z-panel: 10;
+  --z-hud: 20;
+  --z-header: 30;
+  --z-gate: 40;
+}
+
+:root:lang(th) {
+  --font-sans:    "Montserrat Variable", "Noto Sans Thai Variable", sans-serif;
+  --font-display: "Montserrat Variable", "Noto Sans Thai Variable", sans-serif;
+  --font-caps:    "Montserrat Variable", "Noto Sans Thai Variable", sans-serif;
+  --font-script:  "Noto Sans Thai Variable", sans-serif;
+}
+:lang(th) { line-height: 1.7; letter-spacing: 0 !important; text-transform: none !important; }   /* Thai: tall stacked marks, no tracking, no caps */
+
+/*
+ * shadcn semantic variables mapped onto the palette (§8.2). One theme only, no dark mode.
+ */
+:root {
+  --radius: 0.75rem;
+
+  --background: var(--color-cream);
+  --foreground: var(--color-ink);
+  --card: var(--color-sand-light);
+  --card-foreground: var(--color-ink);
+  --popover: var(--color-cream);
+  --popover-foreground: var(--color-ink);
+  --primary: var(--color-teal);
+  --primary-foreground: var(--color-steam);
+  --secondary: var(--color-plum);
+  --secondary-foreground: var(--color-steam);
+  --muted: var(--color-sand-light);
+  --muted-foreground: var(--color-ink-soft);
+  --accent: var(--color-teal-wash);
+  --accent-foreground: var(--color-ink);
+  --destructive: var(--color-plum-deep);
+  --destructive-foreground: var(--color-steam);
+  --border: color-mix(in oklab, var(--color-ink) 10%, transparent);
+  --input: color-mix(in oklab, var(--color-ink) 18%, transparent);
+  --ring: var(--color-teal-deep);
+}
+
+/* Teal stage sections (hero, interludes, footer): local remap, not a dark mode. */
+.stage {
+  --background: var(--color-teal-deep);
+  --foreground: var(--color-steam);
+  --card: var(--color-teal-night);
+  --card-foreground: var(--color-steam);
+  --muted-foreground: var(--color-gold-pale);
+  --border: color-mix(in oklab, var(--color-steam) 18%, transparent);
+  --ring: var(--color-gold-pale);
+  background-color: var(--background);
+  background-image: var(--gradient-stage);
+  color: var(--foreground);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-family: var(--font-sans);
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* SplitText masks (React Bits wrapper): room for stacked Vietnamese marks. */
+  .split-line-mask,
+  .split-word-mask,
+  .split-char-mask {
+    padding-block: 0.12em;
+    margin-block: -0.12em;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}

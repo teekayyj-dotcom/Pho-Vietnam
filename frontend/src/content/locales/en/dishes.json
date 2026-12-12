@@ -1,0 +1,65 @@
+{
+  "pho-trang-kim": {
+    "name": "Phở Tráng Kìm",
+    "place": "<vi>Tráng Kìm</vi>, former <vi>Hà Giang</vi> province, now part of <vi>Tuyên Quang</vi>",
+    "summary": "Hand-poured rice sheets made from the Dáy people’s upland rice, served with black chicken, mắc khén pepper and cardamom.",
+    "story": "The story of this bowl is being written.",
+    "photoAlt": "A bowl of Phở Tráng Kìm"
+  },
+  "pho-vit-quay-cao-bang": {
+    "name": "Phở vịt quay Cao Bằng",
+    "place": "<vi>Cao Bằng</vi>",
+    "summary": "Roast duck scented with mắc mật leaves, laid over a hot bowl of phở.",
+    "story": "The story of this bowl is being written.",
+    "photoAlt": "A bowl of Phở vịt quay Cao Bằng"
+  },
+  "pho-ha-noi": {
+    "name": "Phở Hà Nội",
+    "place": "<vi>Hà Nội</vi>",
+    "summary": "A clear broth and a clean taste: try a spoonful of broth before you add anything.",
+    "story": "The story of this bowl is being written.",
+    "photoAlt": "A bowl of Phở Hà Nội"
+  },
+  "pho-ga": {
+    "name": "Phở gà",
+    "place": "<vi>Hà Nội</vi>",
+    "summary": "A clear chicken broth with sliced chicken and a scattering of lime leaves.",
+    "story": "The story of this bowl is being written.",
+    "photoAlt": "A bowl of Phở gà"
+  },
+  "pho-cuon-truc-bach": {
+    "name": "Phở cuốn Trúc Bạch",
+    "place": "<vi>Ngũ Xã</vi>, <vi>Trúc Bạch</vi>, <vi>Hà Nội</vi>",
+    "summary": "The rice sheet is left whole and rolled around stir-fried beef and herbs, then dipped in a sweet and sour sauce.",
+    "story": "The story of this bowl is being written.",
+    "photoAlt": "A bowl of Phở cuốn Trúc Bạch"
+  },
+  "pho-nam-dinh": {
+    "name": "Phở Nam Định",
+    "place": "<vi>Nam Định</vi>, now part of <vi>Ninh Bình</vi> province",
+    "summary": "Thin, soft and springy noodles from Vân Cù village, with a deeper broth.",
+    "story": "The story of this bowl is being written.",
+    "photoAlt": "A bowl of Phở Nam Định"
+  },
+  "pho-kho-pleiku": {
+    "name": "Phở khô Pleiku",
+    "place": "<vi>Pleiku</vi>, <vi>Gia Lai</vi>",
+    "summary": "“Two-bowl phở”: the noodles tossed in one bowl, the hot broth in the other.",
+    "story": "The story of this bowl is being written.",
+    "photoAlt": "A bowl of Phở khô Pleiku"
+  },
+  "pho-chay-lai-thieu": {
+    "name": "Phở chay Lái Thiêu",
+    "place": "<vi>Lái Thiêu</vi> (formerly <vi>Bình Dương</vi>), now part of <vi>Hồ Chí Minh</vi> City",
+    "summary": "A pause in the journey: a clear vegetable and mushroom broth, fried tofu skin and vegetarian chả.",
+    "story": "The story of this bowl is being written.",
+    "photoAlt": "A bowl of Phở chay Lái Thiêu"
+  },
+  "pho-sai-gon": {
+    "name": "Phở Sài Gòn",
+    "place": "<vi>Sài Gòn</vi>, <vi>Hồ Chí Minh</vi> City",
+    "summary": "Herbs, bean sprouts and sauces wait on the table: each diner finishes the bowl.",
+    "story": "The story of this bowl is being written.",
+    "photoAlt": "A bowl of Phở Sài Gòn"
+  }
+}

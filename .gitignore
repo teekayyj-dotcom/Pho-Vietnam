@@ -1,0 +1,35 @@
+# Dependencies & build output
+node_modules/
+dist/
+dist-ssr/
+frontend/dist/
+*.tsbuildinfo
+.vite/
+
+# Env / secrets
+.env*
+!.env.example
+*.local
+.claude/settings.local.json
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Raw geo source data (large downloads; only the processed output is committed)
+frontend/data/geo/raw/
+
+# Reference repos cloned for local study (not part of this project)
+tools/
+tools/fudo-study/
+
+# COMMERCIAL FONTS: licensed for local design work only and must NEVER be
+# committed or published. Do not remove this rule or force-add these files.
+docs/source/fonts/

@@ -1,0 +1,91 @@
+{
+  "title": "Bản đồ Việt Nam",
+  "description": "34 tỉnh, thành phố của Việt Nam, bao gồm quần đảo Hoàng Sa (TP. Đà Nẵng) và quần đảo Trường Sa (tỉnh Khánh Hòa) trên Biển Đông.",
+  "keyboardHint": "Dùng phím mũi tên để di chuyển giữa các tỉnh, Enter để chọn, Esc để bỏ chọn.",
+  "bienDong": "Biển Đông",
+  "archipelagos": {
+    "hoang-sa": {
+      "name": "Quần đảo Hoàng Sa",
+      "parent": "TP. Đà Nẵng",
+      "a11y": "Quần đảo Hoàng Sa, thuộc thành phố Đà Nẵng, Việt Nam",
+      "inset": {
+        "line1": "Quần đảo",
+        "line2": "Hoàng Sa",
+        "line3": "(TP. Đà Nẵng)"
+      }
+    },
+    "truong-sa": {
+      "name": "Quần đảo Trường Sa",
+      "parent": "Tỉnh Khánh Hòa",
+      "a11y": "Quần đảo Trường Sa, thuộc tỉnh Khánh Hòa, Việt Nam",
+      "inset": {
+        "line1": "Quần đảo",
+        "line2": "Trường Sa",
+        "line3": "(tỉnh Khánh Hòa)"
+      }
+    }
+  },
+  "provinceIncludes": "{{name}}, bao gồm {{archipelago}}",
+  "provinceWithDishes": "{{name}}: {{dishes}}",
+  "loading": "Đang tải bản đồ…",
+  "error": "Không tải được bản đồ. Danh sách các món phở ở bên dưới.",
+  "controls": {
+    "label": "Thu phóng bản đồ",
+    "zoomIn": "Phóng to",
+    "zoomOut": "Thu nhỏ",
+    "reset": "Xem toàn quốc"
+  },
+  "explore": {
+    "panelTitle": "Thông tin tỉnh, thành",
+    "prompt": "Chọn một tỉnh, thành trên bản đồ.",
+    "dishesHere": "Phở nơi đây",
+    "noDish": "Chưa có món phở được giới thiệu ở đây.",
+    "clear": "Bỏ chọn"
+  },
+  "heritage": {
+    "nationalIch": "Di sản văn hóa phi vật thể quốc gia"
+  },
+  "elements": {
+    "kim": "Kim",
+    "moc": "Mộc",
+    "thuy": "Thủy",
+    "hoa": "Hỏa",
+    "tho": "Thổ"
+  },
+  "provinces": {
+    "01": "Hà Nội",
+    "04": "Cao Bằng",
+    "08": "Tuyên Quang",
+    "11": "Điện Biên",
+    "12": "Lai Châu",
+    "14": "Sơn La",
+    "15": "Lào Cai",
+    "19": "Thái Nguyên",
+    "20": "Lạng Sơn",
+    "22": "Quảng Ninh",
+    "24": "Bắc Ninh",
+    "25": "Phú Thọ",
+    "31": "Hải Phòng",
+    "33": "Hưng Yên",
+    "37": "Ninh Bình",
+    "38": "Thanh Hóa",
+    "40": "Nghệ An",
+    "42": "Hà Tĩnh",
+    "44": "Quảng Trị",
+    "46": "Huế",
+    "48": "Đà Nẵng",
+    "51": "Quảng Ngãi",
+    "52": "Gia Lai",
+    "56": "Khánh Hòa",
+    "66": "Đắk Lắk",
+    "68": "Lâm Đồng",
+    "75": "Đồng Nai",
+    "79": "TP. Hồ Chí Minh",
+    "80": "Tây Ninh",
+    "82": "Đồng Tháp",
+    "86": "Vĩnh Long",
+    "91": "An Giang",
+    "92": "Cần Thơ",
+    "96": "Cà Mau"
+  }
+}

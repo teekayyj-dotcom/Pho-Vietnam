@@ -1,0 +1,53 @@
+{
+  "meta": {
+    "title": "PHỞ Việt Nam · เส้นทางแห่งมรดก",
+    "description": "การเดินทางผ่านดินแดนแห่งมรดกของเวียดนาม ทีละชามเฝอ กรุงเทพฯ 22–23/12/2026"
+  },
+  "brand": {
+    "name": "PHỞ Việt Nam",
+    "tagline": "เส้นทางแห่งมรดก",
+    "logoAlt": "PHỞ Việt Nam: เส้นทางแห่งมรดก"
+  },
+  "loader": {
+    "label": "กำลังโหลด",
+    "progress": "กำลังโหลด {{value}}%",
+    "done": "พร้อมแล้ว"
+  },
+  "gate": {
+    "title": "เลือกภาษา",
+    "greeting": "Hello · สวัสดี · Xin chào",
+    "continue": "ดำเนินการต่อ"
+  },
+  "language": {
+    "en": "English",
+    "th": "ภาษาไทย",
+    "vi": "Tiếng Việt",
+    "label": "ภาษา",
+    "change": "เปลี่ยนภาษา"
+  },
+  "nav": {
+    "home": "หน้าแรก",
+    "dishes": "เมนูเฝอ",
+    "map": "แผนที่",
+    "about": "เกี่ยวกับ",
+    "skipToContent": "ข้ามไปยังเนื้อหา",
+    "primary": "เมนูหลัก",
+    "openMenu": "เปิดเมนู",
+    "closeMenu": "ปิดเมนู"
+  },
+  "hero": {
+    "kicker": "กรุงเทพฯ 22–23/12/2026",
+    "title": "PHỞ Việt Nam",
+    "tagline": "เส้นทางแห่งมรดก",
+    "lead": "ตามไอน้ำอุ่นจากน้ำซุปผ่านดินแดนแห่งมรดกของเวียดนาม",
+    "scrollCue": "เลื่อนลงเพื่อเริ่มต้น"
+  },
+  "sections": {
+    "journey": "การเดินทาง",
+    "chef": "เชฟกวน",
+    "sevenFlavours": "เจ็ดรสชาติ",
+    "bangkok": "กรุงเทพฯ",
+    "outro": "ขอบคุณ",
+    "comingSoon": "เร็ว ๆ นี้"
+  }
+}

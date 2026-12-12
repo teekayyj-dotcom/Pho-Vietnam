@@ -1,0 +1,10 @@
+# Docker build context is the repo root: only frontend/ and infra/ are needed.
+**/node_modules
+**/dist
+**/.DS_Store
+**/*.log
+.git
+.claude
+tools
+docs
+frontend/data/geo/raw

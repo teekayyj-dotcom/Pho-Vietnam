@@ -1,0 +1,206 @@
+/*
+ * Map styling in the identity colours, docs/architecture.md §6.8: sand-light land, teal-wash sea,
+ * sand-gold washes for dish provinces, teal-deep coastline. Tokens only. Never a filter on the 34
+ * province paths: blur and masks belong to large static layers only.
+ */
+
+.vn-map {
+  --cam-k: 1;
+  font-family: var(--font-sans);
+}
+
+.vn-map svg {
+  overflow: hidden;
+}
+
+/* ---------- sea (Biển Đông) ---------- */
+.vn-map .sea-stop-a { stop-color: var(--color-teal-wash); stop-opacity: 1; }
+.vn-map .sea-stop-mid { stop-color: var(--color-teal-wash); stop-opacity: 0.55; }
+.vn-map .sea-stop-b { stop-color: var(--color-cream); stop-opacity: 1; }
+.vn-map .halo-stop-a { stop-color: var(--color-teal-wash); stop-opacity: 0.9; }
+.vn-map .halo-stop-b { stop-color: var(--color-teal-wash); stop-opacity: 0; }
+
+/* Soft bleed along the coast: two wide translucent strokes (cheap; no feTurbulence per path). */
+.vn-map .coast-wash,
+.vn-map .coast-wash-wide {
+  fill: none;
+  stroke: var(--color-teal-wash);
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+.vn-map .coast-wash {
+  stroke-opacity: 0.9;
+  stroke-width: calc(10px / var(--cam-k));
+}
+.vn-map .coast-wash-wide {
+  stroke-opacity: 0.45;
+  stroke-width: calc(28px / var(--cam-k));
+}
+
+/* ---------- land ---------- */
+.vn-map .province {
+  fill: var(--color-sand-light);
+  stroke: var(--color-ink);
+  stroke-opacity: 0.25;
+  stroke-width: 0.6px;
+  vector-effect: non-scaling-stroke;
+  transition: fill 0.6s var(--ease-silk), stroke-opacity 0.3s ease;
+  outline: none;
+}
+.vn-map .province[data-dish] {
+  fill: color-mix(in oklab, var(--color-sand-gold) 30%, var(--color-sand-light));
+}
+.vn-map .province[data-state='active'] {
+  fill: color-mix(in oklab, var(--color-sand-gold) 60%, var(--color-sand-light));
+  stroke: var(--accent, var(--color-gold-deep));
+  stroke-opacity: 0.9;
+  stroke-width: 1.2px;
+  transition: fill 1.6s var(--ease-silk), stroke-opacity 0.6s ease;
+}
+.vn-map .province[data-interactive] {
+  cursor: pointer;
+}
+.vn-map .province[data-hover] {
+  fill: color-mix(in oklab, var(--color-teal-wash) 60%, var(--color-sand-light));
+  stroke-opacity: 0.6;
+}
+.vn-map .province[data-dish][data-hover] {
+  fill: color-mix(in oklab, var(--color-sand-gold) 45%, var(--color-teal-wash));
+}
+.vn-map .province[aria-pressed='true'] {
+  fill: color-mix(in oklab, var(--color-sand-gold) 62%, var(--color-sand-light));
+  stroke: var(--color-teal-deep);
+  stroke-opacity: 1;
+  stroke-width: 1.6px;
+}
+
+.vn-map .focus-ring {
+  fill: none;
+  stroke: var(--color-teal-deep);
+  stroke-width: 2.5px;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+.vn-map .focus-ring-halo {
+  fill: none;
+  stroke: var(--color-steam);
+  stroke-width: 6px;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+
+.vn-map .coastline {
+  fill: none;
+  stroke: var(--color-teal-deep);
+  stroke-opacity: 0.7;
+  stroke-width: 0.9px;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+/* A faint sand-gold underline offset from the ink line, like a second pass of the pen. */
+.vn-map .coastline-gold {
+  fill: none;
+  stroke: var(--color-sand-gold);
+  stroke-opacity: 0.55;
+  stroke-width: 1.4px;
+  vector-effect: non-scaling-stroke;
+  transform: translate(calc(0.8px / var(--cam-k)), calc(0.9px / var(--cam-k)));
+  pointer-events: none;
+}
+
+/* ---------- archipelagos: always drawn; sub-pixel islands stay visible (outline + halo + dot) ---------- */
+.vn-map .archipelago {
+  fill: var(--color-ink);
+  fill-opacity: 0.85;
+  stroke: var(--color-ink);
+  stroke-width: 0.9px;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+  transition: fill 0.4s ease, stroke 0.4s ease;
+}
+.vn-map .archipelago[data-hover],
+.vn-map .archipelago[data-state='active'] {
+  fill: var(--color-teal-deep);
+  stroke: var(--color-teal-deep);
+}
+.vn-map .arch-dot {
+  fill: var(--color-teal-deep);
+}
+.vn-map .inset-frame {
+  fill: var(--color-cream);
+  fill-opacity: 0.92;
+  stroke: var(--color-teal-deep);
+  stroke-width: 0.8px;
+  vector-effect: non-scaling-stroke;
+  transition: stroke-width 0.3s ease;
+}
+.vn-map .geo-inset[data-interactive] {
+  cursor: pointer;
+}
+.vn-map .inset-frame[data-hover],
+.vn-map .inset-frame[data-state='active'] {
+  stroke-width: 1.6px;
+}
+
+/* ---------- labels (screen space, constant size) ---------- */
+.vn-map .map-label,
+.vn-map .map-label-sub,
+.vn-map .pin-label {
+  paint-order: stroke;
+  stroke: var(--color-cream);
+  stroke-linejoin: round;
+}
+.vn-map .map-label {
+  font-size: 11px;
+  font-weight: 600;
+  fill: var(--color-teal-deep);
+  stroke-width: 3px;
+}
+.vn-map .map-label-sub {
+  font-size: 9.5px;
+  font-weight: 500;
+  fill: var(--color-ink-soft);
+  stroke-width: 3px;
+}
+.vn-map .sea-label {
+  font-family: var(--font-caps);
+  font-weight: 500;
+  font-size: clamp(11px, 1.05vw, 15px);
+  text-transform: uppercase;
+  letter-spacing: 0.3em;
+  fill: var(--color-teal-deep);
+  fill-opacity: 0.85;
+}
+.vn-map[data-layout='portrait'] .sea-label {
+  font-size: 10px;
+  letter-spacing: 0.16em;
+}
+.vn-map .pin-label {
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 700;
+  fill: var(--color-ink);
+  stroke-width: 3.5px;
+}
+/* Thai: no tracking, no case transform (architecture §8.4). */
+:root:lang(th) .vn-map .sea-label,
+:root:lang(th) .vn-map .map-label,
+:root:lang(th) .vn-map .map-label-sub {
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* Dewdrop pins */
+.vn-map [data-pin-state='idle'] {
+  opacity: 0.85;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vn-map .province,
+  .vn-map .archipelago,
+  .vn-map .inset-frame {
+    transition: none;
+  }
+}

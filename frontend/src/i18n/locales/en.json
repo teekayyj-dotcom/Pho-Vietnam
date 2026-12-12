@@ -1,0 +1,53 @@
+{
+  "meta": {
+    "title": "PHỞ Việt Nam · A Heritage Journey",
+    "description": "A journey through the heritage regions of Vietnam, one bowl of phở at a time. Bangkok, 22–23/12/2026."
+  },
+  "brand": {
+    "name": "PHỞ Việt Nam",
+    "tagline": "A Heritage Journey",
+    "logoAlt": "PHỞ Việt Nam: A Heritage Journey"
+  },
+  "loader": {
+    "label": "Loading",
+    "progress": "Loading {{value}}%",
+    "done": "Ready"
+  },
+  "gate": {
+    "title": "Choose your language",
+    "greeting": "Hello · สวัสดี · Xin chào",
+    "continue": "Continue"
+  },
+  "language": {
+    "en": "English",
+    "th": "ภาษาไทย",
+    "vi": "Tiếng Việt",
+    "label": "Language",
+    "change": "Change language"
+  },
+  "nav": {
+    "home": "Home",
+    "dishes": "Dishes",
+    "map": "Map",
+    "about": "About",
+    "skipToContent": "Skip to content",
+    "primary": "Main navigation",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu"
+  },
+  "hero": {
+    "kicker": "Bangkok, 22–23/12/2026",
+    "title": "PHỞ Việt Nam",
+    "tagline": "A Heritage Journey",
+    "lead": "Follow the warm steam of the broth through the heritage regions of Vietnam.",
+    "scrollCue": "Scroll to begin"
+  },
+  "sections": {
+    "journey": "The journey",
+    "chef": "Chef Quân",
+    "sevenFlavours": "Seven flavours",
+    "bangkok": "Bangkok",
+    "outro": "Thank you",
+    "comingSoon": "Coming soon"
+  }
+}

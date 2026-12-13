@@ -3,7 +3,7 @@ import "@/features/coming-soon/comingSoon.css";
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 
-import logoDarkRim from "@/assets/identity/logo-dark-rim.webp";
+import logoGold from "@/assets/identity/logo-gold.webp";
 import ribbonWave from "@/assets/identity/ribbon-wave.png";
 import {
   Countdown,
@@ -197,18 +197,18 @@ export default function ComingSoonPage() {
             {t("hero.kicker")}
           </p>
 
-          {/* A soft cream glow behind the logo, and a variant of the dark-ground logo whose PHỞ and bowl carry a
-              baked hairline cream rim ("Việt Nam" and the tagline untouched), lift the teal PHỞ off the stage
-              glow. The wrapper carries the entrance, so glow and logo blur in together. */}
+          {/* The gold logo (client file Logo_final/1x/gold.png, background already removed: gold PHỞ, white
+              "Việt Nam" with a teal outline, teal bowl details, white tagline). This page only; the rest of the site
+              keeps the teal/light set. The wrapper carries the entrance. */}
           <span
             data-cs-enter="logo"
-            className="cs-logo mt-[clamp(0.5rem,2svh,1.75rem)]"
+            className="mt-[clamp(0.5rem,2svh,1.75rem)] block"
           >
             <img
-              src={logoDarkRim}
+              src={logoGold}
               alt={stripLangTags(t("brand.logoAlt"))}
-              width={572}
-              height={385}
+              width={566}
+              height={379}
               fetchPriority="high"
               decoding="async"
               draggable={false}

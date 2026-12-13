@@ -174,7 +174,7 @@ export function LanguageGate({ onChosen }: LanguageGateProps) {
         )}
       >
         <div data-gate-reveal>
-          <BrandLockup variant="gold" size="md" />
+          <BrandLockup variant="stage" size="md" />
         </div>
 
         {/* Trilingual greeting, each part in its own language, revealed word by word (Thai-safe BlurText). */}

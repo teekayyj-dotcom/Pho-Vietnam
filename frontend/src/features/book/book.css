@@ -340,11 +340,11 @@
 }
 .pho-cover .is-logo {
   top: 9.5cqh;
-  left: 18cqw;
-  width: 64cqw;
+  left: 25cqw;
+  width: 50cqw;
 }
 .pho-cover .is-title {
-  top: calc(9.5cqh + 64cqw * 166 / 324 + 4.5cqw);
+  top: calc(9.5cqh + 50cqw * 379 / 566 + 4.5cqw);
   left: 10cqw;
   width: 80cqw;
   font-family: var(--font-display);

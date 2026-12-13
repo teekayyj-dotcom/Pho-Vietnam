@@ -182,13 +182,13 @@ export function SiteHeader({ lang }: SiteHeaderProps) {
         >
           {/* Two copies cross-fade with the theme; only the visible one is exposed to assistive tech. */}
           <BrandLockup
-            variant="teal"
+            variant="cream"
             size="sm"
             decorative={stage}
             className={cn('transition-opacity duration-700 ease-(--ease-silk)', stage ? 'opacity-0' : 'opacity-100')}
           />
           <BrandLockup
-            variant="gold"
+            variant="stage"
             size="sm"
             decorative={!stage}
             className={cn(

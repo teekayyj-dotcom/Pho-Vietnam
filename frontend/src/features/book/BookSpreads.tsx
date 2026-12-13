@@ -45,7 +45,7 @@ export function CoverFace({ headingId }: { headingId?: string }) {
     <div className="pho-cover">
       <img className="is-ribbon" src={ribbonWave} alt="" aria-hidden="true" width={758} height={286} decoding="async" />
       <span className="is-frame" aria-hidden="true" />
-      <BrandLockup variant="gold" decorative className="is-logo w-[64cqw] max-w-none" />
+      <BrandLockup variant="stage" decorative className="is-logo w-[50cqw] max-w-none" />
       <h2 id={headingId} className="is-title text-balance">
         {t('cover.title')}
       </h2>

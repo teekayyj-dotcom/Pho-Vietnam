@@ -3,7 +3,7 @@
  * Started once per page load (a module singleton), so a React StrictMode double mount never loads twice
  * and never restarts the clock.
  */
-import logoUrl from '@/assets/identity/logo-gold.png'
+import logoUrl from '@/assets/identity/logo-dark.png'
 import ribbonUrl from '@/assets/identity/ribbon-wave.png'
 import stageUrl from '@/assets/identity/stage-bg.png'
 

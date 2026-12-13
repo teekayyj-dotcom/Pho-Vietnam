@@ -7,7 +7,7 @@
  * no-WebGL fallback and the reduced-motion cover, so both read the same.
  */
 import chefPhoto from '@/assets/people/chef-quan.jpg'
-import logoGold from '@/assets/identity/logo-gold.png'
+import logoGold from '@/assets/identity/logo-dark.png'
 import ribbonWave from '@/assets/identity/ribbon-wave.png'
 
 export interface CoverText {
@@ -27,7 +27,7 @@ export interface CoverImages {
 export const COVER_LAYOUT = {
   frameInset: 0.045, // cw
   logoTop: 0.095, // ch: the logo opens the cover (nothing above it)
-  logoW: 0.64, // cw
+  logoW: 0.5, // cw (final lockup, 566 × 379: about the former logo's height)
   titleGap: 0.045, // cw below the logo
   titleSize: 0.056, // cw
   ovalCY: 0.665, // ch

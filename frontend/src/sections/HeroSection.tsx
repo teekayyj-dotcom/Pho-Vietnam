@@ -1,7 +1,7 @@
 import { useRef, type MouseEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import logoGold from '@/assets/identity/logo-gold.png'
+import logoGold from '@/assets/identity/logo-dark.png'
 import ribbonWave from '@/assets/identity/ribbon-wave.png'
 import { createAmbientGroup, drawSteamIn, hideSteam, steamDrift } from '@/features/steam'
 import { useAppReady } from '@/lib/appReady'
@@ -204,11 +204,11 @@ export function HeroSection() {
             data-hero-enter="logo"
             src={logoGold}
             alt={t('brand.logoAlt')}
-            width={324}
-            height={166}
+            width={566}
+            height={379}
             fetchPriority="high"
             decoding="async"
-            className="h-auto w-[clamp(15rem,34vw,26rem)] select-none"
+            className="h-auto w-[clamp(11.5rem,26vw,20rem)] select-none"
             draggable={false}
           />
         </div>

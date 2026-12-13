@@ -38,10 +38,10 @@
 
 .loader__logo {
   display: block;
-  /* Interim low-res PNG (324 px): never wider than ~420 CSS px. */
-  width: clamp(13.5rem, 44vw, 26.25rem);
+  /* Final lockup (566 × 379 PNG), sized for about the former logo's height. */
+  width: clamp(10.5rem, 34vw, 20rem);
   height: auto;
-  aspect-ratio: 324 / 166;
+  aspect-ratio: 566 / 379;
   transform-origin: 50% 60%;
 }
 

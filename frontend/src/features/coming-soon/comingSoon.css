@@ -66,3 +66,33 @@ html.cs-locked body {
     animation: none;
   }
 }
+
+/*
+ * Logo contrast (option D + rim). The top of PHỞ is mid-teal, the same tone as the stage glow behind it: a soft
+ * cream glow warms the ground under the logo, and the logo file itself (logo-dark-rim.webp, 2x, with 3 px of padding so the rim is never clipped) carries a hairline
+ * cream rim around PHỞ and the bowl only, so the letters read without darkening the stage or thickening
+ * "Việt Nam" and the tagline.
+ */
+.cs-logo {
+  position: relative;
+  isolation: isolate;
+  display: block;
+}
+.cs-logo::before {
+  content: "";
+  position: absolute;
+  inset: -30% -24%;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(
+    closest-side,
+    rgb(251 245 234 / 0.28),
+    rgb(251 245 234 / 0.1) 55%,
+    transparent
+  );
+}
+@media (forced-colors: active) {
+  .cs-logo::before {
+    display: none;
+  }
+}

@@ -1,17 +1,19 @@
 {
   "pho-trang-kim": {
-    "name": "Phở Tráng Kìm",
+    "name": "Phở tráng tay",
     "place": "Tráng Kìm, tỉnh Hà Giang cũ, nay thuộc tỉnh Tuyên Quang",
-    "summary": "Bánh phở tráng tay từ gạo nương của người Dáy, ăn cùng gà đen, mắc khén và thảo quả.",
-    "story": "Ở Tráng Kìm, Hà Giang cũ, có phở gà đen. Bánh phở được tráng tay từ gạo nương của người Dáy. Trong cách nấu của Chef Quân, gà đen được dùng cả thịt lẫn nội tạng, nấu với tiêu rừng, thảo quả và mắc khén. Hãy gắp một đũa bánh trước, rồi ăn cùng miếng gà: cái thơm của gạo nương, vị gà đen và hương gia vị vùng cao gặp nhau. Chiếc bánh phở ở đây đáng nhớ ngang với nồi nước dùng.",
+    "tagline": "Tinh hoa từ hạt gạo nương",
+    "summary": "Bánh phở tráng tay từ gạo nương, ăn cùng thịt gà đen, tiêu rừng, thảo quả và mắc khén.",
+    "story": "Phở tráng tay mang đậm bản sắc ẩm thực của đồng bào miền núi phía Bắc, tiêu biểu là phở Tráng Kìm của Hà Giang. Từ những hạt gạo nương thơm, người dân khéo léo tráng từng tấm bánh bằng phương pháp thủ công truyền thống, tạo nên sợi phở mềm dẻo mang hương vị tự nhiên của núi rừng. Bánh phở kết hợp cùng thịt gà đen và các loại gia vị bản địa như tiêu rừng, thảo quả, mắc khén, tạo nên hương vị mộc mạc mà đặc sắc. Mỗi sợi phở chứa đựng sự cần mẫn, khéo léo và tri thức ẩm thực được gìn giữ qua nhiều thế hệ.",
     "photoAlt": "Bát sứ trắng viền hoa xanh đựng phở gà đen Tráng Kìm: những miếng gà trong nước dùng màu hổ phách, phủ ngò và hành, đặt trên khăn hoa đỏ."
   },
   "pho-ha-noi": {
-    "name": "Phở Hà Nội",
+    "name": "Phở bò Hà Nội",
     "place": "Hà Nội",
-    "summary": "Nước dùng trong, vị thanh: hãy nếm một thìa nước dùng trước khi nêm thêm.",
-    "story": "Ở Hà Nội, phở bắt đầu từ tiếng bát đũa trong quán đầu phố và mùi thơm của nồi nước dùng. Cách ăn quen thuộc là nếm thìa đầu tiên khi bát vừa đặt xuống, trước khi thêm gia vị, để nhận rõ vị thanh và hương thơm người nấu muốn giữ. Hãy để ý hương còn lại sau ngụm đầu tiên. Năm 2024, tri thức dân gian Phở Hà Nội được đưa vào Danh mục di sản văn hóa phi vật thể quốc gia.",
-    "photoAlt": "Bát sứ trắng viền hoa xanh đựng Phở Hà Nội: những lát thịt bò trên bánh phở trong nước dùng trong, phủ hành trắng thái sợi và ngò, đặt trên khăn hoa đỏ."
+    "tagline": "Hương vị thanh tao của đất kinh kỳ",
+    "summary": "Nước dùng trong, vị thanh ngọt hậu, thoảng hương gừng và hành nướng, cùng bánh phở mềm và thịt bò thái mỏng.",
+    "story": "Phở bò Hà Nội mang trong mình nét tinh tế của văn hóa ẩm thực Thăng Long. Nước dùng trong, vị thanh ngọt hậu, thoảng hương gừng và hành nướng, hòa quyện cùng bánh phở mềm mại và những lát thịt bò thái mỏng. Sự hài hòa giữa các nguyên liệu cùng cách chế biến tỉ mỉ tạo nên hương vị thanh tao mà sâu lắng. Không chỉ là món ăn quen thuộc trong đời sống thường nhật, phở Hà Nội còn là một phần ký ức và bản sắc văn hóa của người dân Thủ đô.",
+    "photoAlt": "Bát sứ trắng viền hoa xanh đựng phở bò Hà Nội: những lát thịt bò trên bánh phở trong nước dùng trong, phủ hành trắng thái sợi và ngò, đặt trên khăn hoa đỏ."
   },
   "pho-ga": {
     "name": "Phở gà",
@@ -42,11 +44,12 @@
     "photoAlt": "Những cuốn Phở cuốn Trúc Bạch xếp trên khay gốm nâu: tấm bánh phở trắng mềm cuộn thịt bò xào và xà lách, nhìn thấy mặt cắt của nhân."
   },
   "pho-nam-dinh": {
-    "name": "Phở Nam Định",
+    "name": "Phở bò Nam Định",
     "place": "Nam Định, nay thuộc tỉnh Ninh Bình",
-    "summary": "Bánh phở làng Vân Cù mỏng, mềm mà dai, giữ cho bát nước dùng trong.",
-    "story": "Nói đến phở Nam Định là nói đến sợi bánh. Người làm bánh ở làng Vân Cù coi trọng độ mỏng, mềm và dai. Theo ông Vũ Văn Đê, bánh tráng chưa đạt có thể gãy, nát và làm đục nước: cái trong của bát phở được giữ từ cả mẻ bánh. Năm 2024, tri thức dân gian Phở Nam Định được đưa vào Danh mục di sản văn hóa phi vật thể quốc gia.",
-    "photoAlt": "Bát sứ trắng viền hoa xanh đựng Phở Nam Định: thịt bò tái hồng phủ kín mặt bánh, hành lá thái nhỏ và hành trắng thái sợi trong nước dùng trong."
+    "tagline": "Đậm đà hương vị, tinh hoa làng nghề",
+    "summary": "Nước dùng đậm vị bò, bánh phở tráng mỏng, mềm và dai; một số nhà phở còn giữ cách làm thịt bò tái băm.",
+    "story": "Phở bò Nam Định gắn liền với những làng nghề truyền thống và những gia đình gìn giữ bí quyết nấu phở qua nhiều thế hệ. Nét đặc trưng của món ăn là nước dùng đậm vị bò, bánh phở tráng mỏng, mềm và dai. Một số nhà phở còn lưu giữ cách chế biến thịt bò tái băm, tạo nên kết cấu mềm, tơi và hương vị riêng biệt. Mỗi bát phở là kết tinh của kinh nghiệm, sự khéo léo và tâm huyết của những người thợ, góp phần gìn giữ và lan tỏa giá trị di sản ẩm thực Việt Nam.",
+    "photoAlt": "Bát sứ trắng viền hoa xanh đựng phở bò Nam Định: thịt bò tái hồng phủ kín mặt bánh, hành lá thái nhỏ và hành trắng thái sợi trong nước dùng trong."
   },
   "pho-chay-lai-thieu": {
     "name": "Phở chay Lái Thiêu",
@@ -58,8 +61,9 @@
   "pho-sai-gon": {
     "name": "Phở Sài Gòn",
     "place": "Sài Gòn, TP. Hồ Chí Minh",
-    "summary": "Rau thơm, giá và gia vị bày sẵn trên bàn: người ăn tự hoàn thiện bát phở của mình.",
-    "story": "Ở Sài Gòn, nhiều hàng phở dọn sẵn rau thơm, giá và gia vị để khách tự thêm. Bát phở bắt đầu từ hương vị của người nấu rồi thay đổi theo lựa chọn của người ăn. Chỉ cần nếm một thìa trước, rồi thử thêm một nhánh rau, ta đã thấy mình cũng góp phần làm nên hương vị của bát phở trước mặt. Đó cũng là niềm vui khi cùng nhau ngồi xuống bên bàn phở.",
+    "tagline": "Hương vị phong phú của đất phương Nam",
+    "summary": "Bánh phở, thịt bò và nước dùng thơm, cùng rau thơm, giá đỗ và gia vị để thực khách tự gia giảm.",
+    "story": "Phở Sài Gòn mang trong mình nét phóng khoáng, cởi mở của văn hóa ẩm thực phương Nam. Bánh phở mềm, thịt bò và nước dùng thơm ngon được kết hợp cùng các loại rau thơm, giá đỗ và gia vị ăn kèm phong phú. Thực khách có thể tự do gia giảm theo khẩu vị, tạo nên hương vị riêng cho mỗi bát phở. Vừa kế thừa những giá trị của phở truyền thống, vừa mang dấu ấn sáng tạo trong cách thưởng thức, phở Sài Gòn thể hiện tinh thần giao thoa văn hóa và sự đa dạng của ẩm thực Việt Nam.",
     "photoAlt": "Bát Phở Sài Gòn với thịt bò, bò viên và húng quế, bên cạnh đĩa giá và rau thơm cùng chén tương đen, đặt trên khăn hoa đỏ."
   }
 }

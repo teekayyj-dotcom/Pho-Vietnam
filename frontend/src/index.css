@@ -58,7 +58,7 @@
   --font-caps:    "Montserrat Variable", "Noto Sans Thai Variable", sans-serif;
   --font-script:  "Noto Sans Thai Variable", sans-serif;
 }
-:lang(th) { line-height: 1.7; letter-spacing: 0 !important; text-transform: none !important; }   /* Thai: tall stacked marks, no tracking, no caps */
+:lang(th) { line-height: 1.7; letter-spacing: 0 !important; text-transform: none !important; font-style: normal !important; }   /* Thai: tall stacked marks, no tracking, no caps, no slanted type */
 
 /*
  * shadcn semantic variables mapped onto the palette (§8.2). One theme only, no dark mode.

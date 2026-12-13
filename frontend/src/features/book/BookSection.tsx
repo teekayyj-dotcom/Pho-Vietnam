@@ -49,7 +49,7 @@ import {
   TOTAL_SVH,
   wrapTransform,
 } from './bookTimeline'
-import { liveMainland, printedMainland } from './mapAlign'
+import { applyIslandMorphs, type IslandMorph, liveMainland, measureIslandMorphs, printedMainland } from './mapAlign'
 import type { CoverText } from './coverArt'
 import { supportsWebGL, useMediaQuery, useNearViewport } from './hooks'
 
@@ -218,6 +218,8 @@ function fitPages(stage: HTMLElement) {
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t
 const smoothstep = (t: number) => t * t * (3 - 2 * t)
+/** Share of the exit over which the live map fades in under the stage (JourneySection `journey-handoff`). */
+const LIVE_IN = 0.4
 const clamp01 = (t: number) => Math.min(1, Math.max(0, t))
 
 /** Overall progress (0–1 over TOTAL_SVH) from which the map alignment is read. */
@@ -227,6 +229,8 @@ const ALIGN_FROM = MARKS.mapZoom[0] * BOOK_END - 0.01
 interface AlignState {
   printed: Box | null
   target: Box | null
+  /** Hoàng Sa / Trường Sa leaving the printed insets for their true position (desktop). */
+  islands: IslandMorph[]
   dirty: boolean
 }
 
@@ -280,7 +284,7 @@ function BookScroll({ id = 'book', mapSlot, className }: BookSectionProps) {
 
   const partsRef = useRef<Parts | null>(null)
   const geoRef = useRef<BookGeometry | null>(null)
-  const alignRef = useRef<AlignState>({ printed: null, target: null, dirty: true })
+  const alignRef = useRef<AlignState>({ printed: null, target: null, islands: [], dirty: true })
   /** Display scale of the printed map's SVG in its panel (layoutPrintedMap). */
   const printRef = useRef(1)
   const progressRef = useRef({ p: 0 })
@@ -301,6 +305,8 @@ function BookScroll({ id = 'book', mapSlot, className }: BookSectionProps) {
     st.dirty = false
     st.printed = parts.slot ? printedMainland(parts.slot, g.panel, printRef.current) : null
     st.target = liveMainland(stage)
+    // Measured with the islands at rest in their insets (getBBox ignores the CSS transforms of the morph).
+    st.islands = measureIslandMorphs(parts.slot)
   }, [])
 
   /** Apply the current frame to the DOM book, the UI and the three.js book. */
@@ -332,6 +338,9 @@ function BookScroll({ id = 'book', mapSlot, className }: BookSectionProps) {
     if (parts.caption) parts.caption.style.opacity = (f.text * f.trim).toFixed(3)
     // The printed map's labels, pins and strokes reach the live map's screen size as the maps meet (book.css).
     parts.slot?.style.setProperty('--print', (f.print / printRef.current).toFixed(4))
+    // While the book dissolves around it, the archipelagos leave their insets for their true position.
+    // Their labels give way to the live map's own while it fades in (exit 0–LIVE_IN), a crossfade, not a stack.
+    applyIslandMorphs(alignRef.current.islands, smoothstep(1 - f.trim), 1 - clamp01(exitProgress(p) / LIVE_IN))
 
     // Handoff: while the three.js book is up, the DOM book waits underneath (opacity 0, still in the
     // accessibility tree); during the crossfade it is fully there and only the canvas fades out.

@@ -89,6 +89,8 @@ Between chapters, a **transit**: the steam trail draws from one dish to the next
 **City clusters (decided 2026-12-12).** Chapters 2–6 (Phở Hà Nội, Phở gà, Phở tái lăn, Phở xào, Phở cuốn Trúc Bạch) hold the camera on Hà Nội, framed on the five dish anchors: only the active pin and the panel content change, with no transit between them.
 Chapters 8–9 (Phở chay Lái Thiêu, Phở Sài Gòn) do the same on TP. Hồ Chí Minh.
 
+**Client text received 2026-12-13** for Phở bò Hà Nội, Phở bò Nam Định, Phở tráng tay (Tráng Kìm) and Phở Sài Gòn: each a name, a one-line `tagline` and a paragraph, used verbatim in vi as `story` (en/th are drafts for the translator). The display names changed to *Phở bò Hà Nội*, *Phở bò Nam Định* and *Phở tráng tay*. The other five dishes have no `tagline` yet.
+
 | # | Dish | Province (code) | Text from the book | Gap to fill |
 |---|---|---|---|---|
 | 1 | Phở Tráng Kìm | Tuyên Quang (08) | p.04: black-chicken phở, wild pepper, cardamom, mắc khén, noodles from the Dáy people's upland rice. Photo caption A19 | Post-2025 commune name |

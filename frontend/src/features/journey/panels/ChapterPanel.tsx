@@ -57,6 +57,8 @@ export function ChapterPanel({ dish, index, total, active, layout, className }: 
   const key = dish.id as 'pho-ha-noi'
   const name = t(`dishes:${key}.name`)
   const place = t(`dishes:${key}.place`)
+  /** The client's one-line subtitle; only some dishes have one. */
+  const tagline = t(`dishes:${key}.tagline`, { defaultValue: '' })
   const story = t(`dishes:${key}.story`)
   const photoAlt = t(`dishes:${key}.photoAlt`)
   const photo = getDishPhoto(dish.id)
@@ -149,12 +151,25 @@ export function ChapterPanel({ dish, index, total, active, layout, className }: 
   )
 
   const placeLine = (
-    <p data-reveal className={cn('flex gap-1.5 text-ink-soft', sheet ? 'mt-1 text-xs leading-[1.5]' : 'mt-2 text-sm leading-[1.55]')}>
+    <>
+      {tagline ? (
+        <p
+          data-reveal
+          className={cn(
+            'font-display font-medium text-gold-deep italic',
+            sheet ? 'mt-1 text-sm leading-[1.4]' : 'mt-1.5 text-base leading-[1.45]',
+          )}
+        >
+          {tagline}
+        </p>
+      ) : null}
+      <p data-reveal className={cn('flex gap-1.5 text-ink-soft', sheet ? 'mt-1 text-xs leading-[1.5]' : 'mt-2 text-sm leading-[1.55]')}>
       <MapPin aria-hidden="true" className="mt-[0.2em] size-[1.1em] shrink-0 text-gold-deep" strokeWidth={1.75} />
       <span>
         <LangRuns text={place} />
       </span>
     </p>
+    </>
   )
 
   const heritage =

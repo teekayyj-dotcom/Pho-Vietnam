@@ -1,17 +1,19 @@
 {
   "pho-trang-kim": {
-    "name": "Phở Tráng Kìm",
+    "name": "Phở tráng tay",
     "place": "<vi>Tráng Kìm</vi>, former <vi>Hà Giang</vi> province, now part of <vi>Tuyên Quang</vi>",
-    "summary": "Hand-poured rice sheets made from the upland rice of the <vi>Dáy</vi> people, served with black chicken, <vi>mắc khén</vi> pepper and black cardamom.",
-    "story": "In <vi>Tráng Kìm</vi>, in the former <vi>Hà Giang</vi> province, phở is made with black chicken. The rice sheets are poured by hand from the upland rice of the <vi>Dáy</vi> people. In Chef Quân’s recipe, both the meat and the giblets of the black chicken are cooked with wild pepper, black cardamom and <vi>mắc khén</vi>. Take some noodles first, then a piece of chicken: upland rice, black chicken and mountain spices meet in one bite. Here the noodle deserves to be remembered as much as the broth.",
+    "tagline": "The essence of upland rice",
+    "summary": "Hand-poured rice sheets from upland rice, with black chicken, wild pepper, black cardamom and <vi>mắc khén</vi>.",
+    "story": "<vi>Phở tráng tay</vi>, hand-poured phở, carries the culinary identity of the communities of Vietnam’s northern mountains, best represented by <vi>phở Tráng Kìm</vi> of <vi>Hà Giang</vi>. From fragrant upland rice, each sheet is poured and steamed by hand in the traditional way, giving soft, supple noodles with the natural taste of the mountains. The noodles meet black chicken and local spices such as wild pepper, black cardamom (<vi>thảo quả</vi>) and <vi>mắc khén</vi>, for a flavour that is rustic yet distinctive. Every strand holds the patience, skill and culinary knowledge passed down through generations.",
     "photoAlt": "A white bowl with a blue pattern holding Phở Tráng Kìm: pieces of chicken in an amber broth, topped with coriander and spring onion, on a red floral cloth."
   },
   "pho-ha-noi": {
-    "name": "Phở Hà Nội",
+    "name": "Phở bò Hà Nội",
     "place": "<vi>Hà Nội</vi>",
-    "summary": "A clear broth and a clean taste: try a spoonful of broth before you add anything.",
-    "story": "In <vi>Hà Nội</vi>, phở begins with the clink of bowls and chopsticks in a street-corner shop and the aroma of the broth pot. The familiar way is to taste the first spoonful as soon as the bowl is set down, before adding any seasoning, to notice the clean taste and fragrance the cook wants to keep. Pay attention to the aroma that lingers after that first sip. In 2024, the folk knowledge of <vi>Phở Hà Nội</vi> was listed as national intangible cultural heritage of Vietnam.",
-    "photoAlt": "A white bowl with a blue pattern holding Phở Hà Nội: slices of beef over rice noodles in a clear broth, topped with shredded white spring onion and coriander, on a red floral cloth."
+    "tagline": "The refined flavour of the old capital",
+    "summary": "A clear, gently sweet broth with a hint of ginger and charred onion, soft noodles and thinly sliced beef.",
+    "story": "<vi>Phở bò Hà Nội</vi> carries the refinement of <vi>Thăng Long</vi>’s culinary culture. The broth is clear, with a gently sweet finish and a hint of ginger and charred onion, brought together with soft rice noodles and thinly sliced beef. The harmony of the ingredients and the care taken in the cooking give it a flavour that is delicate yet deep. More than a familiar everyday dish, <vi>phở Hà Nội</vi> is part of the memory and cultural identity of the people of the capital.",
+    "photoAlt": "A white bowl with a blue pattern holding Phở bò Hà Nội: slices of beef over rice noodles in a clear broth, topped with shredded white spring onion and coriander, on a red floral cloth."
   },
   "pho-ga": {
     "name": "Phở gà",
@@ -42,11 +44,12 @@
     "photoAlt": "Rolls of Phở cuốn Trúc Bạch on a brown ceramic tray: soft white rice sheets wrapped around stir-fried beef and lettuce, the filling visible at the cut ends."
   },
   "pho-nam-dinh": {
-    "name": "Phở Nam Định",
+    "name": "Phở bò Nam Định",
     "place": "<vi>Nam Định</vi>, now part of <vi>Ninh Bình</vi> province",
-    "summary": "Thin, soft and springy noodles from <vi>Vân Cù</vi> village that keep the broth clear.",
-    "story": "To speak of <vi>Phở Nam Định</vi> is to speak of the noodle. The noodle makers of <vi>Vân Cù</vi> village prize sheets that are thin, soft and springy. According to Mr <vi>Vũ Văn Đê</vi>, a poorly made sheet can break, fall apart and cloud the broth: the clarity of the bowl is kept by the whole batch of noodles. In 2024, the folk knowledge of <vi>Phở Nam Định</vi> was listed as national intangible cultural heritage of Vietnam.",
-    "photoAlt": "A white bowl with a blue pattern holding Phở Nam Định: pink rare beef covering the noodles, chopped spring onion and shredded white onion in a clear broth."
+    "tagline": "Rich in flavour, the craft of the phở villages",
+    "summary": "A broth rich with beef and thin, soft, springy rice sheets; some phở houses still make chopped rare beef.",
+    "story": "<vi>Phở bò Nam Định</vi> is bound to traditional craft villages and to families who have kept their phở-making secrets through generations. Its hallmarks are a broth rich with the taste of beef and thin rice sheets that are soft and springy. Some phở houses still keep the practice of chopped rare beef (<vi>bò tái băm</vi>), which gives a tender, loose texture and a flavour of its own. Each bowl distils the experience, skill and devotion of its makers, helping to keep and share the value of Vietnam’s culinary heritage.",
+    "photoAlt": "A white bowl with a blue pattern holding Phở bò Nam Định: pink rare beef covering the noodles, chopped spring onion and shredded white onion in a clear broth."
   },
   "pho-chay-lai-thieu": {
     "name": "Phở chay Lái Thiêu",
@@ -58,8 +61,9 @@
   "pho-sai-gon": {
     "name": "Phở Sài Gòn",
     "place": "<vi>Sài Gòn</vi>, <vi>Hồ Chí Minh</vi> City",
-    "summary": "Herbs, bean sprouts and sauces wait on the table: each diner finishes the bowl.",
-    "story": "In <vi>Sài Gòn</vi>, many phở shops set out herbs, bean sprouts and seasonings for diners to add themselves. The bowl begins with the cook’s flavour and changes with the diner’s choices. Taste a spoonful first, then add a sprig of herbs, and you will find that you, too, help shape the bowl in front of you. That is part of the pleasure of sitting down together at a phở table.",
+    "tagline": "The abundant flavours of the South",
+    "summary": "Soft noodles, beef and a fragrant broth, with herbs, bean sprouts and condiments for each diner to adjust.",
+    "story": "<vi>Phở Sài Gòn</vi> carries the open, easygoing spirit of southern Vietnamese food culture. Soft noodles, beef and a fragrant broth come with herbs, bean sprouts and a generous array of condiments. Diners adjust the bowl freely to their own taste, so every bowl has a flavour of its own. Inheriting the values of traditional phở while bringing its own creativity to the way it is enjoyed, <vi>phở Sài Gòn</vi> reflects a spirit of cultural exchange and the diversity of Vietnamese cuisine.",
     "photoAlt": "A bowl of Phở Sài Gòn with beef slices, beef balls and Thai basil, beside a plate of bean sprouts and herbs and a small bowl of dark sauce, on a red floral cloth."
   }
 }

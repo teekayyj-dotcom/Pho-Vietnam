@@ -49,5 +49,50 @@
     "bangkok": "Bangkok",
     "outro": "Lời cảm ơn",
     "comingSoon": "Sắp ra mắt"
+  },
+  "comingSoon": {
+    "before": {
+      "title": "Sắp ra mắt",
+      "lead": "Hành trình di sản của phở Việt Nam sắp bắt đầu. Hẹn gặp bạn tại Bangkok, 22–23/12/2026."
+    },
+    "live": {
+      "title": "Đang diễn ra",
+      "lead": "PHỞ Việt Nam: Hành trình di sản đang diễn ra tại Bangkok. Mời bạn ghé thưởng thức cùng chúng tôi."
+    },
+    "after": {
+      "title": "Cảm ơn bạn",
+      "lead": "Cảm ơn bạn đã đồng hành cùng hành trình di sản của phở Việt Nam tại Bangkok."
+    },
+    "countdown": {
+      "title": "Thời gian còn lại đến ngày khai mạc",
+      "remaining": "Còn {{time}} nữa là sự kiện khai mạc tại Bangkok",
+      "days": "Ngày",
+      "hours": "Giờ",
+      "minutes": "Phút",
+      "seconds": "Giây"
+    },
+    "notify": {
+      "label": "Địa chỉ email của bạn",
+      "placeholder": "Email của bạn",
+      "submit": "Nhận tin",
+      "sending": "Đang gửi…",
+      "done": "Cảm ơn bạn! Chúng tôi sẽ báo tin khi hành trình bắt đầu.",
+      "invalid": "Vui lòng nhập một địa chỉ email hợp lệ.",
+      "error": "Chưa gửi được. Vui lòng thử lại sau ít phút.",
+      "privacy": "Chúng tôi chỉ dùng email này để gửi tin về sự kiện và không chia sẻ với bất kỳ ai."
+    },
+    "share": {
+      "text": "PHỞ Việt Nam: Hành trình di sản, Bangkok, 22–23/12/2026",
+      "share": "Chia sẻ",
+      "copy": "Sao chép liên kết",
+      "copied": "Đã sao chép liên kết",
+      "copyFailed": "Không sao chép được liên kết",
+      "calendar": "Thêm vào lịch"
+    },
+    "calendar": {
+      "description": "Hành trình qua những miền di sản của Việt Nam, qua từng bát phở.",
+      "location": "Bangkok, Thái Lan"
+    },
+    "explore": "Khám phá hành trình"
   }
 }

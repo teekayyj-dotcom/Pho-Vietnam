@@ -1,0 +1,21 @@
+<!doctype html>
+<!--
+  Netlify Forms skeleton (architecture §4.1, coming-soon page). Netlify registers forms by parsing static
+  HTML at deploy time and cannot see forms rendered by React, so this hidden copy declares the "notify"
+  form and every field it posts. The React form (src/features/coming-soon/NotifyForm.tsx) posts here.
+  Keep the field names in sync. Form detection must be enabled in the Netlify UI (Forms → Enable).
+-->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="robots" content="noindex" />
+    <title>Forms</title>
+  </head>
+  <body>
+    <form name="notify" data-netlify="true" netlify-honeypot="bot-field" hidden>
+      <input type="email" name="email" />
+      <input type="hidden" name="lang" />
+      <input name="bot-field" />
+    </form>
+  </body>
+</html>

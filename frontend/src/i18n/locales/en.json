@@ -49,5 +49,50 @@
     "bangkok": "Bangkok",
     "outro": "Thank you",
     "comingSoon": "Coming soon"
+  },
+  "comingSoon": {
+    "before": {
+      "title": "Coming soon",
+      "lead": "The heritage journey of Vietnamese phở is almost ready. See you in Bangkok, 22–23 December 2026."
+    },
+    "live": {
+      "title": "Happening now",
+      "lead": "PHỞ Việt Nam: A Heritage Journey is open in Bangkok today. Come and share a bowl with us."
+    },
+    "after": {
+      "title": "Thank you",
+      "lead": "Thank you for joining the heritage journey of Vietnamese phở in Bangkok."
+    },
+    "countdown": {
+      "title": "Time until the event opens",
+      "remaining": "{{time}} until the event opens in Bangkok",
+      "days": "Days",
+      "hours": "Hours",
+      "minutes": "Minutes",
+      "seconds": "Seconds"
+    },
+    "notify": {
+      "label": "Your email address",
+      "placeholder": "Your email address",
+      "submit": "Notify me",
+      "sending": "Sending…",
+      "done": "Thank you! We'll write to you when the journey opens.",
+      "invalid": "Please enter a valid email address.",
+      "error": "That didn't go through. Please try again in a moment.",
+      "privacy": "We'll only use your email to send news about this event, and we never share it."
+    },
+    "share": {
+      "text": "PHỞ Việt Nam: A Heritage Journey, Bangkok, 22–23 December 2026",
+      "share": "Share",
+      "copy": "Copy link",
+      "copied": "Link copied",
+      "copyFailed": "Couldn't copy the link",
+      "calendar": "Add to calendar"
+    },
+    "calendar": {
+      "description": "A journey through the heritage regions of Vietnam, one bowl of phở at a time.",
+      "location": "Bangkok, Thailand"
+    },
+    "explore": "Explore the journey"
   }
 }

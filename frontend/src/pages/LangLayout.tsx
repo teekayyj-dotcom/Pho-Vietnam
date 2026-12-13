@@ -1,6 +1,6 @@
 import { useLayoutEffect, type MouseEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Navigate, Outlet, useParams } from 'react-router-dom'
+import { Navigate, Outlet, useMatch, useParams } from 'react-router-dom'
 
 import { SiteHeader } from '@/components/layout/SiteHeader'
 import { chooseLanguage, getSessionLanguage, isAppLanguage } from '@/i18n'
@@ -24,6 +24,8 @@ export function LangLayout() {
   const { lang } = useParams()
   const { t, i18n } = useTranslation()
   const valid = isAppLanguage(lang)
+  // The coming-soon page is a single centred screen with its own language switch: no site header.
+  const bare = useMatch('/:lang/coming-soon') !== null
 
   // Layout effect: `<html lang>` (font variables, Thai rules) is right before the first paint.
   useLayoutEffect(() => {
@@ -44,7 +46,7 @@ export function LangLayout() {
       >
         {t('nav.skipToContent')}
       </a>
-      <SiteHeader lang={lang} />
+      {bare ? null : <SiteHeader lang={lang} />}
       <Outlet />
     </>
   )

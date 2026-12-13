@@ -107,6 +107,7 @@ The current scaffold has a single catch-all route behind the gate. Target route 
 | `/:lang` (`en`\|`th`\|`vi`) | `<HomePage>` | The whole journey: hero → intro → map journey (one chapter per dish) → outro |
 | `/:lang/dish/:id` | `<DishPage>` (phase 5+) | Deep-linkable dish detail. The map's "explore" mode links here. |
 | `/:lang/about` | `<AboutPage>` | Credits, data sources and licences (required attributions, see §6.2) |
+| `/:lang/coming-soon` | `<ComingSoonPage>` (lazy chunk) | Teal-stage countdown to the event, "notify me" email form (Netlify Forms), share / copy link / add to calendar (.ics). No site header, own language switch. Phases follow the event clock: before → live (22–23/12) → after |
 | `*` | 404 → `/:lang` | |
 
 **Language in the URL (recommended).** Putting the language in the path (`/en`, `/th`, `/vi`) makes links shareable in the right language, enables
@@ -684,6 +685,15 @@ Images: AVIF/WebP with `srcset` (consider `vite-imagetools`), `loading="lazy"`, 
 Video: `muted playsinline loop preload="none"` + poster, played and paused by IntersectionObserver (as on the reference). Pause all render loops when `document.hidden`.
 
 ## 11. Deployment
+
+**Pre-launch mode.** Build with `VITE_SITE_MODE=coming-soon` (Netlify → Site configuration → Environment variables) and every `/:lang` page lands on
+`/:lang/coming-soon`; remove the variable and redeploy to launch. `VITE_EVENT_START` / `VITE_EVENT_END` (ISO 8601 with offset) override the event clock
+(default 22/12/2026 00:00 → 24/12/2026 00:00, Asia/Bangkok, until the opening hour is confirmed). Types: `src/vite-env.d.ts`.
+
+**"Notify me" form.** Netlify Forms: `public/__forms.html` is the static skeleton Netlify parses at deploy time (React-rendered forms are invisible to it),
+and the page posts url-encoded fields (`form-name`, `email`, `lang`, honeypot `bot-field`) to that static path, which the SPA fallback never intercepts.
+**Form detection must be enabled** in the Netlify UI (Forms), and the submission list belongs to whoever owns the Netlify site. The Docker/nginx image has no
+form handler: there, set `VITE_NOTIFY_ENDPOINT` to an endpoint that accepts the same fields, or the form shows its error message. `vite dev` simulates success.
 
 `infra/` (already scaffolded) builds from the repo root:
 

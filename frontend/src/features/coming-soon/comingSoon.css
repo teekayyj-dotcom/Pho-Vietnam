@@ -1,0 +1,68 @@
+/*
+ * Coming-soon page (architecture §8.2 tokens only). The stage gradient's glow sits higher than the hero's,
+ * behind the logo, so the countdown, the form and their small text sit on teal-deep (≥ 7:1 for steam).
+ */
+.cs-stage {
+  background-color: var(--color-teal-deep);
+  background-image: radial-gradient(
+    ellipse 95% 70% at 50% 24%,
+    var(--color-teal-glow),
+    var(--color-teal-deep) 58%,
+    var(--color-teal-night)
+  );
+}
+
+/* One screen, no scrolling in either direction (class set by ComingSoonPage; the loader only uses inline styles). */
+html.cs-locked,
+html.cs-locked body {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+/* `:lang(th)` too: the global Thai rule (line-height 1.7, unlayered) would otherwise beat `leading-none`. */
+.cs-digits,
+.cs-digits *,
+.cs-digits:lang(th),
+.cs-digits:lang(th) * {
+  line-height: 1;
+}
+.cs-digits {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums lining-nums;
+  letter-spacing: -0.01em;
+}
+
+/* §8.2: the gold gradient is for large numerals on teal only. */
+.cs-gold-text {
+  background-image: var(--gradient-gold);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+@media (forced-colors: active) {
+  .cs-gold-text {
+    background: none;
+    color: CanvasText;
+  }
+}
+
+/* A digit that changes settles in like a dewdrop: a short drop, no bounce (§7.5). */
+.cs-digit-tick {
+  animation: cs-tick 560ms var(--ease-silk) both;
+}
+@keyframes cs-tick {
+  from {
+    opacity: 0;
+    transform: translateY(-0.16em);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cs-digit-tick {
+    animation: none;
+  }
+}

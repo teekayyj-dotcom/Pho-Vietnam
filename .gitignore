@@ -33,3 +33,8 @@ tools/fudo-study/
 # COMMERCIAL FONTS: licensed for local design work only and must NEVER be
 # committed or published. Do not remove this rule or force-add these files.
 docs/source/fonts/
+
+*/Logs
+
+# Project docs and design sources: kept local only, not in the repo
+docs/

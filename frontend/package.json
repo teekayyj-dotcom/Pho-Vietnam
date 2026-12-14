@@ -11,7 +11,8 @@
     "typecheck": "tsc -b --noEmit",
     "geo": "bash scripts/build-geo.sh",
     "check:content": "node scripts/check-content.mjs",
-    "check": "npm run lint && npm run typecheck && npm run check:content && npm run build"
+    "check": "npm run lint && npm run typecheck && npm run check:content && npm run build",
+    "terrain": "node scripts/build-terrain.mjs"
   },
   "dependencies": {
     "@fontsource-variable/montserrat": "^5.3.1",
@@ -44,6 +45,7 @@
     "@types/d3-shape": "^3.2.0",
     "@types/geojson": "^7946.0.16",
     "@types/node": "^26.6.6",
+    "@types/pngjs": "^6.0.5",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@types/three": "^0.187.0",
@@ -52,6 +54,7 @@
     "@vitejs/plugin-react": "^6.3.0",
     "mapshaper": "^0.8.22",
     "oxlint": "^1.94.0",
+    "pngjs": "^7.0.0",
     "typescript": "~7.0.2",
     "vite": "^8.4.0"
   }

@@ -16,6 +16,7 @@ const StyleguidePage = import.meta.env.DEV ? lazy(() => import('@/pages/Stylegui
 const MapDevPage = import.meta.env.DEV ? lazy(() => import('@/pages/dev/MapDevPage')) : null
 const BookDevPage = import.meta.env.DEV ? lazy(() => import('@/pages/dev/BookDevPage')) : null
 const JourneyPanelsDevPage = import.meta.env.DEV ? lazy(() => import('@/pages/dev/JourneyPanelsDevPage')) : null
+const TerrainDevPage = import.meta.env.DEV ? lazy(() => import('@/pages/dev/TerrainDevPage')) : null
 
 /** Unknown page under a language → that language's home. */
 function LangHomeRedirect() {
@@ -40,6 +41,7 @@ export default function App() {
           {MapDevPage ? <Route path="/dev/map" element={<MapDevPage />} /> : null}
           {BookDevPage ? <Route path="/dev/book" element={<BookDevPage />} /> : null}
           {JourneyPanelsDevPage ? <Route path="/dev/journey-panels" element={<JourneyPanelsDevPage />} /> : null}
+          {TerrainDevPage ? <Route path="/dev/terrain" element={<TerrainDevPage />} /> : null}
           <Route path=":lang" element={<LangLayout />}>
             <Route index element={COMING_SOON_MODE ? <Navigate to="coming-soon" replace /> : <HomePage />} />
             <Route path="coming-soon" element={<ComingSoonPage />} />

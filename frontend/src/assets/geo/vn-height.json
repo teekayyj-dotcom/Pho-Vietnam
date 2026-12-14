@@ -1,0 +1,12 @@
+{
+  "west": 102,
+  "east": 118.5,
+  "south": 5.5,
+  "north": 23.6,
+  "width": 1320,
+  "height": 1448,
+  "degPerPx": 0.0125,
+  "encoding": "rg16",
+  "maxElevation": 3832,
+  "source": "AWS Terrain Tiles (Mapzen terrarium z8; SRTM, GMTED, ETOPO1 and others), bilinear to 0.0125°/px, sea clamped to 0 m"
+}

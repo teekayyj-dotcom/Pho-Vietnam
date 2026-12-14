@@ -5,20 +5,13 @@ import { BookSection } from '@/features/book'
 import { useAppReady } from '@/lib/appReady'
 import { ScrollTrigger } from '@/lib/gsap'
 import { useSmoothScroll } from '@/lib/scroll'
-import {
-  BangkokSection,
-  BookMapPreview,
-  ChefSection,
-  HeroSection,
-  JourneySection,
-  OutroSection,
-  SevenFlavoursSection,
-} from '@/sections'
+import { BookMapPreview, HeroIntroSection, HeroSection, JourneySection, TerrainSection } from '@/sections'
 
 /**
- * The landing page, in content-flow order (docs/content-flow.md §1; the optional diaspora interlude is skipped):
- * Hero → Book → Journey (ends in free exploration) → Chef → Seven flavours → Bangkok → Outro.
+ * The landing page: Hero (video) → Hero intro (logo, lead, bowl) → Terrain (3D relief-map journey through the
+ * dishes, pinned on scroll) → Book → Journey (ends in free exploration).
  * The book ends on its map page (BookMapPreview), and the journey opens on the live map in the same cream.
+ * Chef, Seven flavours, Bangkok and Outro are left out for now (2026-12-15): they were only placeholders.
  */
 export function HomePage() {
   const ready = useAppReady()
@@ -44,12 +37,10 @@ export function HomePage() {
   return (
     <main id="main" tabIndex={-1} className="outline-none">
       <HeroSection />
+      <HeroIntroSection />
+      <TerrainSection />
       <BookSection mapSlot={<BookMapPreview />} />
       <JourneySection />
-      <ChefSection />
-      <SevenFlavoursSection />
-      <BangkokSection />
-      <OutroSection />
     </main>
   )
 }

@@ -141,7 +141,9 @@ export function BunnyBackgroundVideo({ videoId, play = true, className }: Props)
       onScreen = entry?.isIntersecting ?? true
       sync()
     })
-    observer.observe(video)
+    // Watch the enclosing section, not the video: a fixed-position video (still-video parallax) is always
+    // "on screen" by its own box, even when its section has scrolled away and clips it out.
+    observer.observe(video.closest('section') ?? video)
     document.addEventListener('visibilitychange', sync)
     sync()
 

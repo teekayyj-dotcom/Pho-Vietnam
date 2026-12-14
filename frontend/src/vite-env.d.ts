@@ -10,8 +10,18 @@ interface ImportMetaEnv {
   readonly VITE_EVENT_END?: string
   /** Where the "notify me" form posts (url-encoded). Default: `/__forms.html` (Netlify Forms). */
   readonly VITE_NOTIFY_ENDPOINT?: string
+  /** Bunny Stream library ID (public). */
+  readonly VITE_BUNNY_LIBRARY_ID?: string
+  /** Bunny Stream CDN hostname, e.g. `vz-xxxxxxxx-xxx.b-cdn.net` (public). Never put the API key in a VITE_ var. */
+  readonly VITE_BUNNY_CDN_HOSTNAME?: string
 }
 
 interface ImportMeta {
   readonly env: ImportMetaEnv
+}
+
+/** hls.js ships no types for its light build; it is the same API as the full build. */
+declare module 'hls.js/light' {
+  export * from 'hls.js'
+  export { default } from 'hls.js'
 }

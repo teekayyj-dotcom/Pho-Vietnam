@@ -1,5 +1,6 @@
 /**
- * Real loading work behind the loading screen: identity images (load + decode) and the web fonts.
+ * Real loading work behind the loading screen: identity images (load + decode), the web fonts, and any
+ * task a section registers with `addLoadTask` while the loader is still up (e.g. the hero video).
  * Started once per page load (a module singleton), so a React StrictMode double mount never loads twice
  * and never restarts the clock.
  */
@@ -26,6 +27,18 @@ export interface LoadState {
 }
 
 let state: LoadState | null = null
+let addTask: ((task: Promise<void>) => void) | null = null
+/** Tasks registered before `startLoading` ran; tracked as soon as it does. */
+const early: Promise<void>[] = []
+
+/**
+ * Let the loading screen wait for `task` too (it still lifts at its hard cap if the task is slow).
+ * A failed task counts as settled. Ignored once the loader has finished its work.
+ */
+export function addLoadTask(task: Promise<void>): void {
+  if (addTask) addTask(task)
+  else early.push(task)
+}
 
 function decodeImage(src: string): Promise<void> {
   const img = new Image()
@@ -67,18 +80,40 @@ export function startLoading(thai: boolean): LoadState {
   tasks.push(fontsReady())
 
   let completed = 0
-  const tracked = tasks.map((p) =>
-    p.then(() => {
-      completed += 1
-    }),
-  )
+  let total = 0
+  let settled = false
+  let resolveDone!: () => void
+  const done = new Promise<void>((resolve) => {
+    resolveDone = resolve
+  })
+  const track = (p: Promise<void>) => {
+    total += 1
+    void p
+      .catch(() => undefined)
+      .then(() => {
+        completed += 1
+        if (completed === total && !settled) {
+          settled = true
+          resolveDone()
+        }
+      })
+  }
+  tasks.forEach(track)
+  early.splice(0).forEach(track)
+  addTask = (p) => {
+    // Once everything has settled the loader is on its way out: a late task no longer holds it.
+    if (!settled) track(p)
+  }
+
   state = {
     startedAt: performance.now(),
-    total: tasks.length,
+    get total() {
+      return total
+    },
     get completed() {
       return completed
     },
-    done: Promise.all(tracked).then(() => undefined),
+    done,
     visualsReady: Promise.all([logo, ribbon]).then(() => undefined),
   }
   return state

@@ -226,7 +226,7 @@ export default function ComingSoonPage() {
 
           <p
             data-cs-enter="copy"
-            className="mt-[clamp(0.25rem,1svh,0.75rem)] max-w-[46ch] text-[clamp(0.875rem,min(3.8vw,2.2svh),1.1rem)] leading-relaxed text-balance text-steam/90 [@media(max-height:600px)]:sr-only"
+            className="mt-[clamp(0.25rem,1svh,0.75rem)] text-[clamp(0.8rem,min(3.6vw,2.2svh),1.1rem)] leading-relaxed whitespace-pre-line text-steam/90 [@media(max-height:600px)]:sr-only"
           >
             {t(`comingSoon.${phase}.lead`)}
           </p>

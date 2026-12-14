@@ -159,7 +159,7 @@ export function NotifyForm({ className }: { className?: string }) {
         <p
           id={hintId}
           className={cn(
-            'mx-auto max-w-[44ch] text-center text-[0.78rem] leading-relaxed text-steam/80 [@media(max-height:600px)]:sr-only',
+            'mx-auto text-center text-[clamp(0.68rem,3vw,0.78rem)] leading-relaxed whitespace-pre-line text-steam/80 [@media(max-height:600px)]:sr-only',
             message && 'invisible',
           )}
         >

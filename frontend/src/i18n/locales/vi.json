@@ -53,7 +53,7 @@
   "comingSoon": {
     "before": {
       "title": "Sắp ra mắt",
-      "lead": "Hành trình di sản của phở Việt Nam sắp bắt đầu. Hẹn gặp bạn tại Bangkok, 22–23/12/2026."
+      "lead": "Hành trình di sản của phở Việt Nam sắp bắt đầu.\nHẹn gặp bạn tại Bangkok, 22–23/12/2026."
     },
     "live": {
       "title": "Đang diễn ra",
@@ -79,7 +79,7 @@
       "done": "Cảm ơn bạn! Chúng tôi sẽ báo tin khi hành trình bắt đầu.",
       "invalid": "Vui lòng nhập một địa chỉ email hợp lệ.",
       "error": "Chưa gửi được. Vui lòng thử lại sau ít phút.",
-      "privacy": "Chúng tôi chỉ dùng email này để gửi tin về sự kiện và không chia sẻ với bất kỳ ai."
+      "privacy": "Chúng tôi chỉ dùng email này để gửi tin về sự kiện\nvà không chia sẻ với bất kỳ ai."
     },
     "share": {
       "text": "PHỞ Việt Nam: Hành trình di sản, Bangkok, 22–23/12/2026",

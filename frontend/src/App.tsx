@@ -25,7 +25,8 @@ function LangHomeRedirect() {
 
 /**
  * Routes (architecture §4.1). The URL language (/en, /th, /vi) is the source of truth on a page.
- * Pre-launch (`VITE_SITE_MODE=coming-soon`): every `/:lang` page lands on `/:lang/coming-soon`.
+ * Pre-launch (`VITE_SITE_MODE=coming-soon`): `/` skips the language gate and lands on `/en/coming-soon`
+ * (the page has its own language switch); every `/:lang` page lands on `/:lang/coming-soon`.
  * The loading screen sits above every route until fonts and identity assets are ready.
  */
 export default function App() {
@@ -34,7 +35,7 @@ export default function App() {
       <Loader />
       <Suspense fallback={<div className="min-h-svh" />}>
         <Routes>
-          <Route path="/" element={<GatePage />} />
+          <Route path="/" element={COMING_SOON_MODE ? <Navigate to="/en/coming-soon" replace /> : <GatePage />} />
           {StyleguidePage ? <Route path="/dev/styleguide" element={<StyleguidePage />} /> : null}
           {MapDevPage ? <Route path="/dev/map" element={<MapDevPage />} /> : null}
           {BookDevPage ? <Route path="/dev/book" element={<BookDevPage />} /> : null}

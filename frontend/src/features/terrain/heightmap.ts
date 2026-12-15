@@ -1,12 +1,18 @@
 /**
  * vn-height.png → metres on the CPU (contract.ts: 'rg16', metres = R * 256 + G - 32768, sea = 0 m).
  * The PNG is decoded without colour conversion or premultiplication so the bytes arrive untouched.
- * Memoised: one fetch + decode per page load.
+ * Two files, same bbox and encoding: the full grid (0.0125°/px, tier 'high') and a half grid (0.025°/px, 2×2 mean,
+ * tier 'low' = phones: ¼ the bytes to fetch and decode, ¼ the mesh). Each heightfield carries its own meta, so
+ * every consumer must read degPerPx / width / height from `hf.meta`, never from the contract constants.
+ * Memoised per tier: one fetch + decode per page load.
  */
+import heightSmUrl from '@/assets/geo/vn-height-sm.png?url'
+import metaSmJson from '@/assets/geo/vn-height-sm.json'
 import heightUrl from '@/assets/geo/vn-height.png?url'
 import metaJson from '@/assets/geo/vn-height.json'
 
 import { decodeHeight, type HeightmapMeta } from './contract'
+import type { QualityTier } from './quality'
 
 export interface Heightfield {
   meta: HeightmapMeta
@@ -18,10 +24,13 @@ export interface Heightfield {
   sampleMax(lon: number, lat: number): number
 }
 
-const meta = metaJson as HeightmapMeta
+const FILES: Record<QualityTier, { url: string; meta: HeightmapMeta }> = {
+  high: { url: heightUrl, meta: metaJson as HeightmapMeta },
+  low: { url: heightSmUrl, meta: metaSmJson as HeightmapMeta },
+}
 
-async function decode(): Promise<Float32Array> {
-  const res = await fetch(heightUrl)
+async function decode(url: string, meta: HeightmapMeta): Promise<Float32Array> {
+  const res = await fetch(url)
   if (!res.ok) throw new Error(`Failed to load heightmap: ${res.status}`)
   const bitmap = await createImageBitmap(await res.blob(), {
     colorSpaceConversion: 'none',
@@ -53,7 +62,7 @@ async function decode(): Promise<Float32Array> {
   return out
 }
 
-function makeField(data: Float32Array): Heightfield {
+function makeField(meta: HeightmapMeta, data: Float32Array): Heightfield {
   const { west, north, width: W, height: H, degPerPx: d } = meta
   const at = (c: number, r: number) =>
     data[Math.min(H - 1, Math.max(0, r)) * W + Math.min(W - 1, Math.max(0, c))]
@@ -84,14 +93,20 @@ function makeField(data: Float32Array): Heightfield {
   }
 }
 
-let cache: Promise<Heightfield> | null = null
+const cache = new Map<QualityTier, Promise<Heightfield>>()
 
-export function loadHeightfield(): Promise<Heightfield> {
-  cache ??= decode()
-    .then(makeField)
-    .catch((err: unknown) => {
-      cache = null
-      throw err
-    })
-  return cache
+/** Heightfield for a quality tier (default 'high' = full grid; 'low' = half grid). */
+export function loadHeightfield(tier: QualityTier = 'high'): Promise<Heightfield> {
+  let p = cache.get(tier)
+  if (!p) {
+    const { url, meta } = FILES[tier]
+    p = decode(url, meta)
+      .then((data) => makeField(meta, data))
+      .catch((err: unknown) => {
+        cache.delete(tier)
+        throw err
+      })
+    cache.set(tier, p)
+  }
+  return p
 }

@@ -1,8 +1,6 @@
 export { DevControls } from './DevControls'
 export type { DevControlsProps } from './DevControls'
 export { HudLogo } from './HudLogo'
-export { LatitudeTicks } from './LatitudeTicks'
-export type { LatitudeTicksProps } from './LatitudeTicks'
 export { StopLabels } from './StopLabels'
 export type { StopLabelsProps } from './StopLabels'
 export { TransitReadout } from './TransitReadout'

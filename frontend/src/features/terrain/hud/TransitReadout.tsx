@@ -1,93 +1,30 @@
-import { Fragment, type ReactNode, type RefObject, useEffect, useRef } from 'react'
+import { type RefObject, useEffect, useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import type { DishId } from '@/content/dishes'
 import { gsap } from '@/lib/gsap'
 import { prefersReducedMotion } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 
-import { TERRAIN_BEATS, TERRAIN_STOPS, type TerrainStop } from '../contract'
-import { bearingDeg, compassWord, DISH_ORIGIN, formatLat, JOURNEY_KM, LEG_KM, type TourStep } from '../tour'
+import { TERRAIN_BEATS, TERRAIN_STOPS } from '../contract'
+import { JOURNEY_KM, LEG_KM, type TourStep } from '../tour'
 
 /*
- * Editorial readout: a small monospace route line, the distance (huge, light Montserrat, tabular figures) and a
- * tracked caps caption.
+ * Editorial readout: the place in the script face (Great Vibes; Noto Sans Thai in Thai), then
+ * one warm sentence in Montserrat with the distance folded into it ("242 km south — from the stone highlands to
+ * the old capital"). No coordinates, no transit numbers.
  *
- * The number belongs to the STOP, not the dish: it is the leg the camera just flew (Hà Giang → Hà Nội ≈ 230 km,
- * …), counted over the flight, and it holds while the tour steps through the dishes of the same stop; only the
- * caption changes ("Hà Nội — Phở bò → Phở xào"). At the first stop there is no leg behind us, so instead of
- * "0 km" the readout shows the whole road ahead (the journey total, "depart 01 / n 23.06° → n 10.78°"): the
- * same figure as the overview, now read from the start line.
+ * The number belongs to the STOP: the leg the camera just flew (real great-circle km from tour.ts), counted gently
+ * over the flight, holding while the tour steps through the dishes of one stop. At the first stop there is no leg
+ * behind us, so it reads the whole road ahead (JOURNEY_KM); the overview reads "1,391 km · 4 lands · 7 bowls".
  */
 
-const pad2 = (n: number) => String(n).padStart(2, '0')
-const fmtKm = (v: number) => Math.round(v).toLocaleString('en-US')
+const KM_TOKEN = '⁣KM⁣'
+const LOCALE: Record<string, string> = { en: 'en-US', vi: 'vi-VN', th: 'th-TH' }
 
-/** A caption fragment; Vietnamese fragments are rendered with lang="vi". */
-interface Part {
-  text: string
-  vi?: boolean
-}
+type LegKey = 'terrain.legs.ha-noi'
 
-interface ReadoutText {
-  km: number
-  route: string
-  caption: Part[]
-}
-
-type DishName = (id: DishId) => string
-
-/**
- * Dish name as said at its stop: "Phở bò Hà Nội" at Hà Nội reads "Phở bò" (the stop is already in the caption),
- * but a name that would shrink to the bare word ("Phở Sài Gòn" → "Phở") stays whole.
- */
-function nameAtStop(full: string, stop: TerrainStop): string {
-  if (!full.endsWith(` ${stop.name}`)) return full
-  const short = full.slice(0, -(stop.name.length + 1)).trim()
-  return short.includes(' ') ? short : full
-}
-
-function readoutFor(step: TourStep, dishName: DishName): ReadoutText {
-  const first = TERRAIN_STOPS[0]
-  const last = TERRAIN_STOPS[TERRAIN_STOPS.length - 1]
-  if (!step.stop || !step.beat) {
-    return {
-      km: JOURNEY_KM,
-      route: `journey 01 → ${pad2(TERRAIN_STOPS.length)} / ${formatLat(first.lat)} → ${formatLat(last.lat)}`,
-      caption: [
-        { text: first.name, vi: true },
-        { text: ' → ' },
-        { text: last.name, vi: true },
-        {
-          text: `\n${TERRAIN_STOPS.length} stops · ${TERRAIN_BEATS.length} dishes — heading ${compassWord(bearingDeg(first, last))}`,
-        },
-      ],
-    }
-  }
-
-  const { stop, stopIndex: i, beat } = step
-  const origin = DISH_ORIGIN[beat.dishId]
-  const caption: Part[] = [{ text: stop.name, vi: true }, { text: ' — ' }]
-  if (origin) caption.push({ text: nameAtStop(dishName(origin), stop), vi: true }, { text: ' → ' })
-  caption.push({ text: nameAtStop(dishName(beat.dishId), stop), vi: true })
-
-  if (i === 0) {
-    return {
-      km: JOURNEY_KM,
-      route: `depart 01 / ${formatLat(stop.lat)} → ${formatLat(last.lat)}`,
-      caption,
-    }
-  }
-  const prev = TERRAIN_STOPS[i - 1]
-  return {
-    km: LEG_KM[i],
-    route: `transit ${pad2(i)} → ${pad2(i + 1)} / ${formatLat(prev.lat)} → ${formatLat(stop.lat)} · ${compassWord(bearingDeg(prev, stop))}`,
-    caption,
-  }
-}
-
-/** Fade + rise the element in whenever `key` changes (not on mount). */
-function useRiseIn(ref: RefObject<HTMLElement | null>, key: string, delay: number) {
+/** Fade the element in, rising a few px, whenever `key` changes (not on mount). */
+function useSoftIn(ref: RefObject<HTMLElement | null>, key: string, delay: number) {
   const first = useRef(true)
   useEffect(() => {
     const el = ref.current
@@ -96,11 +33,7 @@ function useRiseIn(ref: RefObject<HTMLElement | null>, key: string, delay: numbe
       return
     }
     if (!el || prefersReducedMotion()) return
-    const tween = gsap.fromTo(
-      el,
-      { autoAlpha: 0, y: 8 },
-      { autoAlpha: 1, y: 0, duration: 0.7, ease: 'power1.out', delay },
-    )
+    const tween = gsap.fromTo(el, { autoAlpha: 0, y: 6 }, { autoAlpha: 1, y: 0, duration: 0.9, ease: 'sine.out', delay })
     return () => {
       tween.kill()
       gsap.set(el, { clearProps: 'opacity,visibility,transform' })
@@ -112,105 +45,109 @@ export interface TransitReadoutProps {
   step: TourStep
   /** Seconds the count takes (the camera flight). Only used when the number changes, i.e. a new stop. */
   duration: number
-  /** Left-aligned and smaller (the overview, where the centre of the screen is the country itself). */
-  compact?: boolean
-  /** Text alignment of the stop layout. Default 'right' (the readout sits top-right, clear of the dish panel). */
-  align?: 'center' | 'right'
+  /** Alignment from md up (phones are always left-aligned). Default 'end'. */
+  align?: 'start' | 'end'
   className?: string
 }
 
-export function TransitReadout({ step, duration, compact = false, align = 'right', className }: TransitReadoutProps) {
-  // No suspense: the page must not blank while the dishes namespace loads; names fill in once it has.
-  const { t } = useTranslation('dishes', { useSuspense: false })
-  const dishName: DishName = (id) => t(`${id}.name` as 'pho-ha-noi.name', { defaultValue: '' }) || id
-  const { km, route, caption } = readoutFor(step, dishName)
-  const captionKey = caption.map((p) => p.text).join('')
+export function TransitReadout({ step, duration, align = 'end', className }: TransitReadoutProps) {
+  const { t, i18n } = useTranslation()
+  const lang = (i18n.resolvedLanguage ?? i18n.language ?? 'en').split('-')[0]
+  const fmt = useMemo(() => new Intl.NumberFormat(LOCALE[lang] ?? 'en-US', { maximumFractionDigits: 0 }), [lang])
+  const fmtRef = useRef(fmt)
 
+  const overview = !step.stop
+  const km = overview || step.stopIndex === 0 ? JOURNEY_KM : LEG_KM[step.stopIndex]
+  const title = step.stop ? step.stop.name : t('terrain.title')
+  const sentence = overview
+    ? t('terrain.overview', { km: KM_TOKEN, lands: TERRAIN_STOPS.length, bowls: TERRAIN_BEATS.length })
+    : t(`terrain.legs.${step.stop?.id}` as LegKey, { km: KM_TOKEN, defaultValue: `${KM_TOKEN} km` })
+  const [before = '', after = ''] = sentence.split(KM_TOKEN)
+
+  const titleRef = useRef<HTMLParagraphElement>(null)
+  const lineRef = useRef<HTMLParagraphElement>(null)
   const numberRef = useRef<HTMLSpanElement>(null)
-  const routeRef = useRef<HTMLParagraphElement>(null)
-  const captionRef = useRef<HTMLParagraphElement>(null)
   const shown = useRef({ v: km })
   const durationRef = useRef(duration)
-  // Declared before the count effect, so the count reads this commit's flight time.
+  // Declared before the count effect, so the count reads this commit's flight time and number format.
   useEffect(() => {
     durationRef.current = duration
-  }, [duration])
+    fmtRef.current = fmt
+  }, [duration, fmt])
 
-  // Count to the new leg; runs only when the number changes (a new stop), never between dishes of one stop.
-  // Writes the text node directly: no React render per tick.
+  // Count to the new leg; only when the number changes (a new stop). Writes the text node: no React render per tick.
+  // The box keeps the wider of the two widths while counting, so the sentence after it never jitters.
   useEffect(() => {
     const el = numberRef.current
     if (!el) return
     const counter = shown.current
     const write = () => {
-      el.textContent = fmtKm(counter.v)
+      el.textContent = fmtRef.current.format(Math.round(counter.v))
     }
-    write()
-    const d = durationRef.current
-    if (prefersReducedMotion() || d <= 0) {
-      counter.v = km
+    const settle = () => {
       write()
+      el.style.minWidth = ''
+    }
+    const d = Math.min(durationRef.current, 3.2)
+    if (prefersReducedMotion() || d <= 0 || Math.round(counter.v) === Math.round(km)) {
+      counter.v = km
+      settle()
       return
     }
-    const tween = gsap.to(counter, { v: km, duration: d, ease: 'power2.inOut', onUpdate: write, onComplete: write })
+    const widest = Math.max(fmtRef.current.format(counter.v).length, fmtRef.current.format(km).length)
+    el.style.minWidth = `${widest}ch`
+    write()
+    const tween = gsap.to(counter, { v: km, duration: d, ease: 'sine.inOut', onUpdate: write, onComplete: settle })
     return () => {
       tween.kill()
     }
   }, [km])
 
-  useRiseIn(routeRef, route, 0.15)
-  useRiseIn(captionRef, captionKey, 0.22)
+  // A language switch re-formats the figure in place.
+  useEffect(() => {
+    const el = numberRef.current
+    if (el && !el.style.minWidth) el.textContent = fmt.format(Math.round(shown.current.v))
+  }, [fmt])
 
-  const alignCls = compact ? 'items-start text-left' : align === 'right' ? 'items-end text-right' : 'items-center text-center'
+  useSoftIn(titleRef, title, 0.1)
+  useSoftIn(lineRef, sentence, 0.25)
 
   return (
     <div
-      className={cn('pointer-events-none relative isolate flex flex-col select-none', alignCls, className)}
-      style={{ textShadow: '0 0 32px rgb(11 53 64 / 0.75), 0 0 2px rgb(11 53 64 / 0.4)' }}
+      className={cn(
+        'pointer-events-none relative isolate flex flex-col items-start text-left select-none',
+        align === 'end' && 'md:items-end md:text-right',
+        className,
+      )}
+      // No wash behind the words (client feedback 2026-12-15); a text shadow keeps them legible where they sit
+      // over the map (phones, /dev/terrain). In the home page's solid column it is invisible.
+      style={{ textShadow: '0 1px 14px rgb(11 53 64 / 0.9), 0 0 3px rgb(11 53 64 / 0.6)' }}
     >
-      {/* Soft ink scrim: keeps the type readable over bright coastline and contours without boxing it in. */}
-      <div
-        aria-hidden
-        className="absolute -inset-x-[14%] -inset-y-[40%] -z-10"
-        style={{
-          background: compact
-            ? 'radial-gradient(closest-side, rgb(11 53 64 / 0.5), rgb(11 53 64 / 0.22) 60%, transparent)'
-            : 'radial-gradient(closest-side, rgb(11 53 64 / 0.78), rgb(11 53 64 / 0.5) 55%, rgb(11 53 64 / 0.16) 82%, transparent)',
-        }}
-      />
-      <p ref={routeRef} className="font-mono text-[0.72rem] tracking-[0.04em] text-gold-pale/80 lowercase sm:text-[0.8rem]">
-        {route}
-      </p>
-
       <p
-        className="mt-[0.12em] flex items-baseline font-sans leading-[0.82] font-extralight text-steam"
-        style={{
-          fontVariantNumeric: 'tabular-nums lining-nums',
-          fontSize: compact ? 'clamp(4.5rem, 9vw, 8.5rem)' : 'clamp(4.5rem, 9vw, 9rem)',
-        }}
-      >
-        {/* Text written by the count effect. */}
-        <span ref={numberRef} className="tracking-[-0.055em]" />
-        <span className="ml-[0.12em] text-[0.2em] font-light tracking-[0.04em] text-teal-wash/85">km</span>
-      </p>
-
-      <p
-        ref={captionRef}
+        ref={titleRef}
+        lang={step.stop ? 'vi' : undefined}
         className={cn(
-          'mt-[1.1rem] font-caps text-[0.68rem] font-medium tracking-[0.32em] text-steam/90 uppercase sm:text-[0.74rem]',
-          compact && 'leading-[2] whitespace-pre-line',
+          'font-script leading-[1.1] text-gold-pale',
+          overview ? 'text-[clamp(2.4rem,5.5vw,4.25rem)]' : 'text-[clamp(2rem,4vw,3.25rem)]',
+          '[:root:lang(th)_&]:font-medium [:root:lang(th)_&]:text-[clamp(1.5rem,3vw,2.25rem)]',
         )}
       >
-        {caption.map(
-          (p, k): ReactNode =>
-            p.vi ? (
-              <span key={k} lang="vi">
-                {p.text}
-              </span>
-            ) : (
-              <Fragment key={k}>{p.text}</Fragment>
-            ),
+        {title}
+      </p>
+      <p
+        ref={lineRef}
+        className={cn(
+          'mt-1.5 max-w-[24rem] font-sans text-[0.8125rem] leading-[1.6] font-light text-pretty text-steam/90 md:mt-2 md:text-[0.95rem]',
+          overview && 'md:max-w-[30rem] md:text-base',
         )}
+      >
+        {before}
+        <span
+          ref={numberRef}
+          className="inline-block text-right font-medium text-gold-pale"
+          style={{ fontVariantNumeric: 'tabular-nums lining-nums' }}
+        />
+        {after}
       </p>
     </div>
   )

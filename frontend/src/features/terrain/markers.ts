@@ -1,30 +1,35 @@
 /**
- * Stop markers: concentric pulsing rings lying on the ground (plum, sand-gold centre dot) and a soft vertical
- * light beam rising from each (plum glow with a sand-gold core, additive, fading upward). The beam is a
- * cylindrical billboard (turns about y to face the camera). Sizes scale with camera distance so markers keep a
- * roughly constant screen size; the active stop is larger and brighter.
+ * Stop markers in the "ink wash on silk" look: a small sand-gold ink drop lying on the ground (slightly irregular
+ * edge, a darker pooled rim, a faint wash bleeding around it) and a thin wisp of phở steam rising from it: three soft
+ * translucent ribbons that curl and fade as they climb, drawn procedurally in one camera-facing quad (cylindrical
+ * billboard: it turns about y only, so the steam always rises straight up). No textures; one time uniform shared by
+ * every marker animates them all.
+ *
+ * The active stop eases (≈0.7 s) to a larger drop and a taller, denser wisp; the others stay quiet. Sizes scale with
+ * camera distance so markers keep a roughly constant screen size. update() allocates nothing.
  */
-import {
-  AdditiveBlending,
-  Color,
-  DoubleSide,
-  Group,
-  Mesh,
-  PlaneGeometry,
-  ShaderMaterial,
-  type Camera,
-} from 'three'
+import { Color, DoubleSide, Group, Mesh, PlaneGeometry, ShaderMaterial, type Camera } from 'three'
 
-import { lonLatToWorld, TERRAIN_PALETTE as P, type TerrainStop } from './contract'
+import { TERRAIN_PALETTE as P, lonLatToWorld, type TerrainStop } from './contract'
 import type { Heightfield } from './heightmap'
 
 /** Sizes at a camera distance of 900 km (km). */
-const RING_RADIUS = 15
-const BEAM_HEIGHT = 95
-const BEAM_WIDTH = 16
-const ACTIVE_SCALE = 1.45
+const DOT_RADIUS = 7
+const WISP_HEIGHT = 78
+const WISP_WIDTH = 46
+/** Active stop: drop and wisp scale. */
+const ACTIVE_DOT = 1.4
+const ACTIVE_WISP = 1.4
+/** Seconds for a marker to ease between quiet and active. */
+const ACTIVE_EASE_S = 0.7
 
-const fogVertex = /* glsl */ `
+/** Steam: warm white, a touch of cream (brand "steam" token). */
+const STEAM = new Color(P.coast)
+const GOLD = new Color(P.markerCore)
+/** Pooled rim of the drop: the gold, darker and warmer, like ink drying at the edge. */
+const GOLD_DEEP = new Color(P.markerCore).multiplyScalar(0.55)
+
+const vertex = /* glsl */ `
   varying vec2 vUv;
   varying float vDepth;
   void main() {
@@ -35,122 +40,145 @@ const fogVertex = /* glsl */ `
   }
 `
 
-const fogFade = /* glsl */ `
+const common = /* glsl */ `
   uniform float uFogNear;
   uniform float uFogFar;
+  uniform float uTime;
+  uniform float uSeed;
+  uniform float uActive;
+  varying vec2 vUv;
+  varying float vDepth;
   float fogFade() { return 1.0 - smoothstep(uFogNear, uFogFar, vDepth); }
 `
 
-const ringFragment = /* glsl */ `
-  uniform vec3 uColor;
-  uniform vec3 uCore;
-  uniform float uTime;
-  uniform float uIntensity;
-  varying vec2 vUv;
-  varying float vDepth;
-  ${fogFade}
-  float ring(float r, float at, float halfW) {
-    float fw = fwidth(r);
-    return 1.0 - smoothstep(halfW, halfW + fw * 1.5, abs(r - at));
-  }
+const dotFragment = /* glsl */ `
+  uniform vec3 uGold;
+  uniform vec3 uGoldDeep;
+  ${common}
   void main() {
-    float r = length(vUv * 2.0 - 1.0);
+    vec2 p = vUv * 2.0 - 1.0;
+    float r = length(p);
     if (r > 1.0) discard;
-    float waves = 0.0;
-    for (int i = 0; i < 3; i++) {
-      float ph = fract(uTime * 0.28 + float(i) / 3.0);
-      float k = 1.0 - ph;
-      waves += ring(r, mix(0.16, 0.98, ph), 0.012) * k * k;
-    }
-    float inner = ring(r, 0.2, 0.018);
-    float halo = exp(-r * r * 18.0) * 0.55;
-    float dotCore = 1.0 - smoothstep(0.055, 0.085, r);
-    vec3 col = uColor * (waves * 1.6 + inner * 1.4 + halo) + uCore * dotCore * 1.5;
-    gl_FragColor = vec4(col * uIntensity * fogFade(), 1.0);
+    float a = atan(p.y, p.x);
+    // Ink drop: a slightly wobbly edge (fixed per stop), soft but crisp enough to read as a seal.
+    float edge = 0.5 + 0.035 * sin(a * 3.0 + uSeed) + 0.022 * sin(a * 7.0 + uSeed * 2.3);
+    float aa = fwidth(r) * 1.5;
+    float body = 1.0 - smoothstep(edge - aa, edge + aa, r);
+    float rim = smoothstep(edge - 0.2, edge - 0.02, r) * body;
+    // Faint wash bleeding into the silk around the drop; breathes very slowly.
+    float breathe = 0.85 + 0.15 * sin(uTime * 0.6 + uSeed);
+    float bleed = (1.0 - smoothstep(edge, 1.0, r)) * (1.0 - body) * (0.16 + 0.2 * uActive) * breathe;
+    vec3 col = mix(uGold, uGoldDeep, rim * 0.55);
+    float alpha = body * (0.78 + 0.22 * uActive) + bleed;
+    gl_FragColor = vec4(col, alpha * fogFade());
+    #include <colorspace_fragment>
   }
 `
 
-const beamFragment = /* glsl */ `
-  uniform vec3 uColor;
-  uniform vec3 uCore;
-  uniform float uIntensity;
-  uniform float uTime;
-  varying vec2 vUv;
-  varying float vDepth;
-  ${fogFade}
+const wispFragment = /* glsl */ `
+  uniform vec3 uSteam;
+  ${common}
   void main() {
-    float x = (vUv.x - 0.5) * 2.0;
+    float x = vUv.x;
     float y = vUv.y;
-    float glow = exp(-x * x * 6.0);
-    float core = exp(-x * x * 90.0);
-    float fade = pow(1.0 - y, 1.5) * smoothstep(0.0, 0.03, y);
-    float shimmer = 0.9 + 0.1 * sin(uTime * 2.1 - y * 9.0);
-    vec3 col = (uColor * glow * 1.9 + uCore * core * 0.9) * fade * shimmer;
-    gl_FragColor = vec4(col * uIntensity * fogFade(), 1.0);
+    float t = uTime;
+    float acc = 0.0;
+    for (int i = 0; i < 3; i++) {
+      float fi = float(i);
+      float ph = uSeed + fi * 2.1;
+      // Ribbons start together at the drop and part as they rise, curling more the higher they get.
+      float cx = 0.5 + (fi - 1.0) * 0.05 * y;
+      cx += (0.05 + 0.2 * y) * y * sin(y * (4.2 + fi * 1.3) - t * (0.55 + 0.12 * fi) + ph);
+      cx += 0.07 * y * sin(t * 0.23 + ph);
+      float w = mix(0.06, 0.17, y);
+      float d = (x - cx) / w;
+      float ribbon = exp(-d * d);
+      // Breaks up into soft puffs travelling upward.
+      float puff = 0.55 + 0.45 * sin(y * 8.0 - t * 1.1 + ph * 3.0);
+      acc += ribbon * puff * (0.6 - 0.15 * fi);
+    }
+    // Soft saturation instead of a hard sum, so overlapping ribbons never build a bright core at the drop.
+    float fade = smoothstep(0.02, 0.22, y) * (1.0 - smoothstep(mix(0.22, 0.36, uActive), 0.95, y));
+    float alpha = (1.0 - exp(-acc * 1.3)) * fade * mix(0.12, 0.3, uActive);
+    gl_FragColor = vec4(uSteam, alpha * fogFade());
+    #include <colorspace_fragment>
   }
 `
 
 interface Marker {
   stop: TerrainStop
-  ring: Mesh
-  beam: Mesh
-  ringMat: ShaderMaterial
-  beamMat: ShaderMaterial
-  active: boolean
+  dot: Mesh
+  wisp: Mesh
+  dotMat: ShaderMaterial
+  wispMat: ShaderMaterial
+  /** Eased activeness 0..1, and its target. */
+  act: number
+  target: number
 }
 
 export interface Markers {
   group: Group
   setActive(id: string | null): void
   setExaggeration(exag: number): void
-  /** Per frame: pulse time, billboard + size from the camera, fog range. */
-  update(time: number, camera: Camera, distance: number, fogNear: number, fogFar: number): void
+  /**
+   * Per rendered frame: steam time, active easing (dt in s), billboard + size from the camera, fog range.
+   * Returns true while a marker is still easing between quiet and active (the caller keeps rendering).
+   */
+  update(time: number, dt: number, camera: Camera, distance: number, fogNear: number, fogFar: number): boolean
   dispose(): void
 }
 
 export function buildMarkers(stops: readonly TerrainStop[], hf: Heightfield | null, exag: number): Markers {
   const group = new Group()
-  const ringGeom = new PlaneGeometry(2, 2).rotateX(-Math.PI / 2)
-  const beamGeom = new PlaneGeometry(1, 1).translate(0, 0.5, 0)
-  const color = new Color(P.marker)
-  const core = new Color(P.markerCore)
+  const dotGeom = new PlaneGeometry(2, 2).rotateX(-Math.PI / 2)
+  const wispGeom = new PlaneGeometry(1, 1).translate(0, 0.5, 0)
+  // Shared by every material: one write per frame animates all markers.
+  const uTime = { value: 0 }
+  const uFogNear = { value: 1e5 }
+  const uFogFar = { value: 2e5 }
 
-  const material = (fragmentShader: string) =>
+  const material = (fragmentShader: string, seed: number, extra: Record<string, { value: unknown }>) =>
     new ShaderMaterial({
-      vertexShader: fogVertex,
+      vertexShader: vertex,
       fragmentShader,
-      uniforms: {
-        uColor: { value: color },
-        uCore: { value: core },
-        uTime: { value: 0 },
-        uIntensity: { value: 1 },
-        uFogNear: { value: 1e5 },
-        uFogFar: { value: 2e5 },
-      },
+      uniforms: { uTime, uFogNear, uFogFar, uSeed: { value: seed }, uActive: { value: 0 }, ...extra },
       transparent: true,
       depthWrite: false,
-      blending: AdditiveBlending,
       side: DoubleSide,
     })
 
-  const markers: Marker[] = stops.map((stop) => {
-    const ringMat = material(ringFragment)
-    const beamMat = material(beamFragment)
-    const ring = new Mesh(ringGeom, ringMat)
-    const beam = new Mesh(beamGeom, beamMat)
-    ring.renderOrder = 4
-    beam.renderOrder = 5
-    ring.frustumCulled = beam.frustumCulled = false
-    group.add(ring, beam)
-    return { stop, ring, beam, ringMat, beamMat, active: false }
+  const markers: Marker[] = stops.map((stop, i) => {
+    const seed = 1.3 + i * 2.17
+    const dotMat = material(dotFragment, seed, { uGold: { value: GOLD }, uGoldDeep: { value: GOLD_DEEP } })
+    const wispMat = material(wispFragment, seed, { uSteam: { value: STEAM } })
+    const dot = new Mesh(dotGeom, dotMat)
+    const wisp = new Mesh(wispGeom, wispMat)
+    dot.renderOrder = 4
+    wisp.renderOrder = 5
+    dot.frustumCulled = wisp.frustumCulled = false
+    group.add(dot, wisp)
+    return { stop, dot, wisp, dotMat, wispMat, act: 0, target: 0 }
   })
+
+  /** Highest ground within ~8 km of the stop, so the flat drop does not sink into a slope. */
+  function groundMax(lon: number, lat: number): number {
+    if (!hf) return 0
+    let m = hf.sampleMax(lon, lat)
+    const dLon = 0.075
+    const dLat = 0.072
+    for (let k = 0; k < 8; k++) {
+      const a = (k * Math.PI) / 4
+      m = Math.max(m, hf.sampleMax(lon + Math.cos(a) * dLon, lat + Math.sin(a) * dLat))
+    }
+    return Math.max(0, m)
+  }
 
   function setExaggeration(e: number): void {
     for (const m of markers) {
       const [x, z] = lonLatToWorld(m.stop.lon, m.stop.lat)
-      const y = (hf ? Math.max(0, hf.sampleMax(m.stop.lon, m.stop.lat)) : 0) * (e / 1000) + 0.4
-      m.ring.position.set(x, y, z)
-      m.beam.position.set(x, y, z)
+      const y = groundMax(m.stop.lon, m.stop.lat) * (e / 1000) + 0.3
+      m.dot.position.set(x, y, z)
+      m.wisp.position.set(x, y, z)
     }
   }
   setExaggeration(exag)
@@ -158,30 +186,38 @@ export function buildMarkers(stops: readonly TerrainStop[], hf: Heightfield | nu
   return {
     group,
     setActive(id) {
-      for (const m of markers) m.active = m.stop.id === id
+      for (const m of markers) m.target = m.stop.id === id ? 1 : 0
     },
     setExaggeration,
-    update(time, camera, distance, fogNear, fogFar) {
+    update(time, dt, camera, distance, fogNear, fogFar) {
+      uTime.value = time
+      uFogNear.value = fogNear
+      uFogFar.value = fogFar
       const s = distance / 900
-      for (const [i, m] of markers.entries()) {
-        const a = m.active ? ACTIVE_SCALE : 1
-        m.ring.scale.setScalar(RING_RADIUS * s * a)
-        m.beam.scale.set(BEAM_WIDTH * s * a, BEAM_HEIGHT * s * (m.active ? 1.35 : 1), 1)
-        m.beam.rotation.y = Math.atan2(camera.position.x - m.beam.position.x, camera.position.z - m.beam.position.z)
-        for (const mat of [m.ringMat, m.beamMat]) {
-          mat.uniforms.uTime.value = time + i * 0.77
-          mat.uniforms.uIntensity.value = m.active ? 1.6 : 0.85
-          mat.uniforms.uFogNear.value = fogNear
-          mat.uniforms.uFogFar.value = fogFar
+      const step = dt / ACTIVE_EASE_S
+      let easing = false
+      for (let i = 0; i < markers.length; i++) {
+        const m = markers[i]
+        if (m.act !== m.target) {
+          m.act = m.target > m.act ? Math.min(m.target, m.act + step) : Math.max(m.target, m.act - step)
+          easing = true
         }
+        const a = m.act * m.act * (3 - 2 * m.act)
+        m.dotMat.uniforms.uActive.value = a
+        m.wispMat.uniforms.uActive.value = a
+        m.dot.scale.setScalar(DOT_RADIUS * s * (1 + (ACTIVE_DOT - 1) * a))
+        const ws = 1 + (ACTIVE_WISP - 1) * a
+        m.wisp.scale.set(WISP_WIDTH * s * ws, WISP_HEIGHT * s * ws, 1)
+        m.wisp.rotation.y = Math.atan2(camera.position.x - m.wisp.position.x, camera.position.z - m.wisp.position.z)
       }
+      return easing
     },
     dispose() {
-      ringGeom.dispose()
-      beamGeom.dispose()
+      dotGeom.dispose()
+      wispGeom.dispose()
       for (const m of markers) {
-        m.ringMat.dispose()
-        m.beamMat.dispose()
+        m.dotMat.dispose()
+        m.wispMat.dispose()
       }
     },
   }

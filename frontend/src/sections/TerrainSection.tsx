@@ -1,104 +1,94 @@
-import { lazy, Suspense, useRef } from 'react'
+import { lazy, Suspense, useEffect, useRef } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { useNearViewport } from '@/features/map'
 import { TERRAIN_PALETTE } from '@/features/terrain/contract'
-import { LatitudeTicks, StopLabels, TransitReadout } from '@/features/terrain/hud'
+import { StopLabels, TransitReadout } from '@/features/terrain/hud'
 import { DishPanel } from '@/features/terrain/hud/DishPanel'
+import { warmDishPhotos } from '@/features/terrain/hud/dish/labels'
 import { TOUR_STEPS } from '@/features/terrain/tour'
-import { useTerrainTour } from '@/features/terrain/useTerrainTour'
-import { ScrollTrigger, useGSAP } from '@/lib/gsap'
+import { useScrollTour } from '@/features/terrain/useScrollTour'
 
 /** three.js scene: its own chunk, fetched only when the section nears the viewport. */
 const TerrainScene = lazy(() => import('@/features/terrain/TerrainScene'))
 
 /** Scroll length per tour step (the overview + one per dish), in svh. */
-const STEP_SVH = 90
+const STEP_SVH = 85
 
 /*
- * The relief-map journey right after the hero intro (client brief 2026-12-15): a tilted 3D map of Vietnam with
- * gold contours, pinned full-screen while the page scrolls through the overview and the seven dishes
- * (Vùng núi phía Bắc → Hà Nội ×4 → Nam Định → Sài Gòn). Scroll position picks the step; the camera then flies on
- * its own time (it is not scrubbed), so a fast scroll never drags the map around.
- * Same scene and HUD as /dev/terrain, without the dev toolbar.
+ * The relief-map journey right after the hero intro: a tilted 3D map of Vietnam, pinned full-screen while the page
+ * scrolls through the overview and the seven dishes (Vùng núi phía Bắc → Hà Nội ×4 → Nam Định → Sài Gòn).
+ * The scroll scrubs the tour (useScrollTour): the camera flies and the words fade in as you scroll, and one wheel
+ * or trackpad gesture moves at most one step, so a fast flick never skips a dish (client feedback 2026-12-15).
+ *
+ * Layout (2026-12-15: no full-screen wash over the map). Desktop: a flat content column on the left (solid ink,
+ * one hairline at its edge) holds the place, the distance and the dish; the map fills the rest, clean, the stop
+ * centred in it. Phones (< 768 px): the map fills the screen, the readout sits under the fixed header, the dish is
+ * a flat sheet with a clear top edge at the bottom.
  */
 export function TerrainSection() {
+  const { t } = useTranslation()
   const sectionRef = useRef<HTMLElement>(null)
+  const mapRef = useRef<HTMLDivElement>(null)
+  const readoutRef = useRef<HTMLDivElement>(null)
+  const panelRef = useRef<HTMLDivElement>(null)
   const near = useNearViewport(sectionRef, '150%')
-  const tour = useTerrainTour(0)
-  const { go } = tour
-
-  useGSAP(
-    () => {
-      const n = TOUR_STEPS.length
-      const st = ScrollTrigger.create({
-        trigger: sectionRef.current,
-        start: 'top top',
-        end: 'bottom bottom',
-        onUpdate: (self) => go(Math.min(n - 1, Math.floor(self.progress * n))),
-      })
-      return () => st.kill()
-    },
-    { scope: sectionRef, dependencies: [go] },
-  )
-
-  const { step, api, flight, onReady, initialCamera } = tour
+  const { step, api, onReady, initialCamera } = useScrollTour({
+    section: sectionRef,
+    map: mapRef,
+    readout: readoutRef,
+    panel: panelRef,
+  })
   const dishId = step.beat?.dishId ?? null
+
+  // Once the map is up, decode the dish photos in idle time: the first arrival at a stop then never stalls.
+  const ready = api !== null
+  useEffect(() => {
+    if (!ready) return
+    return warmDishPhotos(TOUR_STEPS.flatMap((s) => (s.beat ? [s.beat.dishId] : [])))
+  }, [ready])
 
   return (
     <section
       ref={sectionRef}
-      aria-label="Phở journey map"
+      id="journey"
+      aria-label={t('terrain.label')}
+      data-header-theme="stage"
       className="relative"
-      style={{ height: `${TOUR_STEPS.length * STEP_SVH + 10}svh`, backgroundColor: TERRAIN_PALETTE.bgOuter }}
+      // One slice of STEP_SVH per step, plus the pinned screen itself.
+      style={{ height: `${TOUR_STEPS.length * STEP_SVH + 100}svh`, backgroundColor: TERRAIN_PALETTE.bgOuter }}
     >
-      <div
-        className="sticky top-0 h-svh w-full overflow-hidden font-sans text-steam"
-        style={{
-          backgroundImage: `radial-gradient(ellipse 85% 75% at 50% 42%, ${TERRAIN_PALETTE.bgInner}, ${TERRAIN_PALETTE.bgOuter})`,
-        }}
-      >
-        <div className="absolute inset-0">
-          {near ? (
-            <Suspense fallback={null}>
-              <TerrainScene onReady={onReady} initialCamera={initialCamera} className="size-full" />
-            </Suspense>
-          ) : null}
+      <div className="sticky top-0 flex h-svh w-full overflow-hidden font-sans text-steam">
+        {/* Content column (md+). On phones its two parts float over the map instead (absolute). */}
+        <div className="pointer-events-none absolute inset-0 z-10 md:pointer-events-auto md:relative md:inset-auto md:flex md:w-[clamp(22rem,34vw,30rem)] md:shrink-0 md:flex-col md:border-r md:border-gold-pale/15 md:overflow-hidden md:bg-ink md:px-[clamp(2rem,3.2vw,3.25rem)] md:pt-[clamp(5.75rem,13vh,7.5rem)] md:pb-8">
+          <div
+            ref={readoutRef}
+            className="absolute inset-x-5 top-[calc(4.5rem+env(safe-area-inset-top)+0.75rem)] md:static"
+          >
+            <TransitReadout step={step} duration={1.8} align="start" />
+          </div>
+          <div
+            ref={panelRef}
+            className="pointer-events-auto absolute inset-x-0 bottom-0 md:static md:mt-[clamp(1.25rem,3.5vh,2.25rem)] md:min-h-0"
+          >
+            <DishPanel dishId={dishId} stopId={step.stop?.id ?? null} />
+          </div>
         </div>
 
-        {/* Edge vignette: keeps the HUD readable where the relief runs off the screen. */}
         <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0"
+          ref={mapRef}
+          className="relative min-w-0 flex-1"
           style={{
-            background:
-              'radial-gradient(ellipse 75% 70% at 50% 46%, transparent 50%, rgb(11 53 64 / 0.55) 100%), linear-gradient(to bottom, rgb(11 53 64 / 0.45), transparent 18%, transparent 80%, rgb(11 53 64 / 0.5))',
+            backgroundImage: `radial-gradient(ellipse 85% 75% at 50% 42%, ${TERRAIN_PALETTE.bgInner}, ${TERRAIN_PALETTE.bgOuter})`,
           }}
-        />
-
-        <StopLabels api={api} activeId={step.stop?.id ?? null} />
-        <LatitudeTicks api={api} className="max-md:hidden" />
-
-        {/* Desktop: left third, vertically centred (the stop is framed right of centre). Mobile: along the bottom. */}
-        <DishPanel
-          dishId={dishId}
-          stopId={step.stop?.id ?? null}
-          className="absolute inset-x-4 bottom-4 md:inset-x-auto md:top-1/2 md:bottom-auto md:left-[clamp(1.25rem,4vw,4rem)] md:w-[min(400px,32vw)] md:-translate-y-1/2"
-        />
-
-        {step.stop ? (
-          <TransitReadout
-            step={step}
-            duration={flight}
-            className="absolute top-[clamp(6rem,13vh,8rem)] right-4 whitespace-nowrap md:right-[clamp(8.5rem,11vw,11rem)]"
-          />
-        ) : (
-          <TransitReadout
-            step={step}
-            duration={flight}
-            compact
-            className="absolute top-1/2 left-[clamp(1.75rem,5vw,4.5rem)] -translate-y-1/2"
-          />
-        )}
+        >
+          {near ? (
+            <Suspense fallback={null}>
+              <TerrainScene onReady={onReady} initialCamera={initialCamera} className="absolute inset-0" />
+            </Suspense>
+          ) : null}
+          <StopLabels api={api} activeId={step.stop?.id ?? null} />
+        </div>
       </div>
     </section>
   )

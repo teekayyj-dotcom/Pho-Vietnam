@@ -1,17 +1,9 @@
 import type { DishId } from '@/content/dishes'
-import { type DishPhoto } from '@/content/dishPhotos'
+import { type DishPhoto, getDishPhoto } from '@/content/dishPhotos'
 
 /*
- * Small fixed strings for the terrain DishPanel. The prototype keeps them here rather than in the
- * locale files (src/content is owned by the content workstream); move them there if the panel ships.
+ * Small fixed data for the terrain DishPanel. Its UI strings live in the bundled UI namespace (terrain.panel.*).
  */
-
-export type PanelLang = 'en' | 'vi' | 'th'
-
-export function toPanelLang(lng: string | undefined): PanelLang {
-  const base = lng?.toLowerCase().split('-')[0]
-  return base === 'vi' || base === 'th' ? base : 'en'
-}
 
 /** Short dish names for the stop's sub-progress row (Vietnamese names, same in every language). */
 export const SHORT_NAME: Partial<Record<DishId, string>> = {
@@ -28,10 +20,45 @@ export const LINEAGE: Partial<Record<DishId, DishId>> = {
   'pho-cuon-truc-bach': 'pho-ha-noi',
 }
 
-export const UI: Record<PanelLang, { bornFrom: string; dishesHere: string; stop: string }> = {
-  en: { bornFrom: 'Born from', dishesHere: 'Dishes at this stop', stop: 'Stop' },
-  vi: { bornFrom: 'Ra đời từ', dishesHere: 'Các món tại điểm dừng này', stop: 'Điểm dừng' },
-  th: { bornFrom: 'กำเนิดจาก', dishesHere: 'เมนูที่จุดแวะนี้', stop: 'จุดแวะ' },
+/** Displayed photo width: a 4.5rem thumbnail on phones; on desktop the content column (≤ 30rem) minus padding. */
+export const DISH_PHOTO_SIZES = '(max-width: 767px) 72px, (max-width: 1250px) 28vw, 376px'
+
+/** Images kept referenced so their decoded bitmaps stay in the browser's image cache. */
+const warmed: HTMLImageElement[] = []
+
+/**
+ * Fetch and decode dish photos ahead of time, one per idle slot, so arriving at a stop never stalls on a first
+ * decode (measured: up to 150 ms on a 4× slowed CPU). Returns a cancel function.
+ */
+export function warmDishPhotos(ids: readonly DishId[]): () => void {
+  let cancelled = false
+  const idle = (cb: () => void) => {
+    // Safari has no requestIdleCallback.
+    if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(cb, { timeout: 2000 })
+    else setTimeout(cb, 200)
+  }
+  const next = (i: number) => {
+    if (cancelled || i >= ids.length) return
+    const photo = getDishPhoto(ids[i])
+    if (!photo) {
+      idle(() => next(i + 1))
+      return
+    }
+    const img = new Image()
+    img.decoding = 'async'
+    img.sizes = DISH_PHOTO_SIZES
+    img.srcset = photo.srcSet
+    img.src = photo.src
+    warmed.push(img)
+    void img
+      .decode()
+      .catch(() => {})
+      .finally(() => idle(() => next(i + 1)))
+  }
+  idle(() => next(0))
+  return () => {
+    cancelled = true
+  }
 }
 
 /** Fetch and decode a photo before the panel swaps to it (never waits longer than `timeoutMs`). */

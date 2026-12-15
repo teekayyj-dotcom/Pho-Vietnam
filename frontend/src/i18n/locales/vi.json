@@ -94,5 +94,20 @@
       "location": "Bangkok, Thái Lan"
     },
     "explore": "Khám phá hành trình"
+  },
+  "terrain": {
+    "label": "Bản đồ hành trình phở",
+    "title": "Con đường phở",
+    "overview": "{{km}} km · {{lands}} vùng đất · {{bowls}} bát phở",
+    "legs": {
+      "vung-nui-phia-bac": "{{km}} km đường phía trước — khởi đầu giữa cao nguyên đá",
+      "ha-noi": "{{km}} km xuôi phương Nam — từ cao nguyên đá về đất kinh kỳ",
+      "nam-dinh": "{{km}} km qua đồng bằng sông Hồng — từ đất kinh kỳ về quê hương làng phở",
+      "sai-gon": "{{km}} km dọc dải đất hình chữ S — về phương Nam trù phú"
+    },
+    "panel": {
+      "bornFrom": "Ra đời từ",
+      "dishesHere": "Các món tại điểm dừng này"
+    }
   }
 }

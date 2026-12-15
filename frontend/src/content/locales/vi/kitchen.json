@@ -1,0 +1,53 @@
+{
+  "label": "Trong gian bếp: năm công đoạn nấu phở",
+  "intro": {
+    "script": "Hành trình",
+    "kicker": "Trong gian bếp · 5 công đoạn",
+    "titleLine1": "Từ bếp lửa",
+    "titleLine2": "đến bát phở",
+    "lead": "Trước khi bát phở đến tay quý vị là cả một đêm dài bên bếp. Năm công đoạn, kể theo đúng thứ tự người đầu bếp làm.",
+    "cue": "Cuộn để bước vào bếp"
+  },
+  "progress": {
+    "intro": "Trong gian bếp",
+    "step": "Công đoạn {{n}} / {{total}}"
+  },
+  "stageKicker": "Công đoạn {{n}}",
+  "stages": {
+    "ingredients": {
+      "title": "Chọn nguyên liệu",
+      "body": "Xương ống bò, thịt bò, bánh phở, rau thơm. Một nồi nước dùng ngon bắt đầu từ việc chọn đúng từng thứ, từ sáng sớm.",
+      "caption": "Nồi nước dùng bắt đầu từ chợ."
+    },
+    "aroma": {
+      "title": "Đánh thức hương phở",
+      "body": "Hành và gừng nướng đến khi vỏ sém vàng. Quế, hoa hồi, thảo quả rang thơm rồi thả vào nồi. Đây là lớp hương khiến người ta nhận ra phở từ đầu ngõ.",
+      "spices": {
+        "cinnamon": "Quế",
+        "starAnise": "Hoa hồi",
+        "cardamom": "Thảo quả"
+      }
+    },
+    "broth": {
+      "title": "Ninh nước dùng",
+      "body": "Lửa nhỏ, nhiều giờ liền. Người nấu hớt bọt liên tục để nước dùng trong và ngọt từ xương.",
+      "line": "Nước dùng trong là điều đầu tiên người ăn nhìn thấy."
+    },
+    "noodles": {
+      "title": "Bánh phở & thịt",
+      "body": "Bánh phở trần qua nước sôi cho mềm sợi. Thịt bò thái mỏng: tái để nước dùng làm chín, chín thái sẵn, hoặc lăn nhanh qua chảo tỏi như phở tái lăn.",
+      "photoAlt": "Bát phở tái lăn: thịt bò lăn tỏi trong nước dùng",
+      "photoCaption": "Phở tái lăn · Hà Nội"
+    },
+    "serving": {
+      "title": "Chan nước, dọn kèm",
+      "body": "Nước dùng đang sôi được chan thẳng vào bát, làm chín những lát thịt tái. Rau thơm, chanh, ớt dọn bên cạnh để mỗi người tự nêm theo khẩu vị.",
+      "photoAlt": "Bát phở Hà Nội",
+      "photoCaption": "Phở Hà Nội",
+      "quote": "“Tôi nếm một thìa nguyên vị rồi mới thử từng thứ dự kiến dọn kèm.”",
+      "quoteBy": "Chef Quân · trích sách",
+      "closing": "Mời quý vị nâng thìa",
+      "next": "Tiếp theo · Cuốn sách lưu niệm"
+    }
+  }
+}

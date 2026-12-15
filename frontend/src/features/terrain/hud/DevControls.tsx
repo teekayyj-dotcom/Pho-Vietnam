@@ -5,12 +5,13 @@ import { cn } from '@/lib/utils'
 import type { TerrainParams } from '../contract'
 
 /*
- * Bottom dev bar: tour navigation (Prev / Next / Overview / Auto) and the scene parameters.
+ * Bottom dev bar: tour navigation (Prev / Next / Overview / Auto) and the scene parameters. Kept small and flat
+ * (no blur, no borders) so it does not compete with the HUD it previews.
  * English labels on purpose: this page never ships. The only HUD part that takes pointer events.
  */
 
 const btn =
-  'h-7 rounded-full border border-steam/15 px-3 text-[0.68rem] font-medium tracking-[0.14em] uppercase text-teal-wash transition-colors hover:border-gold/60 hover:text-steam focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold aria-pressed:border-gold aria-pressed:bg-gold/15 aria-pressed:text-gold-pale disabled:opacity-40'
+  'h-6 rounded-full px-2.5 text-[0.65rem] font-medium tracking-[0.08em] text-teal-wash/80 transition-colors hover:text-steam focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold aria-pressed:bg-steam/10 aria-pressed:text-gold-pale disabled:opacity-40'
 
 interface SliderSpec {
   key: 'exaggeration' | 'contourInterval' | 'contourOpacity' | 'bloom'
@@ -73,21 +74,21 @@ export function DevControls({
   return (
     <div
       className={cn(
-        'pointer-events-auto flex max-w-[calc(100vw-2rem)] flex-col gap-2 rounded-2xl border border-steam/10 bg-ink/70 px-3 py-2.5 font-sans text-teal-wash shadow-[0_12px_40px_rgb(0_0_0/0.25)] backdrop-blur-md',
+        'pointer-events-auto flex max-w-[calc(100vw-1.5rem)] flex-col rounded-full bg-ink/85 px-2 py-1 font-sans text-teal-wash',
         className,
       )}
     >
-      <div className="flex flex-wrap items-center gap-1.5">
+      <div className="flex flex-wrap items-center justify-center gap-0.5">
         <button type="button" className={btn} onClick={onPrev} aria-label="Previous dish (←)">
           ← Prev
         </button>
-        <span className="min-w-[15rem] px-1 text-center font-mono text-[0.7rem] text-gold-pale" lang="vi">
+        <span className="min-w-[12rem] px-1 text-center text-[0.7rem] text-gold-pale max-sm:hidden" lang="vi">
           {stepLabel}
         </span>
         <button type="button" className={btn} onClick={onNext} aria-label="Next dish (→)">
           Next →
         </button>
-        <span className="mx-1 h-4 w-px bg-steam/15" />
+        <span className="mx-1 h-3 w-px bg-steam/15" />
         <button type="button" className={btn} aria-pressed={isOverview} onClick={onOverview}>
           Overview
         </button>
@@ -96,7 +97,7 @@ export function DevControls({
         </button>
         <details className="group relative">
           <summary className={cn(btn, 'flex cursor-pointer list-none items-center select-none')}>Params</summary>
-          <div className="absolute right-0 bottom-[calc(100%+0.75rem)] grid w-[19rem] gap-3 rounded-xl border border-steam/10 bg-ink/90 p-3.5 backdrop-blur-md">
+          <div className="absolute right-0 bottom-[calc(100%+0.75rem)] grid w-[19rem] max-w-[calc(100vw-1.5rem)] gap-3 rounded-xl bg-ink/95 p-3.5">
             {SLIDERS.map((s) => (
               <Field key={s.key} label={s.label} value={s.format(params[s.key])}>
                 <input
@@ -122,7 +123,7 @@ export function DevControls({
             </label>
           </div>
         </details>
-        <span className="ml-1 rounded-full bg-steam/8 px-2 py-0.5 font-mono text-[0.6rem] text-teal-wash/60">
+        <span className="ml-1 px-1.5 text-[0.6rem] text-teal-wash/45 max-sm:hidden">
           {sceneName}
         </span>
       </div>

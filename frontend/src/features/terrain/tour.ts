@@ -13,7 +13,7 @@ import {
   type TerrainStop,
   TERRAIN_BEATS,
   TERRAIN_STOPS,
-  worldToLonLat,
+  WORLD_ORIGIN,
 } from './contract'
 
 /*
@@ -115,10 +115,10 @@ const STOP_FRAMING: Record<
  * (x - 0.5) · 2 · tan(vFov / 2) · aspect · distance. Sliding it forward along the ground moves the stop down the
  * screen by about cos(pitch) of the slide (first order, ample for a few per cent of the height).
  */
-export function stopCamera(stop: TerrainStop, aspect = DESIGN_ASPECT): TerrainCameraState {
+export function stopCamera(stop: TerrainStop, aspect = DESIGN_ASPECT, screenX = STOP_SCREEN_X): TerrainCameraState {
   const f = STOP_FRAMING[stop.id] ?? { distance: 500, pitch: 52, heading: 0 }
   const halfH = Math.tan(rad(FOV_DEG / 2)) * f.distance
-  const sideKm = (STOP_SCREEN_X - 0.5) * 2 * halfH * aspect
+  const sideKm = (screenX - 0.5) * 2 * halfH * aspect
   const fwdKm = (((f.screenY ?? STOP_SCREEN_Y) - 0.5) * 2 * halfH) / Math.cos(rad(f.pitch))
   // On the ground for this heading, world x / z (z = south): screen-right = (cos h, sin h), forward = (sin h, -cos h).
   const h = rad(f.heading)
@@ -159,9 +159,12 @@ export const TOUR_STEPS: readonly TourStep[] = [
   }),
 ]
 
-/** The step's camera framed for a viewport of this aspect (width / height). */
-export function stepCamera(step: TourStep, aspect = DESIGN_ASPECT): TerrainCameraState {
-  return step.stop ? stopCamera(step.stop, aspect) : OVERVIEW_CAMERA
+/**
+ * The step's camera framed for a viewport of this aspect (width / height), the stop `screenX` across it (default
+ * STOP_SCREEN_X: right of centre, for a full-width map with the panel over its left third).
+ */
+export function stepCamera(step: TourStep, aspect = DESIGN_ASPECT, screenX = STOP_SCREEN_X): TerrainCameraState {
+  return step.stop ? stopCamera(step.stop, aspect, screenX) : OVERVIEW_CAMERA
 }
 
 /** Tour step index for a stop id (its first dish), a dish id, or 'overview'; -1 when unknown. */
@@ -199,8 +202,16 @@ const angleDelta = (a: number, b: number) => ((((b - a) % 360) + 540) % 360) - 1
 const RHO = 1.2
 const VIEW_WIDTH_PER_KM = 2 * Math.tan(rad(FOV_DEG / 2)) * DESIGN_ASPECT
 
+/** Returns [x, z, w] in a scratch array that is reused by every call (copy it out before the next call). */
 interface ZoomPath {
-  (t: number): [x: number, z: number, w: number]
+  (t: number): Float64Array
+}
+const zoomOut = new Float64Array(3)
+const setZoom = (x: number, z: number, w: number) => {
+  zoomOut[0] = x
+  zoomOut[1] = z
+  zoomOut[2] = w
+  return zoomOut
 }
 
 function zoomPath(x0: number, z0: number, w0: number, x1: number, z1: number, w1: number): ZoomPath {
@@ -210,7 +221,7 @@ function zoomPath(x0: number, z0: number, w0: number, x1: number, z1: number, w1
   const rho2 = RHO * RHO
   if (d2 < 1e-6) {
     const S = Math.log(w1 / w0) / RHO
-    return (t) => [x0 + t * dx, z0 + t * dz, w0 * Math.exp(RHO * t * S)]
+    return (t) => setZoom(x0 + t * dx, z0 + t * dz, w0 * Math.exp(RHO * t * S))
   }
   const d1 = Math.sqrt(d2)
   const b0 = (w1 * w1 - w0 * w0 + rho2 * rho2 * d2) / (2 * w0 * rho2 * d1)
@@ -222,13 +233,43 @@ function zoomPath(x0: number, z0: number, w0: number, x1: number, z1: number, w1
   return (t) => {
     const s = t * S
     const u = (w0 / (rho2 * d1)) * (coshR0 * Math.tanh(RHO * s + r0) - Math.sinh(r0))
-    return [x0 + u * dx, z0 + u * dz, (w0 * coshR0) / Math.cosh(RHO * s + r0)]
+    return setZoom(x0 + u * dx, z0 + u * dz, (w0 * coshR0) / Math.cosh(RHO * s + r0))
+  }
+}
+
+/** A flight between two camera states, built once: call it with t ∈ [0, 1], optionally writing into `out`. */
+export interface CameraPath {
+  (t: number, out?: TerrainCameraState): TerrainCameraState
+}
+
+/**
+ * Path between two states: ground point and distance along the smooth zoom path, pitch linear, heading along the
+ * shortest turn. Build it once per flight; evaluating it with `out` allocates nothing.
+ */
+export function cameraPath(from: TerrainCameraState, to: TerrainCameraState): CameraPath {
+  const [x0, z0] = lonLatToWorld(from.lon, from.lat)
+  const [x1, z1] = lonLatToWorld(to.lon, to.lat)
+  const path = zoomPath(x0, z0, from.distance * VIEW_WIDTH_PER_KM, x1, z1, to.distance * VIEW_WIDTH_PER_KM)
+  const turn = angleDelta(from.heading, to.heading)
+  const { pitch: p0, heading: h0 } = from
+  const p1 = to.pitch
+  return (t, out = { lon: 0, lat: 0, distance: 0, pitch: 0, heading: 0 }) => {
+    const p = path(t)
+    const x = p[0]
+    const z = p[1]
+    const w = p[2]
+    out.lon = WORLD_ORIGIN.lon + x / KM_PER_DEG_LON
+    out.lat = WORLD_ORIGIN.lat - z / KM_PER_DEG_LAT
+    out.pitch = lerp(p0, p1, t)
+    out.heading = h0 + turn * t
+    out.distance = w / VIEW_WIDTH_PER_KM
+    return out
   }
 }
 
 /**
- * Camera state at t ∈ [0, 1] between two states: ground point and distance along the smooth zoom path, pitch linear,
- * heading along the shortest turn. (`_lift` is kept for callers; the zoom path does the rising itself.)
+ * Camera state at t ∈ [0, 1] between two states (see cameraPath; prefer that for a whole flight).
+ * (`_lift` is kept for callers; the zoom path does the rising itself.)
  */
 export function interpolateCamera(
   from: TerrainCameraState,
@@ -236,23 +277,19 @@ export function interpolateCamera(
   t: number,
   _lift = 0,
 ): TerrainCameraState {
-  const [x0, z0] = lonLatToWorld(from.lon, from.lat)
-  const [x1, z1] = lonLatToWorld(to.lon, to.lat)
-  const [x, z, w] = zoomPath(x0, z0, from.distance * VIEW_WIDTH_PER_KM, x1, z1, to.distance * VIEW_WIDTH_PER_KM)(t)
-  const [lon, lat] = worldToLonLat(x, z)
-  return {
-    lon,
-    lat,
-    pitch: lerp(from.pitch, to.pitch, t),
-    heading: from.heading + angleDelta(from.heading, to.heading) * t,
-    distance: w / VIEW_WIDTH_PER_KM,
-  }
+  return cameraPath(from, to)(t)
 }
 
-/** Flight time in seconds for a hop of `km` along the ground: short hops ≈ 2.6 s, the long ones ≈ 4.6 s. */
+/**
+ * Flight time in seconds for a hop of `km` along the ground: short hops ≈ 3.2 s, Hà Nội → Sài Gòn ≈ 5.4 s.
+ * Unhurried on purpose (calm, cinematic): the zoom path keeps the screen speed even, the ease settles each end.
+ */
 export function flightDuration(km: number): number {
-  return 2.6 + Math.min(2, km / 400)
+  return 3.2 + Math.min(2.2, km / 520)
 }
+
+/** Flight ease: a gentle S (sine in-out has the lowest peak speed of the usual in-outs: ≈ 1.57× the mean). */
+export const FLIGHT_EASE = 'sine.inOut'
 
 export interface FlyOptions {
   /** Seconds; default from the ground distance (flightDuration). */
@@ -276,12 +313,14 @@ export function flyCamera(api: TerrainSceneApi, to: TerrainCameraState, opts: Fl
     return null
   }
   const state = { t: 0 }
+  const path = cameraPath(from, to)
+  const cur: TerrainCameraState = { ...from }
   return gsap.to(state, {
     t: 1,
     duration: opts.duration ?? flightDuration(km),
-    ease: 'sine.inOut',
+    ease: FLIGHT_EASE,
     onUpdate: () => {
-      api.setCamera(interpolateCamera(from, to, state.t))
+      api.setCamera(path(state.t, cur))
       opts.onUpdate?.(state.t)
     },
     onComplete: () => {

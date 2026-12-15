@@ -1,0 +1,53 @@
+{
+  "label": "In the kitchen: the five steps of phở",
+  "intro": {
+    "script": "A journey",
+    "kicker": "In the kitchen · five steps",
+    "titleLine1": "From the fire",
+    "titleLine2": "to the bowl",
+    "lead": "Before a bowl of phở reaches you, there is a long night by the stove. Five steps, told in the order the cook makes them.",
+    "cue": "Scroll into the kitchen"
+  },
+  "progress": {
+    "intro": "In the kitchen",
+    "step": "Step {{n}} / {{total}}"
+  },
+  "stageKicker": "Step {{n}}",
+  "stages": {
+    "ingredients": {
+      "title": "Choosing the ingredients",
+      "body": "Beef marrow bones, beef, rice noodles, fresh herbs. A good broth begins with choosing each of them well, early in the morning.",
+      "caption": "The broth begins at the market."
+    },
+    "aroma": {
+      "title": "Waking the aroma",
+      "body": "Onion and ginger are charred until their skins turn golden. Cinnamon, star anise and black cardamom are toasted, then go into the pot. This is the fragrance that tells you phở is near, from the end of the lane.",
+      "spices": {
+        "cinnamon": "Cinnamon",
+        "starAnise": "Star anise",
+        "cardamom": "Black cardamom"
+      }
+    },
+    "broth": {
+      "title": "Simmering the broth",
+      "body": "A low flame, for hours on end. The cook skims the pot again and again, so the broth stays clear and takes its sweetness from the bones.",
+      "line": "A clear broth is the first thing a guest sees."
+    },
+    "noodles": {
+      "title": "Noodles & beef",
+      "body": "The rice noodles are blanched in boiling water until soft. The beef is sliced thin: rare, for the broth to cook; well-done, sliced ahead; or tossed quickly in a hot pan with garlic, as in <vi>phở tái lăn</vi>.",
+      "photoAlt": "A bowl of phở tái lăn: beef tossed with garlic, in clear broth",
+      "photoCaption": "<vi>Phở tái lăn</vi> · Hà Nội"
+    },
+    "serving": {
+      "title": "Ladling & serving",
+      "body": "Boiling broth is ladled straight into the bowl and cooks the rare slices of beef. Herbs, lime and chilli sit on the side, so each guest can season to taste.",
+      "photoAlt": "A bowl of phở Hà Nội",
+      "photoCaption": "<vi>Phở Hà Nội</vi>",
+      "quote": "“I taste a spoonful of the broth on its own before I try each thing I plan to serve alongside.”",
+      "quoteBy": "Chef Quân · from the book",
+      "closing": "Please, raise your spoon",
+      "next": "Next · the keepsake book"
+    }
+  }
+}

@@ -9,16 +9,15 @@ import {
   type TerrainSceneProps,
   TERRAIN_PALETTE,
 } from '@/features/terrain/contract'
-import { DevControls, HudLogo, LatitudeTicks, StopLabels, TransitReadout } from '@/features/terrain/hud'
+import { DevControls, HudLogo, StopLabels, TransitReadout } from '@/features/terrain/hud'
 import { DishPanel } from '@/features/terrain/hud/DishPanel'
 import { findStep, flightDuration, flyCamera, haversineKm, stepCamera, TOUR_STEPS, type TourStep } from '@/features/terrain/tour'
 import { prefersReducedMotion } from '@/lib/motion'
 
 /*
  * Dev-only prototype of the tilted 3D relief map (route /dev/terrain, registered by the lead in App.tsx).
- * Full-screen three.js terrain (TerrainScene, lazy) with an editorial HUD on top: the wordmark, the dish panel
- * on the left, the leg distance top-right (counting during each flight between stops), a latitude column on
- * the right edge and stop labels. The tour is the overview then one beat per dish (←/→, Prev / Next, Overview,
+ * Full-screen three.js terrain (TerrainScene, lazy) with the same HUD as the home page section (silk grain and
+ * vignette, soft stop labels, the dish panel, the editorial readout) plus the wordmark and the dev toolbar. The tour is the overview then one beat per dish (←/→, Prev / Next, Overview,
  * Auto every 6 s); the dishes of one stop share its camera, so stepping between them does not move the map.
  * Query: ?mock=1 uses the 2D mock scene, ?stop=<stop id | overview> opens that stop's first dish,
  * ?beat=<dish id> opens that dish, ?auto=1 starts the tour.
@@ -176,45 +175,30 @@ export default function TerrainDevPage() {
         </Suspense>
       </div>
 
-      {/* Edge vignette: keeps the HUD readable where the relief runs off the screen. */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0"
-        style={{
-          background:
-            'radial-gradient(ellipse 75% 70% at 50% 46%, transparent 50%, rgb(11 53 64 / 0.55) 100%), linear-gradient(to bottom, rgb(11 53 64 / 0.45), transparent 18%, transparent 80%, rgb(11 53 64 / 0.5))',
-        }}
-      />
-
       <StopLabels api={api} activeId={step.stop?.id ?? null} />
-      <LatitudeTicks api={api} />
 
       <HudLogo className="absolute top-6 left-7 sm:top-8 sm:left-10" />
 
-      {/* Left third, vertically centred; the stop is framed right of centre to leave it room. Hidden in the overview. */}
+      {/* Floats over the full-screen map here, on a flat card (the home page puts it in a solid content column). */}
       <DishPanel
         dishId={dishId}
         stopId={step.stop?.id ?? null}
-        className="absolute top-1/2 left-[clamp(1.25rem,4vw,4rem)] w-[min(400px,32vw)] -translate-y-1/2"
+        className="absolute inset-x-5 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] md:inset-x-auto md:top-[calc(50%+2.5rem)] md:bottom-auto md:left-[clamp(1.25rem,4vw,4rem)] md:w-[min(400px,32vw)] md:-translate-y-1/2 md:rounded-2xl md:border md:border-gold-pale/15 md:bg-ink md:p-6"
       />
 
-      {step.stop ? (
-        <TransitReadout
-          step={step}
-          duration={flight}
-          className="absolute top-[clamp(1.5rem,6vh,4rem)] right-[clamp(8.5rem,11vw,11rem)] whitespace-nowrap"
-        />
-      ) : (
-        <TransitReadout
-          step={step}
-          duration={flight}
-          compact
-          className="absolute top-1/2 left-[clamp(1.75rem,5vw,4.5rem)] -translate-y-1/2"
-        />
-      )}
+      <TransitReadout
+        step={step}
+        duration={flight}
+        align={step.stop ? 'end' : 'start'}
+        className={
+          step.stop
+            ? 'absolute inset-x-5 top-[calc(4.5rem+env(safe-area-inset-top)+0.75rem)] md:inset-x-auto md:top-[clamp(7rem,15vh,9.5rem)] md:right-[clamp(1.5rem,5vw,5rem)]'
+            : 'absolute inset-x-5 top-[calc(4.5rem+env(safe-area-inset-top)+0.75rem)] md:inset-x-auto md:top-1/2 md:left-[clamp(1.75rem,6vw,5.5rem)] md:-translate-y-1/2'
+        }
+      />
 
       <DevControls
-        className="absolute bottom-5 left-1/2 -translate-x-1/2"
+        className="absolute bottom-3 left-1/2 -translate-x-1/2"
         stepLabel={stepLabel(step, dishName)}
         onPrev={() => go(stepRef.current - 1)}
         onNext={() => go(stepRef.current + 1)}

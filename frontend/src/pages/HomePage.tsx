@@ -5,13 +5,15 @@ import { BookSection } from '@/features/book'
 import { useAppReady } from '@/lib/appReady'
 import { ScrollTrigger } from '@/lib/gsap'
 import { useSmoothScroll } from '@/lib/scroll'
-import { BookMapPreview, HeroIntroSection, HeroSection, JourneySection, TerrainSection } from '@/sections'
+import { BookMapPreview, HeroIntroSection, HeroSection, KitchenSection, TerrainSection } from '@/sections'
 
 /**
  * The landing page: Hero (video) → Hero intro (logo, lead, bowl) → Terrain (3D relief-map journey through the
- * dishes, pinned on scroll) → Book → Journey (ends in free exploration).
- * The book ends on its map page (BookMapPreview), and the journey opens on the live map in the same cream.
- * Chef, Seven flavours, Bangkok and Outro are left out for now (2026-12-15): they were only placeholders.
+ * dishes, pinned on scroll; id="journey", the header's Dishes / Map target) → Kitchen (the five cooking steps, a
+ * pinned horizontal strip on desktop; id="kitchen") → Book.
+ * Left out for now (2026-12-15): JourneySection, the 2D map journey the 3D map replaces (the book still ends on its
+ * printed map page and dissolves into the cream, with no live map under it), and the Chef, Seven flavours, Bangkok
+ * and Outro placeholders.
  */
 export function HomePage() {
   const ready = useAppReady()
@@ -39,8 +41,8 @@ export function HomePage() {
       <HeroSection />
       <HeroIntroSection />
       <TerrainSection />
+      <KitchenSection />
       <BookSection mapSlot={<BookMapPreview />} />
-      <JourneySection />
     </main>
   )
 }

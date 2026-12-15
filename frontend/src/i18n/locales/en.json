@@ -94,5 +94,20 @@
       "location": "Bangkok, Thailand"
     },
     "explore": "Explore the journey"
+  },
+  "terrain": {
+    "label": "The phở journey map",
+    "title": "The road of phở",
+    "overview": "{{km}} km · {{lands}} lands · {{bowls}} bowls of phở",
+    "legs": {
+      "vung-nui-phia-bac": "{{km}} km of road ahead — it begins among the stone highlands",
+      "ha-noi": "{{km}} km south — from the stone highlands to the old capital",
+      "nam-dinh": "{{km}} km across the Red River Delta — from the old capital to the phở-making villages",
+      "sai-gon": "{{km}} km down the S-shaped land — to the abundant South"
+    },
+    "panel": {
+      "bornFrom": "Born from",
+      "dishesHere": "Dishes at this stop"
+    }
   }
 }

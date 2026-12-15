@@ -1,13 +1,16 @@
 /**
- * Vector layers draped on the relief, all from loadGeo() (territory rule: never any other source):
- *   - the national outline (coast + land border, Hoàng Sa and Trường Sa included) as a thin steam-white core
- *     with a wider faint halo (bloom adds the glow);
- *   - shared province borders, faint (segments that two provinces have in common);
- *   - one screen-sized point per island of the offshore archipelagos, so they stay visible at any zoom;
- *   - highlight outlines: the full mainland ring of one province (gold core + soft halo), built the first time
- *     the province is lit and faded by its weight. The archipelagos are never part of them.
- * Segments are densified to ~1 km and lifted above the highest DEM pixel around them, so they never sink
- * into the mesh. Exaggeration changes recompute the y values only.
+ * Vector layers draped on the relief, all from loadGeo() (territory rule: never any other source), drawn as ink
+ * on silk (no glow, nothing relies on bloom):
+ *   - the national outline (coast + land border, Hoàng Sa and Trường Sa included) as a thin warm-cream ink line
+ *     whose density wanders along its length (per-segment colour from a noise field), plus a very faint wider
+ *     wash beside it ('high' tier only; the land mesh adds a pale wash inside the coast);
+ *   - shared province borders, barely there;
+ *   - one small soft dot per island of the offshore archipelagos, so they stay findable when zoomed out;
+ *   - highlight outlines: the full mainland ring of one province as a slightly stronger sand-gold ink line, built
+ *     the first time the province is lit and faded by its weight (no halo, no breathing). The archipelagos are
+ *     never part of them.
+ * Segments are densified (~1 km 'high', ~2.5 km 'low') and lifted above the highest DEM pixel around them, so
+ * they never sink into the mesh. Exaggeration changes recompute the y values only.
  */
 import type { MultiPolygon, Polygon, Position } from 'geojson'
 import {
@@ -26,19 +29,35 @@ import { LineSegmentsGeometry } from 'three/examples/jsm/lines/LineSegmentsGeome
 
 import type { GeoData } from '@/features/map/geo'
 
-import { KM_PER_DEG_LAT, KM_PER_DEG_LON, lonLatToWorld, TERRAIN_PALETTE as P } from './contract'
+import { KM_PER_DEG_LAT, KM_PER_DEG_LON, lonLatToWorld } from './contract'
 import type { Heightfield } from './heightmap'
+import type { QualityTier } from './quality'
+import { inkNoise } from './terrainMesh'
 
-const MAX_STEP_KM = 1.0
+/** Densification step per tier, km. */
+const STEP_KM: Record<QualityTier, number> = { high: 1.0, low: 2.5 }
 const LIFT_KM = 0.25
+
+/** Ink colours (brand tokens, src/index.css). */
+const INK = {
+  /** National outline: cream, thinning toward teal-deep where the brush runs dry. */
+  coast: '#fbf5ea',
+  coastDry: '#0d535f',
+  /** Province borders. */
+  border: '#cfe5e2',
+  /** Lit province outline (sand-gold, lifted toward gold-pale). */
+  highlight: '#e6c787',
+  /** Archipelago dots. */
+  island: '#fbf5ea',
+} as const
 
 /** lon/lat pairs, two per segment (flat: lon0, lat0, lon1, lat1, ...). */
 type SegmentList = number[]
 
-function pushDensified(out: SegmentList, a: Position, b: Position): void {
+function pushDensified(out: SegmentList, a: Position, b: Position, stepKm: number): void {
   const dx = (b[0] - a[0]) * KM_PER_DEG_LON
   const dz = (b[1] - a[1]) * KM_PER_DEG_LAT
-  const steps = Math.max(1, Math.ceil(Math.hypot(dx, dz) / MAX_STEP_KM))
+  const steps = Math.max(1, Math.ceil(Math.hypot(dx, dz) / stepKm))
   let pLon = a[0]
   let pLat = a[1]
   for (let s = 1; s <= steps; s++) {
@@ -55,28 +74,18 @@ function polygons(g: Polygon | MultiPolygon): Position[][][] {
   return g.type === 'Polygon' ? [g.coordinates] : g.coordinates
 }
 
-function ringSegments(g: Polygon | MultiPolygon): SegmentList {
+function ringSegments(g: Polygon | MultiPolygon, stepKm: number): SegmentList {
   const out: SegmentList = []
   for (const poly of polygons(g)) {
     for (const ring of poly) {
-      for (let i = 1; i < ring.length; i++) pushDensified(out, ring[i - 1], ring[i])
-    }
-  }
-  return out
-}
-
-function outlineSegments(geo: GeoData): SegmentList {
-  const out: SegmentList = []
-  for (const poly of polygons(geo.country.geometry)) {
-    for (const ring of poly) {
-      for (let i = 1; i < ring.length; i++) pushDensified(out, ring[i - 1], ring[i])
+      for (let i = 1; i < ring.length; i++) pushDensified(out, ring[i - 1], ring[i], stepKm)
     }
   }
   return out
 }
 
 /** Province borders = segments used by two provinces (TopoJSON arcs give shared edges identical coordinates). */
-function borderSegments(geo: GeoData): SegmentList {
+function borderSegments(geo: GeoData, stepKm: number): SegmentList {
   const key = (a: Position, b: Position) => {
     const ka = `${a[0].toFixed(6)},${a[1].toFixed(6)}`
     const kb = `${b[0].toFixed(6)},${b[1].toFixed(6)}`
@@ -96,7 +105,7 @@ function borderSegments(geo: GeoData): SegmentList {
     }
   }
   const out: SegmentList = []
-  for (const e of seen.values()) if (e.n >= 2) pushDensified(out, e.a, e.b)
+  for (const e of seen.values()) if (e.n >= 2) pushDensified(out, e.a, e.b, stepKm)
   return out
 }
 
@@ -130,15 +139,41 @@ function positions(lonLat: number[], hf: Heightfield, exag: number, lift: number
   return out
 }
 
+/**
+ * Per-vertex ink density along a segment list (linear RGB, 3 floats per point): `ink` mixed toward `dry` by a
+ * noise field, so a line thickens and fades like a brush stroke and neighbouring segments agree.
+ */
+/** Everything east of this longitude is Hoàng Sa / Trường Sa (the mainland ends near 109.5°E). */
+const OFFSHORE_LON = 110
+
+function inkColors(lonLat: SegmentList, ink: string, dry: string, minInk: number): Float32Array {
+  const a = new Color(ink)
+  const b = new Color(dry)
+  const c = new Color()
+  const out = new Float32Array((lonLat.length / 2) * 3)
+  for (let i = 0, o = 0; i < lonLat.length; i += 2, o += 3) {
+    const [x, z] = lonLatToWorld(lonLat[i], lonLat[i + 1])
+    const v = Math.min(1, Math.max(0, (inkNoise(x * 1.6, z * 1.6) - 0.2) / 0.6))
+    c.lerpColors(b, a, minInk + (1 - minInk) * v)
+    // Offshore archipelagos (east of 110°E): a lighter hand, so dozens of tiny rings don't outshine the mainland.
+    if (lonLat[i] > OFFSHORE_LON) c.lerp(b, 0.5)
+    out[o] = c.r
+    out[o + 1] = c.g
+    out[o + 2] = c.b
+  }
+  return out
+}
+
 function dotTexture(): CanvasTexture {
   const c = document.createElement('canvas')
   c.width = c.height = 64
   const ctx = c.getContext('2d')
   if (ctx) {
     const g = ctx.createRadialGradient(32, 32, 0, 32, 32, 32)
-    g.addColorStop(0, 'rgba(255,255,255,1)')
-    g.addColorStop(0.28, 'rgba(255,255,255,0.9)')
-    g.addColorStop(0.5, 'rgba(255,255,255,0.25)')
+    // A soft ink dot: dense centre, feathered edge (no glow).
+    g.addColorStop(0, 'rgba(255,255,255,0.95)')
+    g.addColorStop(0.35, 'rgba(255,255,255,0.7)')
+    g.addColorStop(0.7, 'rgba(255,255,255,0.15)')
     g.addColorStop(1, 'rgba(255,255,255,0)')
     ctx.fillStyle = g
     ctx.fillRect(0, 0, 64, 64)
@@ -153,8 +188,16 @@ export interface GeoLines {
   setExaggeration(exag: number): void
   setProvincesVisible(v: boolean): void
   setResolution(w: number, h: number): void
-  /** Outline of one province (by code) at weight 0..1; `time` (s) drives a slow breathing of the halo. */
-  setProvinceHighlight(code: string, weight: number, time: number): void
+  /** Outline of one province (by code) at weight 0..1. `time` is accepted for compatibility and ignored. */
+  setProvinceHighlight(code: string, weight: number, time?: number): void
+  /**
+   * Build one province's outline ahead of time (densify, sample heights, colour): done lazily on first light it
+   * costs a visible stall on slow CPUs (≈ 80–150 ms at 4× slowdown). It is drawn once at zero opacity so its
+   * buffers reach the GPU, then hidden by afterRender().
+   */
+  prepareProvince(code: string): void
+  /** Call after each rendered frame: hides outlines that were only drawn to upload them. */
+  afterRender(): void
   dispose(): void
 }
 
@@ -162,66 +205,75 @@ interface ProvinceOutline {
   lonLat: SegmentList
   geom: LineSegmentsGeometry
   core: LineMaterial
-  halo: LineMaterial
   coreLine: LineSegments2
-  haloLine: LineSegments2
 }
 
-export function buildLines(geo: GeoData, hf: Heightfield, exag: number): GeoLines {
+export interface LinesOptions {
+  /** Default 'high'. 'low' = coarser densification, no outline wash. */
+  tier?: QualityTier
+}
+
+export function buildLines(geo: GeoData, hf: Heightfield, exag: number, opts: LinesOptions = {}): GeoLines {
+  const tier = opts.tier ?? 'high'
+  const stepKm = STEP_KM[tier]
   const group = new Group()
-  const outline = outlineSegments(geo)
-  const borders = borderSegments(geo)
+  const outline = ringSegments(geo.country.geometry, stepKm)
+  const borders = borderSegments(geo, stepKm)
   const islands = islandPoints(geo)
 
   const coastGeom = new LineSegmentsGeometry()
   const borderGeom = new LineSegmentsGeometry()
   const islandGeom = new BufferGeometry()
 
+  coastGeom.setColors(inkColors(outline, INK.coast, INK.coastDry, 0.55))
+  // White base colour: the per-vertex ink colours carry it.
   const coastCore = new LineMaterial({
-    color: P.coast,
+    color: 0xffffff,
+    vertexColors: true,
     fog: true,
-    linewidth: 1.1,
+    linewidth: 1.0,
     transparent: true,
-    opacity: 0.8,
+    opacity: 0.78,
     depthWrite: false,
   })
-  const coastHalo = new LineMaterial({
-    color: P.coast,
+  // The very soft wash beside the ink line (no glow): wide, almost transparent.
+  const coastWash = new LineMaterial({
+    color: INK.coast,
     fog: true,
-    linewidth: 3.2,
+    linewidth: 4,
     transparent: true,
-    opacity: 0.06,
+    opacity: 0.035,
     depthWrite: false,
   })
   const borderMat = new LineMaterial({
-    color: P.border,
+    color: INK.border,
     fog: true,
-    linewidth: 0.9,
+    linewidth: 0.75,
     transparent: true,
-    opacity: 0.22,
+    opacity: 0.1,
     depthWrite: false,
   })
   const islandTex = dotTexture()
   const islandMat = new PointsMaterial({
-    color: new Color(P.coast),
+    color: new Color(INK.island),
     map: islandTex,
-    size: 4,
+    size: 3,
     sizeAttenuation: false,
     transparent: true,
-    opacity: 0.8,
+    opacity: 0.4,
     depthWrite: false,
   })
 
-  const halo = new LineSegments2(coastGeom, coastHalo)
   const core = new LineSegments2(coastGeom, coastCore)
   const border = new LineSegments2(borderGeom, borderMat)
   const points = new Points(islandGeom, islandMat)
-  for (const [o, order] of [
+  const layers: [LineSegments2 | Points, number][] = [
     [border, 1],
-    [halo, 2],
     [core, 3],
     [points, 3],
-  ] as const) {
+  ]
+  if (tier === 'high') layers.push([new LineSegments2(coastGeom, coastWash), 2])
+  for (const [o, order] of layers) {
     o.renderOrder = order
     o.frustumCulled = false
     group.add(o)
@@ -231,6 +283,8 @@ export function buildLines(geo: GeoData, hf: Heightfield, exag: number): GeoLine
   let exaggeration = exag
   const lift = (e: number) => LIFT_KM + e * 0.02
   const outlines = new Map<string, ProvinceOutline>()
+  /** Outlines drawn invisibly for one frame (prepareProvince), to hide again after it. */
+  const uploading = new Set<ProvinceOutline>()
   const mainland = new Map(geo.mainland.map((f) => [f.id, f]))
 
   function provinceOutline(code: string): ProvinceOutline | null {
@@ -238,24 +292,27 @@ export function buildLines(geo: GeoData, hf: Heightfield, exag: number): GeoLine
     if (known) return known
     const f = mainland.get(code)
     if (!f) return null
-    const lonLat = ringSegments(f.geometry)
+    const lonLat = ringSegments(f.geometry, stepKm)
     const geom = new LineSegmentsGeometry()
     geom.setPositions(positions(lonLat, hf, exaggeration, lift(exaggeration)))
-    const common = { color: P.contour, fog: true, transparent: true, opacity: 0, depthWrite: false }
-    const core = new LineMaterial({ ...common, linewidth: 1.5 })
-    const halo = new LineMaterial({ ...common, linewidth: 7 })
-    for (const m of [core, halo]) m.resolution.set(resolution.w, resolution.h)
-    const haloLine = new LineSegments2(geom, halo)
+    geom.setColors(inkColors(lonLat, INK.highlight, INK.coastDry, 0.6))
+    const core = new LineMaterial({
+      color: 0xffffff,
+      vertexColors: true,
+      fog: true,
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+      linewidth: 1.3,
+    })
+    core.resolution.set(resolution.w, resolution.h)
     const coreLine = new LineSegments2(geom, core)
-    // Above the faint borders; the core over the coastline so a lit province reads as one gold ring.
-    haloLine.renderOrder = 2
+    // Over the faint borders and the coastline, so a lit province reads as one ring.
     coreLine.renderOrder = 3.5
-    for (const o of [haloLine, coreLine]) {
-      o.frustumCulled = false
-      o.visible = false
-      group.add(o)
-    }
-    const po = { lonLat, geom, core, halo, coreLine, haloLine }
+    coreLine.frustumCulled = false
+    coreLine.visible = false
+    group.add(coreLine)
+    const po = { lonLat, geom, core, coreLine }
     outlines.set(code, po)
     return po
   }
@@ -280,26 +337,38 @@ export function buildLines(geo: GeoData, hf: Heightfield, exag: number): GeoLine
     setResolution(w, h) {
       resolution.w = w
       resolution.h = h
-      for (const m of [coastCore, coastHalo, borderMat]) m.resolution.set(w, h)
-      for (const o of outlines.values()) for (const m of [o.core, o.halo]) m.resolution.set(w, h)
+      for (const m of [coastCore, coastWash, borderMat]) m.resolution.set(w, h)
+      for (const o of outlines.values()) o.core.resolution.set(w, h)
     },
-    setProvinceHighlight(code, weight, time) {
+    setProvinceHighlight(code, weight) {
       const o = weight > 0 ? provinceOutline(code) : outlines.get(code)
       if (!o) return
       const on = weight > 0.001
-      o.coreLine.visible = o.haloLine.visible = on
-      if (!on) return
-      const breath = 0.85 + 0.15 * Math.sin(time * 1.6)
-      o.core.opacity = 0.85 * weight
-      o.halo.opacity = 0.13 * weight * breath
+      uploading.delete(o)
+      o.coreLine.visible = on
+      if (on) o.core.opacity = 0.6 * weight
+    },
+    prepareProvince(code) {
+      if (outlines.has(code)) return
+      const o = provinceOutline(code)
+      if (!o) return
+      o.core.opacity = 0
+      o.coreLine.visible = true
+      uploading.add(o)
+    },
+    afterRender() {
+      if (uploading.size === 0) return
+      uploading.forEach((o) => {
+        o.coreLine.visible = false
+      })
+      uploading.clear()
     },
     dispose() {
       for (const g of [coastGeom, borderGeom, islandGeom]) g.dispose()
-      for (const m of [coastCore, coastHalo, borderMat, islandMat]) m.dispose()
+      for (const m of [coastCore, coastWash, borderMat, islandMat]) m.dispose()
       for (const o of outlines.values()) {
         o.geom.dispose()
         o.core.dispose()
-        o.halo.dispose()
       }
       islandTex.dispose()
     },

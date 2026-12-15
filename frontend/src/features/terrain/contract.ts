@@ -154,16 +154,17 @@ export interface TerrainParams {
   contourOpacity: number
   /** Province borders on / off. */
   showProvinces: boolean
-  /** Bloom strength, 0 = off. */
+  /** Bloom strength, 0 = off (no post-processing). Ignored on the 'low' quality tier. */
   bloom: number
 }
 
 export const DEFAULT_PARAMS: TerrainParams = {
-  exaggeration: 12,
-  contourInterval: 100,
+  exaggeration: 7,
+  contourInterval: 200,
   contourOpacity: 0.55,
   showProvinces: true,
-  bloom: 0.6,
+  // Ink-wash look: no glow, and no post-processing at all (the composer only loads when this is raised by hand).
+  bloom: 0,
 }
 
 export interface ScreenPoint {
@@ -180,7 +181,7 @@ export interface TerrainSceneApi {
   setCamera(state: TerrainCameraState): void
   getCamera(): TerrainCameraState
   setParams(params: Partial<TerrainParams>): void
-  /** Highlight one stop's marker (bigger rings, brighter beam); null = all equal. */
+  /** Highlight one stop's marker (larger ink drop, taller steam wisp); null = all equal. */
   setActiveStop(id: string | null): void
   /** Softly light up these provinces (fill tint + brighter outline), fading in/out over ~0.8 s; [] = none. */
   setHighlightProvinces(codes: readonly string[]): void

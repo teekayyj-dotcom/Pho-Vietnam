@@ -11,13 +11,18 @@ import { prefersReducedMotion } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 
 import { TERRAIN_STOPS, type TerrainStop } from '../contract'
-import { LINEAGE, preloadPhoto, SHORT_NAME, toPanelLang, UI } from './dish/labels'
+import { DISH_PHOTO_SIZES, LINEAGE, preloadPhoto, SHORT_NAME } from './dish/labels'
 
 /*
- * Dish panel for the /dev/terrain tour: a frosted ink column on the left of the map. Stop kicker
- * ("02 · HÀ NỘI") with the stop's dishes as a sub-progress row, the dish photo, the name (Montserrat),
- * the client's tagline (script), the place and the short summary. Text comes from the `dishes` namespace
- * in the current i18next language (the dev page has no :lang param; i18next falls back to 'en').
+ * Dish panel of the terrain tour. Flat surfaces only, no wash fading into the map (client feedback 2026-12-15):
+ * on desktop the panel has no surface of its own and sits in the page's solid content column (the caller adds a
+ * surface through `className` where it floats, as on /dev/terrain); on phones it is a solid sheet with a clear,
+ * hairlined top edge. No frosted glass. Stop name in tracked caps with the stop's dishes as quiet dots, the dish photo, the name
+ * (Montserrat), the client's tagline (script), the place and the short summary. Text comes from the `dishes`
+ * namespace in the current i18next language (the dev page has no :lang param; i18next falls back to 'en').
+ *
+ * Phones (< 768 px): a compact bottom sheet: small square photo beside the name and tagline, a two-line summary,
+ * no place line or heritage note. No backdrop-filter anywhere (costly on mobile GPUs).
  *
  * Motion: enter = slide in from the left and fade, the content rising in a short stagger. A dish change
  * fades the old content up and out, waits for the next photo (≤ 0.6 s), then eases the height and rises
@@ -32,10 +37,10 @@ export interface DishPanelProps {
   className?: string
 }
 
-/** Displayed photo width: the panel is min(400px, 32vw) minus its 1.5rem side padding. */
-const PHOTO_SIZES = '(max-width: 1250px) 28vw, 352px'
+const PHOTO_SIZES = DISH_PHOTO_SIZES
 
 const pad2 = (n: number) => String(n).padStart(2, '0')
+const isPhone = () => typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches
 
 function resolveStop(stopId: string | null, dishId: DishId): { stop: TerrainStop; index: number } | null {
   let index = stopId ? TERRAIN_STOPS.findIndex((s) => s.id === stopId) : -1
@@ -70,8 +75,9 @@ export function DishPanel(props: DishPanelProps) {
 
 function DishPanelBody({ dishId, stopId, className }: DishPanelProps) {
   const { t, i18n } = useTranslation(['dishes', 'map'])
-  const ui = UI[toPanelLang(i18n.resolvedLanguage ?? i18n.language)]
-  const isThai = toPanelLang(i18n.resolvedLanguage ?? i18n.language) === 'th'
+  const { t: tUi } = useTranslation()
+  const ui = { bornFrom: tUi('terrain.panel.bornFrom'), dishesHere: tUi('terrain.panel.dishesHere') }
+  const isThai = (i18n.resolvedLanguage ?? i18n.language ?? '').startsWith('th')
   const titleId = useId()
 
   const [view, setView] = useState<View>(() => ({ shown: dishId ? { dishId, stopId } : null, rev: 0, mode: 'none' }))
@@ -116,9 +122,11 @@ function DishPanelBody({ dishId, stopId, className }: DishPanelProps) {
       visibleRef.current = false
       inTl.current?.kill()
       rootTween.current?.kill()
+      const phone = isPhone()
       rootTween.current = gsap.to(root, {
         autoAlpha: 0,
-        x: reduce ? 0 : -16,
+        x: reduce || phone ? 0 : -16,
+        y: reduce || !phone ? 0 : 16,
         duration: reduce ? 0.2 : 0.45,
         ease: 'power1.in',
       })
@@ -190,19 +198,27 @@ function DishPanelBody({ dishId, stopId, className }: DishPanelProps) {
       if (bodyRef.current) gsap.set(bodyRef.current, { clearProps: 'height' })
       if (view.mode === 'enter') {
         rootTween.current?.kill()
-        rootTween.current = gsap.fromTo(root, { autoAlpha: 0, x: 0 }, { autoAlpha: 1, duration: 0.25, ease: 'none' })
-      }
+        rootTween.current = gsap.fromTo(root, { autoAlpha: 0, x: 0, y: 0 }, { autoAlpha: 1, duration: 0.25, ease: 'none' })
+      } else gsap.set(root, { autoAlpha: 1, x: 0, y: 0 })
       return
     }
 
     const tl = gsap.timeline({ defaults: { ease: EASE.reveal } })
     if (view.mode === 'enter') {
       rootTween.current?.kill()
-      tl.fromTo(root, { autoAlpha: 0, x: -20 }, { autoAlpha: 1, x: 0, duration: 0.7, ease: 'power2.out' }, 0)
+      const phone = isPhone()
+      tl.fromTo(
+        root,
+        { autoAlpha: 0, x: phone ? 0 : -20, y: phone ? 20 : 0 },
+        { autoAlpha: 1, x: 0, y: 0, duration: 0.8, ease: 'power2.out' },
+        0,
+      )
         .fromTo(stopParts, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.6 }, 0.1)
         .fromTo(reveal, { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.6, stagger: 0.06 }, 0.18)
         .fromTo(q('[data-photo-media]'), { scale: 1.08 }, { scale: 1, duration: 1.4, ease: 'power2.out' }, 0.15)
     } else {
+      // A swap may have cut the enter short (fast scrolling): the panel itself always ends fully shown.
+      tl.to(root, { autoAlpha: 1, x: 0, y: 0, duration: 0.35, ease: 'power1.out' }, 0)
       const body = bodyRef.current
       if (body && view.fromHeight !== undefined) {
         const to = body.offsetHeight
@@ -215,6 +231,7 @@ function DishPanelBody({ dishId, stopId, className }: DishPanelProps) {
           )
       }
       if (view.stopChanged) tl.fromTo(stopParts, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.5 }, 0.05)
+      else tl.to(stopParts, { autoAlpha: 1, y: 0, duration: 0.35 }, 0)
       tl.fromTo(reveal, { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.5, stagger: 0.05 }, 0.1).fromTo(
         q('[data-photo-media]'),
         { scale: 1.06 },
@@ -236,16 +253,15 @@ function DishPanelBody({ dishId, stopId, className }: DishPanelProps) {
         inert={!dishId}
         data-dish-panel={shown?.dishId}
         className={cn(
-          'pointer-events-auto relative isolate flex max-h-[calc(100svh-7rem)] w-[min(400px,32vw)] flex-col overflow-hidden',
-          'rounded-2xl border border-gold-pale/15 bg-ink/70 text-steam backdrop-blur-xl backdrop-saturate-150',
-          'shadow-[0_30px_70px_-30px_rgb(0_0_0/0.65),inset_0_1px_0_rgb(255_253_248/0.04)]',
+          'pointer-events-auto relative isolate flex flex-col text-steam',
+          'max-md:px-5 max-md:pt-4 max-md:pb-[calc(1.25rem+env(safe-area-inset-bottom))]',
           className,
         )}
       >
-        {/* Gold hairline catching the light along the top edge. */}
+        {/* Phones: a solid sheet with a clear top edge (one hairline), no fade into the map. */}
         <span
           aria-hidden
-          className="pointer-events-none absolute inset-x-8 top-0 h-px bg-linear-to-r from-transparent via-gold/55 to-transparent"
+          className="pointer-events-none absolute inset-0 -z-10 rounded-t-[1.25rem] border-t border-gold-pale/15 bg-ink md:hidden"
         />
         {shown ? <PanelContent shown={shown} titleId={titleId} bodyRef={bodyRef} ui={ui} isThai={isThai} t={t} /> : null}
       </aside>
@@ -274,14 +290,14 @@ function dishText(t: T, id: DishId) {
 function liveText(dishId: DishId, stopId: string | null, t: T): string {
   const s = resolveStop(stopId, dishId)
   const name = dishText(t, dishId).name
-  return s ? `${pad2(s.index + 1)} · ${s.stop.name}: ${name}` : name
+  return s ? `${s.stop.name}: ${name}` : name
 }
 
 interface PanelContentProps {
   shown: Shown
   titleId: string
   bodyRef: React.RefObject<HTMLDivElement | null>
-  ui: (typeof UI)[keyof typeof UI]
+  ui: { bornFrom: string; dishesHere: string }
   isThai: boolean
   t: T
 }
@@ -300,61 +316,44 @@ function PanelContent({ shown, titleId, bodyRef, ui, isThai, t }: PanelContentPr
 
   return (
     <>
-      <header data-stop className="shrink-0 px-6 pt-5">
-        <p className="flex items-center gap-2.5 font-caps text-[0.6875rem] leading-[1.6] font-medium tracking-[0.26em] uppercase">
-          <span className="text-gold tabular-nums">{number}</span>
-          <span aria-hidden className="text-gold/45">
-            ·
-          </span>
-          <span lang="vi" className="text-steam">
-            {s?.stop.name}
-          </span>
-          <span aria-hidden className="h-px min-w-4 flex-1 bg-linear-to-r from-gold-pale/30 to-transparent" />
-          {multi ? (
-            <span className="tracking-[0.14em] text-teal-wash/60 tabular-nums">
-              <span className="text-gold-pale">{pad2(current + 1)}</span> / {pad2(stopDishes.length)}
-            </span>
-          ) : null}
-        </p>
-
-        {multi ? (
-          <ol
-            aria-label={ui.dishesHere}
-            className="mt-3.5 grid gap-2"
-            style={{ gridTemplateColumns: `repeat(${stopDishes.length}, minmax(0, 1fr))` }}
+      <header data-stop className={cn('shrink-0 px-1 md:px-0 md:pb-1', !multi && 'md:hidden')}>
+        <div className="flex items-center gap-3">
+          {/* Desktop: the readout above already names the stop; only the dish dots stay. */}
+          <p
+            lang="vi"
+            className="font-caps text-[0.625rem] leading-[1.6] font-medium tracking-[0.3em] text-gold-pale/75 uppercase md:sr-only"
           >
-            {stopDishes.map((id, i) => {
-              const isCurrent = i === current
-              return (
-                <li key={id} aria-current={isCurrent ? 'step' : undefined} className="min-w-0">
-                  <span
-                    aria-hidden
-                    className={cn(
-                      'block h-0.5 rounded-full transition-colors duration-500',
-                      isCurrent ? 'bg-gold' : i < current ? 'bg-gold-pale/35' : 'bg-steam/12',
-                    )}
-                  />
-                  <span
-                    lang="vi"
-                    className={cn(
-                      'mt-1.5 block truncate text-[0.6875rem] leading-[1.5] font-medium transition-colors duration-500',
-                      isCurrent ? 'text-steam' : 'text-teal-wash/45',
-                    )}
-                  >
-                    {SHORT_NAME[id] ?? dishText(t, id).name}
-                  </span>
-                </li>
-              )
-            })}
-          </ol>
-        ) : null}
+            {s?.stop.name}
+          </p>
+          {multi ? (
+            <ol aria-label={ui.dishesHere} className="flex items-center gap-1.5">
+              {stopDishes.map((id, i) => {
+                const isCurrent = i === current
+                return (
+                  <li key={id} aria-current={isCurrent ? 'step' : undefined} className="flex">
+                    <span
+                      aria-hidden
+                      className={cn(
+                        'block h-[5px] rounded-full transition-[width,background-color] duration-700 ease-out',
+                        isCurrent ? 'w-4 bg-gold' : i < current ? 'w-[5px] bg-gold-pale/45' : 'w-[5px] bg-steam/20',
+                      )}
+                    />
+                    <span lang="vi" className="sr-only">
+                      {SHORT_NAME[id] ?? dishText(t, id).name}
+                    </span>
+                  </li>
+                )
+              })}
+            </ol>
+          ) : null}
+        </div>
       </header>
 
       <div ref={bodyRef} className="min-h-0 overflow-hidden">
-        <div className="px-6 pt-4 pb-6">
+        <div className="grid grid-cols-[4.5rem_minmax(0,1fr)] content-start gap-x-3.5 px-1 pt-2.5 md:block md:px-0 md:pt-4">
           <figure
             data-reveal
-            className="relative aspect-[3/2] max-h-[30svh] w-full overflow-hidden rounded-xl bg-teal-night"
+            className="relative row-span-3 aspect-square self-start overflow-hidden rounded-lg bg-teal-night md:aspect-[3/2] md:max-h-[25svh] md:w-full md:[@media(max-height:760px)]:max-h-[18svh] md:rounded-[1.25rem]"
           >
             {photo ? (
               <img
@@ -374,15 +373,15 @@ function PanelContent({ shown, titleId, bodyRef, ui, isThai, t }: PanelContentPr
                 <DishPlaceholder number={number} />
               </div>
             )}
-            {/* Hairline + a soft lower shade so the photo sits in the dark card rather than on it. */}
+            {/* A soft inner shade at the rim, so the photo melts into the ink rather than being framed by it. */}
             <span
               aria-hidden
-              className="pointer-events-none absolute inset-0 rounded-xl shadow-[inset_0_0_0_1px_rgb(241_230_192/0.12),inset_0_-40px_40px_-30px_rgb(11_53_64/0.45)]"
+              className="pointer-events-none absolute inset-0 rounded-[inherit] shadow-[inset_0_0_24px_4px_rgb(11_53_64/0.45)]"
             />
           </figure>
 
           {parent ? (
-            <p data-reveal className="mt-4 flex items-center gap-1.5 text-xs leading-[1.5] text-gold-pale/75">
+            <p data-reveal className="flex items-center gap-1.5 text-[0.6875rem] leading-[1.5] text-gold-pale/75 md:mt-4 md:text-xs">
               <CornerDownRight aria-hidden className="size-3.5 shrink-0 text-gold/80" strokeWidth={1.5} />
               <span>
                 {ui.bornFrom}{' '}
@@ -398,8 +397,8 @@ function PanelContent({ shown, titleId, bodyRef, ui, isThai, t }: PanelContentPr
             data-reveal
             lang="vi"
             className={cn(
-              'font-display text-[clamp(1.625rem,2.25vw,2.25rem)] leading-[1.12] font-bold text-balance text-steam',
-              parent ? 'mt-1.5' : 'mt-5',
+              'font-display text-[1.25rem] leading-[1.15] font-semibold text-balance text-steam md:text-[clamp(1.625rem,2.25vw,2.125rem)]',
+              parent ? 'md:mt-1.5' : 'md:mt-5',
             )}
           >
             {name}
@@ -411,15 +410,15 @@ function PanelContent({ shown, titleId, bodyRef, ui, isThai, t }: PanelContentPr
               className={cn(
                 'text-gold',
                 isThai
-                  ? 'mt-1 font-script text-base leading-[1.6] font-medium'
-                  : 'mt-0.5 font-script text-[clamp(1.5rem,1.9vw,1.875rem)] leading-[1.25]',
+                  ? 'mt-0.5 font-script text-sm leading-[1.6] font-medium md:mt-1 md:text-base'
+                  : 'font-script text-[1.3rem] leading-[1.2] md:mt-0.5 md:text-[clamp(1.5rem,1.9vw,1.875rem)] md:leading-[1.25]',
               )}
             >
               {tagline}
             </p>
           ) : null}
 
-          <p data-reveal className="mt-2.5 flex gap-1.5 text-[0.8125rem] leading-[1.5] text-teal-wash/80">
+          <p data-reveal className="mt-2.5 hidden gap-1.5 text-[0.8125rem] leading-[1.5] text-teal-wash/75 md:flex">
             <MapPin aria-hidden className="mt-[0.2em] size-[1.1em] shrink-0 text-gold/80" strokeWidth={1.75} />
             <span>
               <LangRuns text={place} />
@@ -428,13 +427,13 @@ function PanelContent({ shown, titleId, bodyRef, ui, isThai, t }: PanelContentPr
 
           <p
             data-reveal
-            className="mt-4 border-t border-gold-pale/12 pt-4 text-[0.9375rem] leading-[1.65] text-pretty text-steam/85"
+            className="col-span-2 mt-2.5 line-clamp-2 text-[0.8125rem] leading-[1.55] font-light text-pretty text-steam/85 md:mt-4 md:line-clamp-none md:pt-1 md:[@media(max-height:760px)]:line-clamp-3 md:text-[0.9375rem] md:leading-[1.7] md:font-normal"
           >
             <LangRuns text={summary} />
           </p>
 
           {heritage ? (
-            <p data-reveal className="mt-3.5 flex gap-2 text-[0.6875rem] leading-[1.5] text-gold-pale/70">
+            <p data-reveal className="mt-3.5 hidden gap-2 text-[0.6875rem] leading-[1.5] text-gold-pale/65 md:flex md:[@media(max-height:760px)]:hidden">
               <Landmark aria-hidden className="mt-[0.1em] size-[1.15em] shrink-0 text-gold/80" strokeWidth={1.5} />
               <span>{t('map:heritage.nationalIch')}</span>
             </p>

@@ -7,6 +7,6 @@
   "height": 1448,
   "degPerPx": 0.0125,
   "encoding": "rg16",
-  "maxElevation": 3832,
-  "source": "AWS Terrain Tiles (Mapzen terrarium z8; SRTM, GMTED, ETOPO1 and others), bilinear to 0.0125°/px, sea clamped to 0 m"
+  "maxElevation": 2812,
+  "source": "AWS Terrain Tiles (Mapzen terrarium z8; SRTM, GMTED, ETOPO1 and others), bilinear to 0.0125°/px, sea clamped to 0 m, zero beyond 0.15° of Vietnam"
 }

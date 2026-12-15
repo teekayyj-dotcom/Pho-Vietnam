@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useEffect, useRef } from 'react'
 
 import { cn } from '@/lib/utils'
 
@@ -6,9 +6,12 @@ import { type TerrainSceneApi, TERRAIN_STOPS } from '../contract'
 import { useFrame } from './useFrame'
 
 /*
- * Small caps labels pinned next to each stop marker (api.project every frame, ground elevation from the
- * heightmap). The active stop is brighter; the others recede. Hà Nội and Nam Định sit 75 km apart, so their
- * labels take opposite sides.
+ * Soft place names beside each stop marker, like names brushed on a silk map: small tracked caps, low contrast,
+ * a gentle ink halo instead of a chip. The active stop is clearer and a touch larger. Hà Nội and Nam Định sit
+ * 75 km apart, so their labels take opposite sides.
+ *
+ * Per frame (scene loop, useFrame): one api.project per stop and a transform write, only when the position or
+ * visibility actually changed. The stage size comes from a ResizeObserver, never from layout reads in the loop.
  */
 
 const SIDE: Record<string, 'left' | 'right'> = {
@@ -18,7 +21,9 @@ const SIDE: Record<string, 'left' | 'right'> = {
   'sai-gon': 'right',
 }
 /** Gap (px) between the marker and its label. */
-const GAP = 24
+const GAP = 18
+/** How far (px) past the stage edge a marker may sit before its label hides. */
+const EDGE = 8
 
 export interface StopLabelsProps {
   api: TerrainSceneApi | null
@@ -29,21 +34,48 @@ export interface StopLabelsProps {
 export function StopLabels({ api, activeId, className }: StopLabelsProps) {
   const rootRef = useRef<HTMLDivElement>(null)
   const refs = useRef<(HTMLDivElement | null)[]>([])
+  const size = useRef({ w: 0, h: 0 })
+  /** Last written transform / visibility per label, to skip identical writes. */
+  const last = useRef<{ t: string; on: boolean }[]>(TERRAIN_STOPS.map(() => ({ t: '', on: false })))
 
-  useFrame(api, () => {
+  useEffect(() => {
     const root = rootRef.current
-    if (!api || !root) return
-    const w = root.clientWidth
-    const h = root.clientHeight
-    TERRAIN_STOPS.forEach((s, i) => {
-      const el = refs.current[i]
-      if (!el) return
-      const p = api.project(s.lon, s.lat)
-      const on = p.visible && p.x > 0 && p.x < w - 48 && p.y > 0 && p.y < h
-      el.style.transform = `translate3d(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px, 0)`
-      el.style.visibility = on ? 'visible' : 'hidden'
+    if (!root) return
+    const ro = new ResizeObserver(([entry]) => {
+      size.current = { w: entry.contentRect.width, h: entry.contentRect.height }
     })
-  }, api !== null)
+    ro.observe(root)
+    return () => ro.disconnect()
+  }, [])
+
+  useFrame(
+    api,
+    () => {
+      if (!api) return
+      const { w, h } = size.current
+      if (w === 0) return
+      for (let i = 0; i < TERRAIN_STOPS.length; i++) {
+        const el = refs.current[i]
+        if (!el) continue
+        const s = TERRAIN_STOPS[i]
+        const p = api.project(s.lon, s.lat)
+        const on = p.visible && p.x > EDGE && p.x < w - EDGE && p.y > EDGE && p.y < h - EDGE
+        const prev = last.current[i]
+        if (on) {
+          const t = `translate3d(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px,0)`
+          if (t !== prev.t) {
+            el.style.transform = t
+            prev.t = t
+          }
+        }
+        if (on !== prev.on) {
+          el.style.visibility = on ? 'visible' : 'hidden'
+          prev.on = on
+        }
+      }
+    },
+    api !== null,
+  )
 
   return (
     <div ref={rootRef} aria-hidden className={cn('pointer-events-none absolute inset-0 select-none', className)}>
@@ -58,29 +90,23 @@ export function StopLabels({ api, activeId, className }: StopLabelsProps) {
             }}
             className="invisible absolute top-0 left-0 will-change-transform"
           >
-            <div
+            <span
+              lang="vi"
               className={cn(
-                'absolute top-0 flex -translate-y-1/2 items-baseline gap-1.5 rounded-sm px-1.5 py-0.5 whitespace-nowrap transition-[opacity,color] duration-700',
-                left ? 'right-0 flex-row-reverse' : 'left-0',
-                active ? 'opacity-100' : 'opacity-90',
+                'absolute top-0 -translate-y-1/2 font-caps text-[0.62rem] font-medium tracking-[0.24em] whitespace-nowrap uppercase md:text-[0.66rem]',
+                'transition-[opacity,color,scale] duration-700 ease-out',
+                left ? 'right-0 origin-right' : 'left-0 origin-left',
+                active ? 'scale-[1.18] text-gold-pale opacity-100' : 'text-teal-wash opacity-55',
+                // Phones: while a stop is open, only its own label shows, so the others never collide with the HUD.
+                !active && activeId ? 'max-md:opacity-0' : null,
               )}
-              // Ink chip: the labels sit on the glowing coast / bright contours, text-shadow alone is not enough.
-              style={{ ...(left ? { marginRight: GAP } : { marginLeft: GAP }), backgroundColor: 'rgb(11 53 64 / 0.6)' }}
+              style={{
+                ...(left ? { marginRight: GAP } : { marginLeft: GAP }),
+                textShadow: '0 0 12px rgb(11 53 64 / 0.95), 0 0 4px rgb(11 53 64 / 0.8)',
+              }}
             >
-              <span className={cn('font-mono text-[0.62rem]', active ? 'text-gold' : 'text-teal-wash/80')}>
-                {String(i + 1).padStart(2, '0')}
-              </span>
-              <span
-                className={cn(
-                  'font-caps text-[0.66rem] font-medium tracking-[0.24em] uppercase',
-                  active ? 'text-steam' : 'text-teal-wash',
-                )}
-                style={{ textShadow: '0 0 10px rgb(11 53 64), 0 0 3px rgb(11 53 64)' }}
-                lang="vi"
-              >
-                {s.name}
-              </span>
-            </div>
+              {s.name}
+            </span>
           </div>
         )
       })}

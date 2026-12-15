@@ -109,5 +109,18 @@
       "bornFrom": "Born from",
       "dishesHere": "Dishes at this stop"
     }
+  },
+  "dish": {
+    "panelCta": "Discover this bowl",
+    "back": "Back to the journey",
+    "close": "Close",
+    "bowl": "Bowl {{n}} of {{total}}",
+    "story": "The story",
+    "atThisStop": "Also at this stop",
+    "prev": "Previous bowl",
+    "next": "Next bowl",
+    "dialogLabel": "Dish details",
+    "photoSoon": "Photo coming soon",
+    "videoSoon": "Video coming soon"
   }
 }

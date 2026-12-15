@@ -1,6 +1,7 @@
-import { CornerDownRight, Landmark, MapPin } from 'lucide-react'
+import { ArrowRight, CornerDownRight, Landmark, MapPin } from 'lucide-react'
 import { Suspense, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link, useLocation, useParams } from 'react-router-dom'
 
 import { type DishId, getDish } from '@/content/dishes'
 import { getDishPhoto } from '@/content/dishPhotos'
@@ -14,10 +15,9 @@ import { TERRAIN_STOPS, type TerrainStop } from '../contract'
 import { DISH_PHOTO_SIZES, LINEAGE, preloadPhoto, SHORT_NAME } from './dish/labels'
 
 /*
- * Dish panel of the terrain tour. Flat surfaces only, no wash fading into the map (client feedback 2026-12-15):
- * on desktop the panel has no surface of its own and sits in the page's solid content column (the caller adds a
- * surface through `className` where it floats, as on /dev/terrain); on phones it is a solid sheet with a clear,
- * hairlined top edge. No frosted glass. Stop name in tracked caps with the stop's dishes as quiet dots, the dish photo, the name
+ * Dish panel of the terrain tour, "ink wash on silk": no card, no frosted glass. The words sit in a pool of ink
+ * whose edge feathers into the map (a translucent core + one wide soft shadow on desktop; a bottom-up gradient
+ * sheet on phones). Stop name in tracked caps with the stop's dishes as quiet dots, the dish photo, the name
  * (Montserrat), the client's tagline (script), the place and the short summary. Text comes from the `dishes`
  * namespace in the current i18next language (the dev page has no :lang param; i18next falls back to 'en').
  *
@@ -76,8 +76,17 @@ export function DishPanel(props: DishPanelProps) {
 function DishPanelBody({ dishId, stopId, className }: DishPanelProps) {
   const { t, i18n } = useTranslation(['dishes', 'map'])
   const { t: tUi } = useTranslation()
-  const ui = { bornFrom: tUi('terrain.panel.bornFrom'), dishesHere: tUi('terrain.panel.dishesHere') }
+  const ui = {
+    bornFrom: tUi('terrain.panel.bornFrom'),
+    dishesHere: tUi('terrain.panel.dishesHere'),
+    details: tUi('dish.panelCta'),
+  }
   const isThai = (i18n.resolvedLanguage ?? i18n.language ?? '').startsWith('th')
+  // The dish page opens over the current page (App renders it as an overlay while this location is kept).
+  const location = useLocation()
+  const { lang: urlLang } = useParams()
+  const lang = urlLang ?? (i18n.resolvedLanguage ?? 'en').split('-')[0]
+  const detail = (id: DishId) => ({ to: `/${lang}/dish/${id}`, state: { backgroundLocation: location } })
   const titleId = useId()
 
   const [view, setView] = useState<View>(() => ({ shown: dishId ? { dishId, stopId } : null, rev: 0, mode: 'none' }))
@@ -252,18 +261,33 @@ function DishPanelBody({ dishId, stopId, className }: DishPanelProps) {
         aria-labelledby={shown ? titleId : undefined}
         inert={!dishId}
         data-dish-panel={shown?.dishId}
-        className={cn(
-          'pointer-events-auto relative isolate flex flex-col text-steam',
-          'max-md:px-5 max-md:pt-4 max-md:pb-[calc(1.25rem+env(safe-area-inset-bottom))]',
-          className,
-        )}
+        className={cn('pointer-events-auto relative isolate flex flex-col text-steam', className)}
       >
-        {/* Phones: a solid sheet with a clear top edge (one hairline), no fade into the map. */}
+        {/*
+         * Ink pool. Desktop: a translucent core whose edge is one wide, soft shadow of the same ink (painted once,
+         * no blur filter), so the panel bleeds into the map instead of sitting on it. Phones: a sheet that rises
+         * from the bottom edge of the screen, solid at the bottom and fading out above the text.
+         */}
         <span
           aria-hidden
-          className="pointer-events-none absolute inset-0 -z-10 rounded-t-[1.25rem] border-t border-gold-pale/15 bg-ink md:hidden"
+          className={cn(
+            'pointer-events-none absolute -z-10',
+            'max-md:-inset-x-4 max-md:-top-14 max-md:-bottom-[calc(1rem+env(safe-area-inset-bottom))]',
+            'max-md:bg-[linear-gradient(to_top,rgb(11_53_64/0.96),rgb(11_53_64/0.9)_62%,rgb(11_53_64/0.55)_84%,transparent)]',
+            'md:inset-3 md:rounded-[2.5rem] md:bg-ink/72 md:shadow-[0_0_56px_36px_rgb(11_53_64/0.72)]',
+          )}
         />
-        {shown ? <PanelContent shown={shown} titleId={titleId} bodyRef={bodyRef} ui={ui} isThai={isThai} t={t} /> : null}
+        {shown ? (
+          <PanelContent
+            shown={shown}
+            titleId={titleId}
+            bodyRef={bodyRef}
+            ui={ui}
+            isThai={isThai}
+            t={t}
+            detail={detail(shown.dishId)}
+          />
+        ) : null}
       </aside>
       <p aria-live="polite" aria-atomic="true" className="sr-only">
         {live}
@@ -297,12 +321,14 @@ interface PanelContentProps {
   shown: Shown
   titleId: string
   bodyRef: React.RefObject<HTMLDivElement | null>
-  ui: { bornFrom: string; dishesHere: string }
+  ui: { bornFrom: string; dishesHere: string; details: string }
   isThai: boolean
   t: T
+  /** Link to the dish page. */
+  detail: { to: string; state: unknown }
 }
 
-function PanelContent({ shown, titleId, bodyRef, ui, isThai, t }: PanelContentProps) {
+function PanelContent({ shown, titleId, bodyRef, ui, isThai, t, detail }: PanelContentProps) {
   const { dishId } = shown
   const s = resolveStop(shown.stopId, dishId)
   const number = pad2((s?.index ?? 0) + 1)
@@ -316,12 +342,11 @@ function PanelContent({ shown, titleId, bodyRef, ui, isThai, t }: PanelContentPr
 
   return (
     <>
-      <header data-stop className={cn('shrink-0 px-1 md:px-0 md:pb-1', !multi && 'md:hidden')}>
+      <header data-stop className="shrink-0 px-1 md:px-6 md:pt-5">
         <div className="flex items-center gap-3">
-          {/* Desktop: the readout above already names the stop; only the dish dots stay. */}
           <p
             lang="vi"
-            className="font-caps text-[0.625rem] leading-[1.6] font-medium tracking-[0.3em] text-gold-pale/75 uppercase md:sr-only"
+            className="font-caps text-[0.625rem] leading-[1.6] font-medium tracking-[0.3em] text-gold-pale/75 uppercase md:text-[0.6875rem]"
           >
             {s?.stop.name}
           </p>
@@ -350,10 +375,11 @@ function PanelContent({ shown, titleId, bodyRef, ui, isThai, t }: PanelContentPr
       </header>
 
       <div ref={bodyRef} className="min-h-0 overflow-hidden">
-        <div className="grid grid-cols-[4.5rem_minmax(0,1fr)] content-start gap-x-3.5 px-1 pt-2.5 md:block md:px-0 md:pt-4">
+        {/* `relative`: the dish link below stretches over the whole body (photo and words open the dish page). */}
+        <div className="relative grid grid-cols-[4.5rem_minmax(0,1fr)] content-start gap-x-3.5 px-1 pt-2.5 md:block md:px-6 md:pt-4 md:pb-6">
           <figure
             data-reveal
-            className="relative row-span-3 aspect-square self-start overflow-hidden rounded-lg bg-teal-night md:aspect-[3/2] md:max-h-[25svh] md:w-full md:[@media(max-height:760px)]:max-h-[18svh] md:rounded-[1.25rem]"
+            className="relative row-span-3 aspect-square self-start overflow-hidden rounded-lg bg-teal-night md:aspect-[3/2] md:max-h-[30svh] md:w-full md:[@media(max-height:760px)]:max-h-[22svh] md:rounded-[1.25rem]"
           >
             {photo ? (
               <img
@@ -438,6 +464,22 @@ function PanelContent({ shown, titleId, bodyRef, ui, isThai, t }: PanelContentPr
               <span>{t('map:heritage.nationalIch')}</span>
             </p>
           ) : null}
+
+          <Link
+            data-reveal
+            to={detail.to}
+            state={detail.state}
+            className={cn(
+              'col-span-2 mt-2.5 inline-flex w-fit items-center gap-1.5 rounded-full text-[0.6875rem] font-medium text-gold-pale transition-colors hover:text-gold md:mt-5',
+              'font-caps tracking-[0.22em] uppercase [:root:lang(th)_&]:tracking-normal [:root:lang(th)_&]:normal-case [:root:lang(th)_&]:text-xs',
+              // Stretched over the photo and the words: the whole dish is the link.
+              "after:absolute after:inset-0 after:rounded-[1.25rem] after:content-['']",
+              'focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-gold',
+            )}
+          >
+            {ui.details}
+            <ArrowRight aria-hidden className="size-3.5" strokeWidth={1.75} />
+          </Link>
         </div>
       </div>
     </>

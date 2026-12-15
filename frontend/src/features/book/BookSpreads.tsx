@@ -12,9 +12,7 @@
 import type { ReactNode, Ref } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import chefPhoto from '@/assets/people/chef-quan.jpg'
-import ribbonWave from '@/assets/identity/ribbon-wave.png'
-import { BrandLockup } from '@/components/brand'
+import coverFront from '@/assets/book/cover-front.jpg'
 import { parseLangRuns } from '@/lib/text'
 import { cn } from '@/lib/utils'
 
@@ -43,17 +41,11 @@ export function CoverFace({ headingId }: { headingId?: string }) {
   const { t } = useTranslation('book')
   return (
     <div className="pho-cover">
-      <img className="is-ribbon" src={ribbonWave} alt="" aria-hidden="true" width={758} height={286} decoding="async" />
-      <span className="is-frame" aria-hidden="true" />
-      <BrandLockup variant="stage" decorative className="is-logo w-[50cqw] max-w-none" />
-      <h2 id={headingId} className="is-title text-balance">
+      {/* The printed front cover (see coverArt.ts): its own title and logo, so the heading is for readers only. */}
+      <img className="is-art" src={coverFront} alt={t('cover.artAlt')} width={1200} height={2182} decoding="async" />
+      <h2 id={headingId} className="sr-only">
         {t('cover.title')}
       </h2>
-      <div className="is-oval">
-        <img src={chefPhoto} alt={t('cover.photoAlt')} width={745} height={745} decoding="async" />
-      </div>
-      <p className="is-byline">{t('cover.byline')}</p>
-      <p className="is-place pho-caps">{t('cover.place')}</p>
     </div>
   )
 }

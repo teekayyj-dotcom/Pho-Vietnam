@@ -34,13 +34,11 @@ import { type BookFrame, type BookGeometry, HANDOFF, hingeZ } from './bookTimeli
 import {
   BOOK_COLORS as C,
   type CoverImages,
-  type CoverText,
   drawCover,
   drawInside,
   drawPageEdge,
   drawPageTop,
   drawShadow,
-  loadCoverFonts,
   loadCoverImages,
 } from './coverArt'
 
@@ -50,7 +48,6 @@ export interface BookSceneApi {
 }
 
 export interface BookSceneProps {
-  coverText: CoverText
   /**
    * Called with the API as soon as the renderer exists (`ready` false: push geometry and frames), again once
    * the cover art is drawn (`ready` true: the canvas can be shown), and with null when it is gone.
@@ -76,7 +73,6 @@ const HANDOFF_NORMAL = new Vector3(0, 0, 1).applyEuler(new Euler(-HANDOFF.rx * D
 const AMBIENT = 1 - KEY * Math.max(0, HANDOFF_NORMAL.dot(KEY_DIR))
 
 interface Controller {
-  setCoverText(text: CoverText): void
   dispose(): void
 }
 
@@ -96,7 +92,6 @@ function canvasTexture(canvas: HTMLCanvasElement, anisotropy: number): CanvasTex
 
 function createController(
   host: HTMLDivElement,
-  initialText: CoverText,
   onReady: (api: BookSceneApi | null, ready: boolean) => void,
 ): Controller & { api: BookSceneApi } {
   const renderer = new WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'default' })
@@ -139,10 +134,10 @@ function createController(
 
   const white = new Color(0xffffff)
   const mat = {
-    board: new MeshLambertMaterial({ color: C.tealDeep }),
-    boardEdge: new MeshLambertMaterial({ color: C.tealNight }),
-    cover: new MeshLambertMaterial({ color: C.tealDeep }),
-    inside: new MeshLambertMaterial({ color: C.tealDeep }),
+    board: new MeshLambertMaterial({ color: C.board }),
+    boardEdge: new MeshLambertMaterial({ color: C.boardEdge }),
+    cover: new MeshLambertMaterial({ color: C.board }),
+    inside: new MeshLambertMaterial({ color: C.board }),
     pageTop: new MeshLambertMaterial({ color: white, map: texTop }),
     pageEdge: new MeshLambertMaterial({ color: white, map: texEdge }),
     pageSide: new MeshLambertMaterial({ color: C.sandLight }),
@@ -155,7 +150,6 @@ function createController(
   let spine: Mesh | null = null
   let geo: BookGeometry | null = null
   let frame: BookFrame | null = null
-  let text = initialText
   let images: CoverImages | null = null
   let disposed = false
   let ready = false
@@ -165,16 +159,14 @@ function createController(
   async function drawCoverTextures(): Promise<void> {
     if (!geo) return
     const g = geo
-    const t = text
     images ??= await loadCoverImages()
-    await loadCoverFonts(t)
-    if (disposed || geo !== g || text !== t) return
+    if (disposed || geo !== g) return
     const boardW = g.pageW + g.overhang
     const boardH = g.pageH + g.overhang * 2
     const cw = 1024
     const ch = Math.round((cw * boardH) / boardW)
     const coverCanvas = makeCanvas(cw, ch)
-    drawCover(coverCanvas, t, images)
+    drawCover(coverCanvas, images)
     const insideCanvas = makeCanvas(512, Math.round((512 * boardH) / boardW))
     drawInside(insideCanvas, (512 * g.overhang) / boardW, (insideCanvas.height * g.overhang) / boardH)
 
@@ -326,17 +318,6 @@ function createController(
 
   return {
     api,
-    setCoverText(next) {
-      if (
-        next.lang === text.lang &&
-        next.title === text.title &&
-        next.byline === text.byline &&
-        next.place === text.place
-      )
-        return
-      text = next
-      void drawCoverTextures()
-    },
     dispose() {
       disposed = true
       if (raf) cancelAnimationFrame(raf)
@@ -355,34 +336,25 @@ function createController(
 }
 
 /** Lazy default export: `React.lazy(() => import('./BookScene'))`. */
-export default function BookScene({ coverText, onReady, className }: BookSceneProps) {
+export default function BookScene({ onReady, className }: BookSceneProps) {
   const hostRef = useRef<HTMLDivElement>(null)
-  const ctlRef = useRef<Controller | null>(null)
-  const textRef = useRef(coverText)
 
   useEffect(() => {
     const host = hostRef.current
     if (!host) return
     let ctl: Controller & { api: BookSceneApi }
     try {
-      ctl = createController(host, textRef.current, onReady)
+      ctl = createController(host, onReady)
     } catch {
       onReady(null, false)
       return
     }
-    ctlRef.current = ctl
     onReady(ctl.api, false)
     return () => {
-      ctlRef.current = null
       ctl.dispose()
       onReady(null, false)
     }
   }, [onReady])
-
-  useEffect(() => {
-    textRef.current = coverText
-    ctlRef.current?.setCoverText(coverText)
-  }, [coverText])
 
   return <div ref={hostRef} className={className} aria-hidden="true" />
 }

@@ -5,6 +5,13 @@
  * Never put `opacity` or `overflow: hidden` on a preserve-3d element: both flatten it.
  */
 
+/* The printed cover's teal (coverArt.ts `C.board`): boards, cover leaf, inside of the cover. */
+.pho-book-stage,
+.pho-book-flat {
+  --book-board: #174a54;
+  --book-board-edge: #113a43;
+}
+
 /* ---------------------------------------------------------------- stage (scroll mode) */
 .pho-book-stage {
   --page-ratio: 0.74;
@@ -56,7 +63,7 @@
   transform-style: preserve-3d;
 }
 .pho-book-board {
-  background: var(--color-teal-deep);
+  background: var(--book-board);
   border-radius: 0 3px 3px 0;
 }
 .pho-book-cover {
@@ -72,7 +79,7 @@
   height: var(--board);
   transform-origin: 50% 0;
   transform: rotateX(-90deg);
-  background: var(--color-teal-night);
+  background: var(--book-board-edge);
 }
 .pho-book-cover > .pho-book-edge {
   transform: rotateX(90deg);
@@ -108,7 +115,7 @@
 }
 .pho-book-cover > .pho-book-face.is-back {
   transform: rotateY(180deg);
-  background: var(--color-teal-deep);
+  background: var(--book-board);
   border-radius: 4px 0 0 4px;
 }
 /* The endpaper on the inside of the cover, flush with the spine (on the right once the cover is open). */
@@ -312,82 +319,21 @@
 }
 
 /* ---------------------------------------------------------------- cover face (CSS cover) */
-/* Mirrors COVER_LAYOUT in coverArt.ts (fractions of the board width = cqw, height = cqh). */
+/* The printed front cover (coverArt.ts: same file, width-fit and centred, as on the three.js board). */
 .pho-cover {
   position: absolute;
   inset: 0;
-  container-type: size;
   overflow: hidden;
-  background: var(--color-teal-deep);
-  background-image: var(--gradient-stage);
-  color: var(--color-gold-pale);
-  text-align: center;
+  background: var(--book-board);
 }
-.pho-cover > * {
+.pho-cover .is-art {
   position: absolute;
-  margin: 0;
-}
-.pho-cover .is-ribbon {
-  width: 135cqw;
-  max-width: none;
-  left: -18cqw;
-  bottom: -9.17cqw;
-  opacity: 0.3;
-}
-.pho-cover .is-frame {
-  inset: 4.5cqw;
-  border: 1px solid rgb(241 230 192 / 0.35);
-}
-.pho-cover .is-logo {
-  top: 9.5cqh;
-  left: 25cqw;
-  width: 50cqw;
-}
-.pho-cover .is-title {
-  top: calc(9.5cqh + 50cqw * 379 / 566 + 4.5cqw);
-  left: 10cqw;
-  width: 80cqw;
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 5.6cqw;
-  line-height: 1.25;
-  color: var(--color-gold);
-}
-.pho-cover .is-title:lang(th) {
-  line-height: 1.5;
-}
-.pho-cover .is-oval {
-  left: 35cqw;
-  top: calc(66.5cqh - 19cqw);
-  width: 30cqw;
-  height: 38cqw;
-  border-radius: 50%;
-  overflow: hidden;
-  background: var(--color-teal-night);
-  box-shadow: 0 0 0 max(1.5px, 0.3cqw) rgb(241 230 192 / 0.85);
-}
-.pho-cover .is-oval img {
+  left: 0;
+  top: 50%;
   width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transform: scale(1.35);
-  transform-origin: 50% 35%;
-}
-.pho-cover .is-byline {
-  left: 0;
-  right: 0;
-  top: calc(66.5cqh + 19cqw + 5cqw);
-  font-size: 4cqw;
-  font-weight: 500;
-  line-height: 1;
-  color: var(--color-steam);
-}
-.pho-cover .is-place {
-  left: 0;
-  right: 0;
-  top: 92.5cqh;
+  max-width: none;
+  height: auto;
   translate: 0 -50%;
-  font-size: 2.8cqw;
 }
 
 /* ---------------------------------------------------------------- UI over the stage */

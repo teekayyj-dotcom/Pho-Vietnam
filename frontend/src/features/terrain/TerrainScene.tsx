@@ -36,6 +36,7 @@ import type { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBl
 
 import { loadGeo } from '@/features/map/geo'
 import { gsap } from '@/lib/gsap'
+import { isPageCovered, onPageCover } from '@/lib/pageCover'
 
 import {
   DEFAULT_CAMERA,
@@ -300,7 +301,8 @@ function createController(
   const frameListeners = new Set<() => void>()
   const callListener = (cb: () => void) => cb()
 
-  const running = () => !disposed && inView && !contextLost && !document.hidden
+  // Not while the dish page covers the home page (lib/pageCover).
+  const running = () => !disposed && inView && !contextLost && !document.hidden && !isPageCovered()
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
 
   /** Step every province fade toward its target; eased weights go to the terrain and the lines. True while fading. */
@@ -419,6 +421,7 @@ function createController(
   })
   io.observe(host)
   document.addEventListener('visibilitychange', wake)
+  const offCover = onPageCover(wake)
   reducedMotion.addEventListener('change', wake)
   const onLost = (e: Event) => {
     e.preventDefault()
@@ -543,6 +546,7 @@ function createController(
       ro.disconnect()
       io.disconnect()
       document.removeEventListener('visibilitychange', wake)
+      offCover()
       reducedMotion.removeEventListener('change', wake)
       canvas.removeEventListener('webglcontextlost', onLost)
       terrain?.dispose()

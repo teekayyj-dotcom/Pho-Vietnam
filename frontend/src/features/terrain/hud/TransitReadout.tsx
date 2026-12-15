@@ -9,7 +9,7 @@ import { TERRAIN_BEATS, TERRAIN_STOPS } from '../contract'
 import { JOURNEY_KM, LEG_KM, type TourStep } from '../tour'
 
 /*
- * Editorial readout: the place in the script face (Great Vibes; Noto Sans Thai in Thai), then
+ * Editorial readout, "ink wash on silk": the place in the script face (Great Vibes; Noto Sans Thai in Thai), then
  * one warm sentence in Montserrat with the distance folded into it ("242 km south — from the stone highlands to
  * the old capital"). No coordinates, no transit numbers.
  *
@@ -119,10 +119,17 @@ export function TransitReadout({ step, duration, align = 'end', className }: Tra
         align === 'end' && 'md:items-end md:text-right',
         className,
       )}
-      // No wash behind the words (client feedback 2026-12-15); a text shadow keeps them legible where they sit
-      // over the map (phones, /dev/terrain). In the home page's solid column it is invisible.
-      style={{ textShadow: '0 1px 14px rgb(11 53 64 / 0.9), 0 0 3px rgb(11 53 64 / 0.6)' }}
+      style={{ textShadow: '0 1px 18px rgb(11 53 64 / 0.85), 0 0 3px rgb(11 53 64 / 0.5)' }}
     >
+      {/* Ink wash behind the words: a soft pool, no edges. Static, painted once. */}
+      <div
+        aria-hidden
+        className="absolute -inset-x-[18%] -inset-y-[55%] -z-10"
+        style={{
+          background:
+            'radial-gradient(closest-side, rgb(11 53 64 / 0.62), rgb(11 53 64 / 0.38) 55%, rgb(11 53 64 / 0.12) 80%, transparent)',
+        }}
+      />
       <p
         ref={titleRef}
         lang={step.stop ? 'vi' : undefined}

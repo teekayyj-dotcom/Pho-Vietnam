@@ -1,60 +1,26 @@
 /**
- * Runtime canvas art for the three.js book: the front cover (teal stage gradient, gold logo, title, byline,
- * date, the chef's portrait in a thin gold-pale oval), the inside of the cover, page tops, page edges and the
- * soft contact shadow. No three.js import here, so this stays a plain module.
+ * Runtime canvas art for the three.js book: the front cover, the inside of the cover, page tops, page edges and
+ * the soft contact shadow. No three.js import here, so this stays a plain module.
  *
- * The layout numbers in COVER_LAYOUT are shared with the CSS cover (book.css, `.pho-cover`), which is the
- * no-WebGL fallback and the reduced-motion cover, so both read the same.
+ * The front cover is the printed book's own (docs/references/Assest/Bìa Sách Demo (1).pdf, page 1, right
+ * half). The PDF cover is nearly square and the board is portrait, so `cover-front.jpg` is that cover with
+ * 5% trimmed off each side and the flat teal extended above and below (rows repeated, spine shade included):
+ * it is 0.55 wide for 1 tall, taller than any board, and is drawn width-fit, centred. The CSS cover
+ * (book.css, `.pho-cover`) shows the same file the same way.
  */
-import chefPhoto from '@/assets/people/chef-quan.jpg'
-import logoGold from '@/assets/identity/logo-dark.png'
-import ribbonWave from '@/assets/identity/ribbon-wave.png'
-
-export interface CoverText {
-  lang: string
-  title: string
-  byline: string
-  place: string
-}
+import coverFront from '@/assets/book/cover-front.jpg'
 
 export interface CoverImages {
-  logo: HTMLImageElement
-  ribbon: HTMLImageElement
-  chef: HTMLImageElement
+  cover: HTMLImageElement
 }
 
-/** Fractions of the board width (cw) / height (ch). Mirrored in book.css. */
-export const COVER_LAYOUT = {
-  frameInset: 0.045, // cw
-  logoTop: 0.095, // ch: the logo opens the cover (nothing above it)
-  logoW: 0.5, // cw (final lockup, 566 × 379: about the former logo's height)
-  titleGap: 0.045, // cw below the logo
-  titleSize: 0.056, // cw
-  ovalCY: 0.665, // ch
-  ovalRX: 0.15, // cw
-  ovalRY: 0.19, // cw
-  photoZoom: 1.35,
-  photoOriginY: 0.35, // of the oval box: the face sits in the upper middle of the square photo
-  bylineGap: 0.05, // cw below the oval
-  bylineSize: 0.04, // cw
-  placeY: 0.925, // ch
-  placeSize: 0.028, // cw
-} as const
-
 const C = {
-  tealGlow: '#0e8080',
-  tealDeep: '#0d535f',
-  tealNight: '#104c59',
-  gold: '#ddc681',
-  goldPale: '#f1e6c0',
+  /** The printed cover's teal (sampled from the PDF): boards, inside of the cover. */
+  board: '#174a54',
+  boardEdge: '#113a43',
   cream: '#fbf5ea',
   sandLight: '#f3e6cf',
-  sand: '#e7c89f',
-  steam: '#fffdf8',
-  ink: '#0b3540',
 } as const
-
-const FONT_STACK = '"Montserrat Variable", "Noto Sans Thai Variable", ui-sans-serif, system-ui, sans-serif'
 
 function loadImage(src: string): Promise<HTMLImageElement> {
   const img = new Image()
@@ -65,170 +31,23 @@ function loadImage(src: string): Promise<HTMLImageElement> {
 
 let imagesPromise: Promise<CoverImages> | null = null
 
-/** Preload and decode the logo, the ribbon wave and the chef's portrait (once per page). */
+/** Preload and decode the cover art (once per page). */
 export function loadCoverImages(): Promise<CoverImages> {
-  imagesPromise ??= Promise.all([loadImage(logoGold), loadImage(ribbonWave), loadImage(chefPhoto)]).then(
-    ([logo, ribbon, chef]) => ({ logo, ribbon, chef }),
-  )
+  imagesPromise ??= loadImage(coverFront).then((cover) => ({ cover }))
   return imagesPromise
 }
 
-/**
- * Make sure the Montserrat / Noto Sans Thai faces (and the unicode-range subsets these strings need) are
- * loaded before drawing: `document.fonts.ready` alone does not fetch subsets nobody has used yet.
- */
-export async function loadCoverFonts(text: CoverText): Promise<void> {
-  if (typeof document === 'undefined' || !document.fonts) return
-  const sample = `${text.title} ${text.byline} ${text.place}`
-  const specs = ['500 32px', '600 32px', '700 32px'].map((w) => `${w} ${FONT_STACK}`)
-  await document.fonts.ready
-  await Promise.all(specs.map((s) => document.fonts.load(s, sample).catch(() => [])))
-}
-
-function caps(text: string, lang: string): string {
-  return lang === 'th' ? text : text.toLocaleUpperCase(lang)
-}
-
-/** Draw centred text with letter spacing (manual, so it works where `ctx.letterSpacing` does not). */
-function drawTracked(ctx: CanvasRenderingContext2D, text: string, cx: number, y: number, tracking: number) {
-  if (tracking <= 0) {
-    ctx.textAlign = 'center'
-    ctx.fillText(text, cx, y)
-    return
-  }
-  const chars = Array.from(text)
-  const widths = chars.map((ch) => ctx.measureText(ch).width)
-  const total = widths.reduce((sum, w) => sum + w, 0) + tracking * (chars.length - 1)
-  let x = cx - total / 2
-  ctx.textAlign = 'left'
-  chars.forEach((ch, i) => {
-    ctx.fillText(ch, x, y)
-    x += widths[i] + tracking
-  })
-}
-
-/** Greedy word wrap (Thai: by Intl.Segmenter words, so marks stay on their consonant). */
-function wrapLines(ctx: CanvasRenderingContext2D, text: string, maxWidth: number, lang: string): string[] {
-  const words: string[] = []
-  if (lang === 'th' && typeof Intl !== 'undefined' && 'Segmenter' in Intl) {
-    for (const s of new Intl.Segmenter('th', { granularity: 'word' }).segment(text)) words.push(s.segment)
-  } else {
-    words.push(...text.split(/(\s+)/u))
-  }
-  const lines: string[] = []
-  let line = ''
-  for (const w of words) {
-    const next = line + w
-    if (line && ctx.measureText(next.trim()).width > maxWidth) {
-      lines.push(line.trim())
-      line = w.trimStart()
-    } else line = next
-  }
-  if (line.trim()) lines.push(line.trim())
-  return lines
-}
-
-/** The teal stage gradient (architecture §8.2 `--gradient-stage`). */
-function stageGradient(ctx: CanvasRenderingContext2D, w: number, h: number) {
-  const r = Math.hypot(w, h) * 0.62
-  const g = ctx.createRadialGradient(w * 0.5, h * 0.45, 0, w * 0.5, h * 0.45, r)
-  g.addColorStop(0, C.tealGlow)
-  g.addColorStop(0.55, C.tealDeep)
-  g.addColorStop(1, C.tealNight)
-  ctx.fillStyle = g
-  ctx.fillRect(0, 0, w, h)
-}
-
-export function drawCover(canvas: HTMLCanvasElement, text: CoverText, img: CoverImages): void {
+/** The printed front cover: width-fit and centred, the cover teal behind it (as `background-size: 100% auto`). */
+export function drawCover(canvas: HTMLCanvasElement, img: CoverImages): void {
   const ctx = canvas.getContext('2d')
   if (!ctx) return
   const w = canvas.width
   const h = canvas.height
-  const L = COVER_LAYOUT
-  const th = text.lang === 'th'
-  ctx.clearRect(0, 0, w, h)
-  stageGradient(ctx, w, h)
-
-  // Ribbon waves along the bottom, as on the identity poster.
-  const rw = w * 1.35
-  const rh = (rw * img.ribbon.naturalHeight) / img.ribbon.naturalWidth
-  ctx.globalAlpha = 0.3
-  ctx.drawImage(img.ribbon, -w * 0.18, h - rh * 0.82, rw, rh)
-  ctx.globalAlpha = 1
-
-  // Hairline frame.
-  const inset = w * L.frameInset
-  ctx.strokeStyle = 'rgba(241, 230, 192, 0.35)'
-  ctx.lineWidth = Math.max(1, w * 0.0018)
-  ctx.strokeRect(inset, inset, w - inset * 2, h - inset * 2)
-
-  ctx.textBaseline = 'middle'
-
-  // Logo.
-  const lw = w * L.logoW
-  const lh = (lw * img.logo.naturalHeight) / img.logo.naturalWidth
-  const logoTop = h * L.logoTop
-  ctx.drawImage(img.logo, (w - lw) / 2, logoTop, lw, lh)
-
-  // Title.
-  const titleSize = w * L.titleSize
-  ctx.font = `700 ${titleSize}px ${FONT_STACK}`
-  ctx.fillStyle = C.gold
-  ctx.textAlign = 'center'
-  const lines = wrapLines(ctx, text.title, w * 0.8, text.lang)
-  const lineH = titleSize * (th ? 1.5 : 1.25)
-  let ty = logoTop + lh + w * L.titleGap + lineH / 2
-  for (const line of lines) {
-    ctx.fillText(line, w / 2, ty)
-    ty += lineH
-  }
-
-  // Portrait in an oval with a thin gold-pale line.
-  const cx = w / 2
-  const cy = h * L.ovalCY
-  const rx = w * L.ovalRX
-  const ry = w * L.ovalRY
-  const boxX = cx - rx
-  const boxY = cy - ry
-  const boxW = rx * 2
-  const boxH = ry * 2
-  ctx.save()
-  ctx.beginPath()
-  ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2)
-  ctx.clip()
-  ctx.fillStyle = C.tealNight
-  ctx.fillRect(boxX, boxY, boxW, boxH)
-  // object-fit: cover, then scale(photoZoom) around (50%, photoOriginY): same as the CSS cover.
-  const k = Math.max(boxW / img.chef.naturalWidth, boxH / img.chef.naturalHeight)
-  const iw = img.chef.naturalWidth * k
-  const ih = img.chef.naturalHeight * k
-  const ox = boxX + boxW * 0.5
-  const oy = boxY + boxH * L.photoOriginY
-  ctx.translate(ox, oy)
-  ctx.scale(L.photoZoom, L.photoZoom)
-  ctx.translate(-ox, -oy)
-  ctx.drawImage(img.chef, boxX + (boxW - iw) / 2, boxY + (boxH - ih) / 2, iw, ih)
-  ctx.restore()
-  ctx.beginPath()
-  ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2)
-  ctx.strokeStyle = C.goldPale
-  ctx.globalAlpha = 0.85
-  ctx.lineWidth = Math.max(1.5, w * 0.003)
-  ctx.stroke()
-  ctx.globalAlpha = 1
-
-  // Byline.
-  const bylineSize = w * L.bylineSize
-  ctx.font = `500 ${bylineSize}px ${FONT_STACK}`
-  ctx.fillStyle = C.steam
-  ctx.textAlign = 'center'
-  ctx.fillText(text.byline, cx, cy + ry + w * L.bylineGap + bylineSize / 2)
-
-  // Place and date.
-  const placeSize = w * L.placeSize
-  ctx.font = `500 ${placeSize}px ${FONT_STACK}`
-  ctx.fillStyle = C.goldPale
-  drawTracked(ctx, caps(text.place, text.lang), w / 2, h * L.placeY, th ? 0 : placeSize * 0.3)
+  ctx.fillStyle = C.board
+  ctx.fillRect(0, 0, w, h)
+  const ih = (w * img.cover.naturalHeight) / img.cover.naturalWidth
+  ctx.imageSmoothingQuality = 'high'
+  ctx.drawImage(img.cover, 0, (h - ih) / 2, w, ih)
 }
 
 /** Paper tone with the gutter shade on one side (`spine`: where the binding is). */
@@ -249,7 +68,7 @@ export function drawInside(canvas: HTMLCanvasElement, overhangX: number, overhan
   if (!ctx) return
   const w = canvas.width
   const h = canvas.height
-  ctx.fillStyle = C.tealDeep
+  ctx.fillStyle = C.board
   ctx.fillRect(0, 0, w, h)
   paper(ctx, overhangX, overhangY, w - overhangX, h - overhangY * 2, 'right')
 }

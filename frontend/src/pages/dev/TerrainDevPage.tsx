@@ -179,11 +179,11 @@ export default function TerrainDevPage() {
 
       <HudLogo className="absolute top-6 left-7 sm:top-8 sm:left-10" />
 
-      {/* Floats over the full-screen map here, on a flat card (the home page puts it in a solid content column). */}
+      {/* Same placement as the home section (TerrainSection), so this page previews it. */}
       <DishPanel
         dishId={dishId}
         stopId={step.stop?.id ?? null}
-        className="absolute inset-x-5 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] md:inset-x-auto md:top-[calc(50%+2.5rem)] md:bottom-auto md:left-[clamp(1.25rem,4vw,4rem)] md:w-[min(400px,32vw)] md:-translate-y-1/2 md:rounded-2xl md:border md:border-gold-pale/15 md:bg-ink md:p-6"
+        className="absolute inset-x-5 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] md:inset-x-auto md:top-20 md:bottom-0 md:my-auto md:h-fit md:max-h-[calc(100%-6rem)] md:left-[clamp(1.25rem,4vw,4rem)] md:w-[min(400px,32vw)]"
       />
 
       <TransitReadout

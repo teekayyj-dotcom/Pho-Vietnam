@@ -20,8 +20,8 @@ export const LINEAGE: Partial<Record<DishId, DishId>> = {
   'pho-cuon-truc-bach': 'pho-ha-noi',
 }
 
-/** Displayed photo width: a 4.5rem thumbnail on phones; on desktop the content column (≤ 30rem) minus padding. */
-export const DISH_PHOTO_SIZES = '(max-width: 767px) 72px, (max-width: 1250px) 28vw, 376px'
+/** Displayed photo width: a 4.5rem thumbnail on phones; on desktop the panel is min(400px, 32vw) minus padding. */
+export const DISH_PHOTO_SIZES = '(max-width: 767px) 72px, (max-width: 1250px) 28vw, 352px'
 
 /** Images kept referenced so their decoded bitmaps stay in the browser's image cache. */
 const warmed: HTMLImageElement[] = []

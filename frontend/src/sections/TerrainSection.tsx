@@ -21,10 +21,9 @@ const STEP_SVH = 85
  * The scroll scrubs the tour (useScrollTour): the camera flies and the words fade in as you scroll, and one wheel
  * or trackpad gesture moves at most one step, so a fast flick never skips a dish (client feedback 2026-12-15).
  *
- * Layout (2026-12-15: no full-screen wash over the map). Desktop: a flat content column on the left (solid ink,
- * one hairline at its edge) holds the place, the distance and the dish; the map fills the rest, clean, the stop
- * centred in it. Phones (< 768 px): the map fills the screen, the readout sits under the fixed header, the dish is
- * a flat sheet with a clear top edge at the bottom.
+ * Layout: the map fills the screen, with no wash or grain over it (client feedback 2026-12-15). Desktop: dish
+ * panel in the left third, the readout top-right under the header, the stop framed right of centre. Phones
+ * (< 768 px): readout at the top under the fixed header, the dish panel as a compact bottom sheet.
  */
 export function TerrainSection() {
   const { t } = useTranslation()
@@ -58,36 +57,42 @@ export function TerrainSection() {
       // One slice of STEP_SVH per step, plus the pinned screen itself.
       style={{ height: `${TOUR_STEPS.length * STEP_SVH + 100}svh`, backgroundColor: TERRAIN_PALETTE.bgOuter }}
     >
-      <div className="sticky top-0 flex h-svh w-full overflow-hidden font-sans text-steam">
-        {/* Content column (md+). On phones its two parts float over the map instead (absolute). */}
-        <div className="pointer-events-none absolute inset-0 z-10 md:pointer-events-auto md:relative md:inset-auto md:flex md:w-[clamp(22rem,34vw,30rem)] md:shrink-0 md:flex-col md:border-r md:border-gold-pale/15 md:overflow-hidden md:bg-ink md:px-[clamp(2rem,3.2vw,3.25rem)] md:pt-[clamp(5.75rem,13vh,7.5rem)] md:pb-8">
-          <div
-            ref={readoutRef}
-            className="absolute inset-x-5 top-[calc(4.5rem+env(safe-area-inset-top)+0.75rem)] md:static"
-          >
-            <TransitReadout step={step} duration={1.8} align="start" />
-          </div>
-          <div
-            ref={panelRef}
-            className="pointer-events-auto absolute inset-x-0 bottom-0 md:static md:mt-[clamp(1.25rem,3.5vh,2.25rem)] md:min-h-0"
-          >
-            <DishPanel dishId={dishId} stopId={step.stop?.id ?? null} />
-          </div>
-        </div>
-
-        <div
-          ref={mapRef}
-          className="relative min-w-0 flex-1"
-          style={{
-            backgroundImage: `radial-gradient(ellipse 85% 75% at 50% 42%, ${TERRAIN_PALETTE.bgInner}, ${TERRAIN_PALETTE.bgOuter})`,
-          }}
-        >
+      <div
+        className="sticky top-0 h-svh w-full overflow-hidden font-sans text-steam"
+        style={{
+          backgroundImage: `radial-gradient(ellipse 85% 75% at 50% 42%, ${TERRAIN_PALETTE.bgInner}, ${TERRAIN_PALETTE.bgOuter})`,
+        }}
+      >
+        <div ref={mapRef} className="absolute inset-0">
           {near ? (
             <Suspense fallback={null}>
-              <TerrainScene onReady={onReady} initialCamera={initialCamera} className="absolute inset-0" />
+              <TerrainScene onReady={onReady} initialCamera={initialCamera} className="size-full" />
             </Suspense>
           ) : null}
-          <StopLabels api={api} activeId={step.stop?.id ?? null} />
+        </div>
+
+        <StopLabels api={api} activeId={step.stop?.id ?? null} />
+
+        {/* Full-screen layers, faded by the scroll (useScrollTour); the words inside are placed as before. */}
+        <div ref={panelRef} className="pointer-events-none absolute inset-0">
+          <DishPanel
+            dishId={dishId}
+            stopId={step.stop?.id ?? null}
+            className="absolute inset-x-5 bottom-[calc(1.25rem+env(safe-area-inset-bottom))] md:inset-x-auto md:top-20 md:bottom-0 md:my-auto md:h-fit md:max-h-[calc(100%-6rem)] md:left-[clamp(1.25rem,4vw,4rem)] md:w-[min(400px,32vw)]"
+          />
+        </div>
+
+        <div ref={readoutRef} className="pointer-events-none absolute inset-0">
+          <TransitReadout
+            step={step}
+            duration={1.8}
+            align={step.stop ? 'end' : 'start'}
+            className={
+              step.stop
+                ? 'absolute inset-x-5 top-[calc(4.5rem+env(safe-area-inset-top)+0.75rem)] md:inset-x-auto md:top-[clamp(7rem,15vh,9.5rem)] md:right-[clamp(1.5rem,5vw,5rem)]'
+                : 'absolute inset-x-5 top-[calc(4.5rem+env(safe-area-inset-top)+0.75rem)] md:inset-x-auto md:top-1/2 md:left-[clamp(1.75rem,6vw,5.5rem)] md:-translate-y-1/2'
+            }
+          />
         </div>
       </div>
     </section>

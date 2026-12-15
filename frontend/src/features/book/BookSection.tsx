@@ -22,7 +22,7 @@
  *
  * Works with or without Lenis (ScrollTrigger + native sticky). Reduced motion: stacked panels, no 3D.
  */
-import { lazy, type ReactNode, Suspense, useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { lazy, type ReactNode, Suspense, useCallback, useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { gsap, ScrollTrigger, useGSAP } from '@/lib/gsap'
@@ -50,7 +50,6 @@ import {
   wrapTransform,
 } from './bookTimeline'
 import { applyIslandMorphs, type IslandMorph, liveMainland, measureIslandMorphs, printedMainland } from './mapAlign'
-import type { CoverText } from './coverArt'
 import { supportsWebGL, useMediaQuery, useNearViewport } from './hooks'
 
 const BookScene = lazy(() => import('./BookScene'))
@@ -467,16 +466,6 @@ function BookScroll({ id = 'book', mapSlot, className }: BookSectionProps) {
     [draw],
   )
 
-  const coverText = useMemo<CoverText>(
-    () => ({
-      lang,
-      title: t('cover.title'),
-      byline: t('cover.byline'),
-      place: t('cover.place'),
-    }),
-    [t, lang],
-  )
-
   const openBook = () => {
     const st = triggerRef.current
     if (!st) return
@@ -499,7 +488,7 @@ function BookScroll({ id = 'book', mapSlot, className }: BookSectionProps) {
         <div ref={glRef} className="pointer-events-none absolute inset-0" style={{ opacity: 0, visibility: 'hidden' }}>
           {webgl && near ? (
             <Suspense fallback={null}>
-              <BookScene coverText={coverText} onReady={onScene} className="absolute inset-0" />
+              <BookScene onReady={onScene} className="absolute inset-0" />
             </Suspense>
           ) : null}
         </div>

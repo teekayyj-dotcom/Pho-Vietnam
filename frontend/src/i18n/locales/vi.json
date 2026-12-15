@@ -109,5 +109,18 @@
       "bornFrom": "Ra đời từ",
       "dishesHere": "Các món tại điểm dừng này"
     }
+  },
+  "dish": {
+    "panelCta": "Khám phá bát phở này",
+    "back": "Quay lại hành trình",
+    "close": "Đóng",
+    "bowl": "Bát {{n}} / {{total}}",
+    "story": "Câu chuyện",
+    "atThisStop": "Cũng tại điểm dừng này",
+    "prev": "Bát trước",
+    "next": "Bát tiếp theo",
+    "dialogLabel": "Thông tin món phở",
+    "photoSoon": "Ảnh đang cập nhật",
+    "videoSoon": "Video đang cập nhật"
   }
 }

@@ -6,7 +6,16 @@ import { MOTION_QUERIES } from '@/lib/motion'
 import { getLenis } from '@/lib/scroll'
 
 import { DEFAULT_PARAMS, type TerrainCameraState, type TerrainSceneApi } from './contract'
-import { type CameraPath, cameraPath, flightDuration, haversineKm, stepCamera, TOUR_STEPS, type TourStep } from './tour'
+import {
+  type CameraPath,
+  cameraPath,
+  flightDuration,
+  haversineKm,
+  STOP_SCREEN_X,
+  stepCamera,
+  TOUR_STEPS,
+  type TourStep,
+} from './tour'
 
 /*
  * Scroll-scrubbed tour for the home page (client feedback 2026-12-15: "reveal gradually as you scroll; fast
@@ -38,8 +47,8 @@ const IN1 = 0.55
 const IN0_STILL = 0.06
 const IN1_STILL = 0.3
 const OUT0 = 0.86
-/** Stop centred in the map area (the words have their own column). */
-const SCREEN_X = 0.5
+/** Where the stop lands across the screen: right of centre, clear of the dish panel on the left. */
+const SCREEN_X = STOP_SCREEN_X
 /** Smoothing time constant of `cam` (s), and its top speed outside flights (slices per second). */
 const TAU = 0.2
 const FAST = 2.4
@@ -258,7 +267,8 @@ export function useScrollTour({ section, map, readout, panel }: ScrollTourRefs):
       if (prev && prev(data) === false) return false
       const e = data.event
       const lenis = host
-      if (!lenis || !e.type.includes('wheel') || !data.deltaY || reduce.matches) return true
+      // Held Lenis (a page over this one, e.g. the dish page): its own scroll is not ours to guard.
+      if (!lenis || lenis.isStopped || !e.type.includes('wheel') || !data.deltaY || reduce.matches) return true
       // When the event was made, not when this busy thread got to it.
       const now = e.timeStamp || performance.now()
       const dir = Math.sign(data.deltaY)

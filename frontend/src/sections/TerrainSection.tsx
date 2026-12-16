@@ -19,8 +19,8 @@ const STEAM_HEADER_SVH = APPROACH_SLICES * STEP_SVH * 0.4
 /*
  * The relief-map journey right after the hero intro: a tilted 3D map of Vietnam, pinned full-screen while the page
  * scrolls through the overview and the seven dishes (Vùng núi phía Bắc → Hà Nội ×4 → Nam Định → Sài Gòn).
- * The scroll scrubs the tour (useScrollTour): the camera flies and the words fade in as you scroll, and one wheel
- * or trackpad gesture moves at most one step, so a fast flick never skips a dish (client feedback 2026-12-15).
+ * The scroll scrubs the tour (useScrollTour): the camera flies and the words fade in as you scroll, exactly as
+ * far as you scroll, and stop when the scroll stops (client feedback 2026-12-17).
  *
  * Way in (option A, 2026-12-16): the hero intro is held still while this section comes up over it, transparent;
  * meanwhile steam wells up from the bottom of the screen and fills it (ApproachSteam). Under the full steam this
@@ -115,6 +115,7 @@ export function TerrainSection() {
           <DishPanel
             dishId={dishId}
             stopId={step.stop?.id ?? null}
+            scrubbed
             className="absolute inset-x-5 bottom-[calc(1.25rem+env(safe-area-inset-bottom))] md:inset-x-auto md:top-20 md:bottom-0 md:my-auto md:h-fit md:max-h-[calc(100%-6rem)] md:left-[clamp(1.25rem,4vw,4rem)] md:w-[min(400px,32vw)]"
           />
         </div>

@@ -10,7 +10,7 @@ import { HeroIntroSection, HeroSection, KitchenSection, TerrainSection } from '@
 /**
  * The landing page: Hero (video, which shrinks on scroll into the frame of the event intro: kicker, heading,
  * paragraph, link to the journey) → Hero intro (logo, lead, bowl) → Terrain (3D relief-map journey through the
- * dishes, pinned on scroll; id="journey", the header's Dishes / Map target) → Kitchen (the five cooking steps, a
+ * dishes, pinned on scroll; id="journey", the header's Dishes target) → Kitchen (the five cooking steps, a
  * pinned horizontal strip on desktop; id="kitchen") → Book (the printed book opened spread by spread; it ends
  * the page).
  * Left out for now: JourneySection, the 2D map journey the 3D map replaces, and the Chef, Seven flavours,

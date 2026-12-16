@@ -252,11 +252,6 @@ export function SiteHeader({ lang }: SiteHeaderProps) {
                   {t('nav.dishes')}
                 </a>
               </li>
-              <li>
-                <a href="#journey" className={linkClass}>
-                  {t('nav.map')}
-                </a>
-              </li>
             </ul>
           </nav>
           <LanguageSwitch tone={stage ? 'stage' : 'light'} />

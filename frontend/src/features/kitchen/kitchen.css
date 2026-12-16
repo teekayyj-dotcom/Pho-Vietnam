@@ -203,10 +203,25 @@
   left: -7.5rem;
   bottom: 1.25rem;
   width: 40rem;
-  max-width: none;
-  height: auto;
   opacity: 0.4;
   pointer-events: none;
+}
+.kitchen-ribbon img {
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: auto;
+  /* The artwork ends in a cut-off tail on the right: let it fade out instead. */
+  mask-image: linear-gradient(to right, #000 62%, transparent 92%);
+}
+/* Desktop only (the horizontal strip below): the opening panel's dish photos and back ribbon, the silk through
+   the step panels, and the glints. */
+.kitchen-intro-collage,
+.kitchen-ribbon-back,
+.kitchen-silk,
+.kitchen-glint,
+.kitchen-sheen {
+  display: none;
 }
 
 /* ---------------------------------------------------------------- horizontal strip */
@@ -228,7 +243,9 @@
     height: 100%;
     will-change: transform;
   }
+  /* Positioned: the panels' offsets are measured from it (KitchenSection places everything by them). */
   .kitchen-track {
+    position: relative;
     display: flex;
     width: max-content;
     height: 100%;
@@ -364,6 +381,170 @@
     left: calc(-40 * var(--u));
     bottom: calc(30 * var(--u));
     width: calc(1080 * var(--u));
-    opacity: 0.45;
+    opacity: 0.55;
+  }
+  /* The faint back ribbon, mirrored, higher and further right (behind the photos), as in the silk section. */
+  .kitchen-ribbon-back {
+    display: block;
+    left: calc(380 * var(--u));
+    bottom: calc(250 * var(--u));
+    width: calc(980 * var(--u));
+    opacity: 0.22;
+  }
+  .kitchen-ribbon-back img {
+    transform: scaleX(-1);
+    mask-image: none;
+  }
+
+  /* Silk: each ribbon opens along its length through a feathered edge (`--silk-reveal` 0 → 135, KitchenSection),
+     the end that comes first shows first; whole without it. The front ribbon flies in from the left (its right
+     end leads), the back one from the right, the strip's come in from the right (their left end leads). */
+  [data-silk-enter] {
+    --silk-feather: linear-gradient(
+      to var(--silk-to, right),
+      #000 calc(var(--silk-reveal, 135) * 1% - 35%),
+      transparent calc(var(--silk-reveal, 135) * 1%)
+    );
+    -webkit-mask-image: var(--silk-feather);
+    mask-image: var(--silk-feather);
+  }
+  [data-ribbon='front'] [data-silk-enter] {
+    --silk-to: left;
+  }
+  .kitchen-glint {
+    display: block;
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .kitchen-glint > span {
+    position: absolute;
+    inset-block: 0;
+    left: 0;
+    width: 30%;
+    background-image: linear-gradient(
+      105deg,
+      transparent 30%,
+      color-mix(in oklab, var(--color-gold-pale) 70%, transparent) 50%,
+      transparent 70%
+    );
+    will-change: transform;
+  }
+
+  /* One ribbon per step panel, across its whole width; every other one mirrored, and all the same height, so
+     they join end to end into one silk running through the strip. Behind the step number and the items. */
+  .kitchen-silk {
+    display: block;
+    position: absolute;
+    left: 0;
+    width: 100%;
+    top: calc(230 * var(--u));
+    height: calc(440 * var(--u));
+    pointer-events: none;
+  }
+  .kitchen-silk [data-silk-enter],
+  .kitchen-silk [data-silk-drift],
+  .kitchen-silk-art {
+    position: absolute;
+    inset: 0;
+  }
+  .kitchen-silk[data-flip] .kitchen-silk-art {
+    transform: scaleX(-1);
+  }
+  .kitchen-silk img {
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    opacity: 0.2;
+    /* The artwork's ends are cut-off tails: faded, so the joins read as one silk passing on. */
+    mask-image: linear-gradient(to right, transparent, #000 9%, #000 91%, transparent);
+  }
+  .kitchen-silk[data-dark] img {
+    opacity: 0.55;
+  }
+
+  /* Media frames, the closing line and the opening script open through a feathered edge from the left
+     (`--reveal` 0 → 135, KitchenSection); whole without it. The script lines get room for their swashes. */
+  .kitchen-item[data-kind='media'],
+  .kitchen-closing,
+  .kitchen-intro-script {
+    --reveal-feather: linear-gradient(
+      to right,
+      #000 calc(var(--reveal, 135) * 1% - 30%),
+      transparent calc(var(--reveal, 135) * 1%)
+    );
+    -webkit-mask-image: var(--reveal-feather);
+    mask-image: var(--reveal-feather);
+  }
+  .kitchen-closing,
+  .kitchen-intro-script {
+    padding: 0.15em 0.3em;
+    margin-inline: -0.3em;
+    margin-block: -0.15em;
+  }
+  /* A gold glint that sweeps across a frame once it is open. */
+  .kitchen-sheen {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .kitchen-sheen > span {
+    position: absolute;
+    inset-block: 0;
+    left: 0;
+    width: 40%;
+    /* Upright (a slanted gradient across a tall frame would meet its edges and show a hard line). */
+    background-image: linear-gradient(
+      to right,
+      transparent,
+      color-mix(in oklab, var(--color-gold-pale) 24%, transparent) 50%,
+      transparent
+    );
+    will-change: transform;
+  }
+
+  /* Titles rise word by word out of their own line: each word is clipped below only (with room above for the
+     Vietnamese marks and below for descenders). The step numbers' digits move one by one. */
+  .kitchen-word {
+    display: inline-block;
+    clip-path: inset(-0.6em -0.3em -0.2em -0.3em);
+  }
+  .kitchen-word > span,
+  .kitchen-numeral > span {
+    display: inline-block;
+  }
+
+  /* Three dish photos, layered over the right half, anchored to the panel's right edge (it is a full screen). */
+  .kitchen-intro-collage {
+    display: block;
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .kitchen-intro-frame {
+    position: absolute;
+    right: calc(var(--r) * var(--u));
+    top: calc(var(--t) * var(--u));
+    width: calc(var(--w) * var(--u));
+    height: calc(var(--h) * var(--u));
+    overflow: hidden;
+    border-radius: calc(4 * var(--u));
+    box-shadow: 0 calc(28 * var(--u)) calc(64 * var(--u)) rgb(4 30 36 / 0.5);
+  }
+  .kitchen-intro-frame img {
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    object-fit: cover;
+  }
+  /* Narrower than 3 : 2, the small photo by the words would meet them. */
+  @media (max-aspect-ratio: 3/2) {
+    .kitchen-intro-frame[data-narrow='hide'] {
+      display: none;
+    }
   }
 }

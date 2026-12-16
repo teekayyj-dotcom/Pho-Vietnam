@@ -6,7 +6,7 @@ import './approach-steam.css'
  * The steam of the terrain approach (useScrollTour, "Approach"). Moved only by the CSS variables the scroll tour
  * writes on the layer root, so no React render per frame:
  *   --steam-s      0..2  the way in: 0..1 while the section comes up the screen (raw scroll), 1..2 while the camera
- *                        comes down (smoothed with it). 0 = no steam at all.
+ *                        comes down (with the scroll). 0 = no steam at all.
  *   --steam-enter  0..1  the section coming up the screen (raw scroll)
  *   --steam-veil   0..1  opacity of the wash over the whole screen
  *   --steam-out    1..0  the steam thinning as the camera comes down

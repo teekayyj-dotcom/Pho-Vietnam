@@ -27,6 +27,11 @@ import { DISH_PHOTO_SIZES, LINEAGE, preloadPhoto, SHORT_NAME } from './dish/labe
  * Motion: enter = slide in from the left and fade, the content rising in a short stagger. A dish change
  * fades the old content up and out, waits for the next photo (≤ 0.6 s), then eases the height and rises
  * the new content in. dishId null = the whole panel fades out. Reduced motion: opacity only, instant swap.
+ *
+ * `scrubbed` (the home page tour): the panel's parent is faded by the scroll (useScrollTour), out at the end of a
+ * dish and in at the start of the next, so the panel adds no timed motion of its own: it shows, hides and swaps
+ * its content at once, at the moment the parent is faded out. The dish photos are preloaded, so a swap never
+ * waits (client feedback 2026-12-17: the Hà Nội dishes stalled a beat between photos).
  */
 
 export interface DishPanelProps {
@@ -34,6 +39,8 @@ export interface DishPanelProps {
   dishId: DishId | null
   /** Stop of the current dish (e.g. 'ha-noi'), to show the stop's other dishes as sub-progress. */
   stopId: string | null
+  /** The parent fades the panel with the scroll: no timed enter, exit or swap here (see above). */
+  scrubbed?: boolean
   className?: string
 }
 
@@ -73,7 +80,7 @@ export function DishPanel(props: DishPanelProps) {
   )
 }
 
-function DishPanelBody({ dishId, stopId, className }: DishPanelProps) {
+function DishPanelBody({ dishId, stopId, scrubbed = false, className }: DishPanelProps) {
   const { t, i18n } = useTranslation(['dishes', 'map'])
   const { t: tUi } = useTranslation()
   const ui = {
@@ -109,6 +116,16 @@ function DishPanelBody({ dishId, stopId, className }: DishPanelProps) {
     if (rootRef.current) gsap.set(rootRef.current, { autoAlpha: 0 })
   }, [])
 
+  // Scrubbed: every dish photo in the browser cache up front, so a swap at the scroll's pace never waits for one.
+  useEffect(() => {
+    if (!scrubbed) return
+    const ids = new Set(TERRAIN_STOPS.flatMap((s) => s.dishIds))
+    const idle = window.setTimeout(() => {
+      for (const id of ids) void preloadPhoto(getDishPhoto(id), PHOTO_SIZES, 15000)
+    }, 300)
+    return () => window.clearTimeout(idle)
+  }, [scrubbed])
+
   useEffect(
     () => () => {
       rootTween.current?.kill()
@@ -122,7 +139,8 @@ function DishPanelBody({ dishId, stopId, className }: DishPanelProps) {
   useLayoutEffect(() => {
     const root = rootRef.current
     if (!root) return
-    const reduce = prefersReducedMotion()
+    // Scrubbed: the parent does the fading, so everything here happens at once (as under reduced motion).
+    const reduce = scrubbed || prefersReducedMotion()
     const token = ++tokenRef.current
     outTween.current?.kill()
 
@@ -136,7 +154,7 @@ function DishPanelBody({ dishId, stopId, className }: DishPanelProps) {
         autoAlpha: 0,
         x: reduce || phone ? 0 : -16,
         y: reduce || !phone ? 0 : 16,
-        duration: reduce ? 0.2 : 0.45,
+        duration: scrubbed ? 0 : reduce ? 0.2 : 0.45,
         ease: 'power1.in',
       })
       return
@@ -188,13 +206,13 @@ function DishPanelBody({ dishId, stopId, className }: DishPanelProps) {
     void Promise.all([faded, preloadPhoto(getDishPhoto(dishId), PHOTO_SIZES)]).then(() =>
       commit({ mode: 'swap', stopChanged, fromHeight: bodyRef.current?.offsetHeight }),
     )
-  }, [dishId, stopId])
+  }, [dishId, stopId, scrubbed])
 
   // Animate the committed change (before paint, so new nodes never flash).
   useLayoutEffect(() => {
     const root = rootRef.current
     if (!root || view.rev === 0) return
-    const reduce = prefersReducedMotion()
+    const reduce = scrubbed || prefersReducedMotion()
     const q = gsap.utils.selector(root)
     const reveal = q('[data-reveal]')
     const stopParts = q('[data-stop]')
@@ -207,7 +225,11 @@ function DishPanelBody({ dishId, stopId, className }: DishPanelProps) {
       if (bodyRef.current) gsap.set(bodyRef.current, { clearProps: 'height' })
       if (view.mode === 'enter') {
         rootTween.current?.kill()
-        rootTween.current = gsap.fromTo(root, { autoAlpha: 0, x: 0, y: 0 }, { autoAlpha: 1, duration: 0.25, ease: 'none' })
+        rootTween.current = gsap.fromTo(
+          root,
+          { autoAlpha: 0, x: 0, y: 0 },
+          { autoAlpha: 1, duration: scrubbed ? 0 : 0.25, ease: 'none' },
+        )
       } else gsap.set(root, { autoAlpha: 1, x: 0, y: 0 })
       return
     }
@@ -249,7 +271,7 @@ function DishPanelBody({ dishId, stopId, className }: DishPanelProps) {
       )
     }
     inTl.current = tl
-  }, [view])
+  }, [view, scrubbed])
 
   const shown = view.shown
   const live = dishId ? liveText(dishId, stopId, t) : ''

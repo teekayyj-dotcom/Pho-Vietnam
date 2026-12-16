@@ -1,17 +1,13 @@
-import type Lenis from 'lenis'
 import { type RefObject, useCallback, useEffect, useRef, useState } from 'react'
 
 import { gsap, ScrollTrigger } from '@/lib/gsap'
 import { MOTION_QUERIES } from '@/lib/motion'
-import { getLenis } from '@/lib/scroll'
 
 import { STEAM_DONE } from './ApproachSteam'
 import { DEFAULT_PARAMS, type TerrainCameraState, type TerrainSceneApi } from './contract'
 import {
   type CameraPath,
   cameraPath,
-  flightDuration,
-  haversineKm,
   STOP_SCREEN_X,
   stepCamera,
   TOUR_STEPS,
@@ -25,14 +21,12 @@ import {
  * The section's scroll is cut into one equal slice per tour step. Within a slice:
  *   [0, FLY)   the camera flies from the previous stop to this one (only when the stop changes),
  *   IN0..IN1   this step's words fade in, rising a little,
- *   REST       where a wheel flick comes to rest,
+ *   REST       where the step is fully shown (the `#journey` anchor lands on the overview's),
  *   OUT0..1    the words fade out before the next step takes over.
- * Everything follows one smoothed progress (`cam`), not the raw scroll, so the camera and the words stay together:
- * `cam` chases the scroll with a short time constant, and while a flight is under way it may not move faster than
- * that flight's calm duration (flightDuration), so a fast scroll never whips the map across the country.
- *
- * Wheel / trackpad (via Lenis): one gesture moves at most to the next rest point, then stops. A trackpad's momentum
- * tail is part of the gesture, so a flick can no longer fly past a dish. Touch scrolling is native and untouched.
+ * Everything follows one progress (`cam`) taken straight from the scroll position (client feedback 2026-12-17:
+ * "as much as I scroll, that much the map moves; no waiting for a motion to finish"): no catch-up, no speed cap,
+ * no stop per gesture. Lenis already smooths the scroll itself, so the camera and the words move with it, 1 : 1,
+ * and stop when it stops.
  *
  * Approach (before the overview, one extra slice): the way in from the hero intro, after the client's brief ("flavour
  * steam drifting through the heritage regions"). No steam while the hero intro fills the screen; as the scroll goes
@@ -45,7 +39,7 @@ import {
  * reverse) and the map dims into teal-night, the colour of the kitchen's opening panel. Desktop: the kitchen's
  * opening panel then slides in from the left over that same colour (KitchenSection). Phones: the kitchen comes up
  * into the same colour. Either way the line between the two sections is never seen.
- * The dimming follows the raw scroll (not the smoothed camera), so it is always complete when the section leaves.
+ * The dimming follows the scroll like everything else, so it is always complete when the section leaves.
  *
  * Reduced motion: no scrubbing; the camera cuts to each step's framing and the words simply show. No steam; the
  * exit dimming stays (it only follows the scroll).
@@ -74,8 +68,6 @@ const EXIT_TO = { distance: 1.9, pitch: 14, heading: 12 } as const
 const EXIT_WORDS: [number, number] = [0, 0.25]
 export const EXIT_DIM_DONE = 0.42
 const EXIT_DIM: [number, number] = [0.05, EXIT_DIM_DONE]
-/** The camera never comes down faster than this (s for the whole approach), however fast the scroll. */
-const APPROACH_MIN_S = 1.5
 /** Camera at the start of the approach, relative to the overview: farther, looking almost straight down, turned. */
 const APPROACH_FROM = { distance: 1.85, pitch: 4, heading: -14 } as const
 /** Steam wash: thickens over the second part of the section's way up (`enter`), thins as the camera comes down. */
@@ -85,7 +77,7 @@ const SCREEN_IN: [number, number] = [0.9, 0.97]
 const VEIL_OUT: [number, number] = [0.06, 0.62]
 /** Slice fraction the camera flight takes, from the start of a step. */
 const FLY = 0.5
-/** Where a step comes to rest (slice fraction): a wheel gesture stops here, one step at most. */
+/** Where a step is fully shown (slice fraction): its words are in, the camera has landed. */
 export const REST = 0.72
 /** Words fade in over [IN0, IN1] after a flight, [IN0_STILL, IN1_STILL] when the camera stays; out over [OUT0, 1]. */
 const IN0 = 0.3
@@ -95,19 +87,6 @@ const IN1_STILL = 0.3
 const OUT0 = 0.86
 /** Where the stop lands across the screen: right of centre, clear of the dish panel on the left. */
 const SCREEN_X = STOP_SCREEN_X
-/** Smoothing time constant of `cam` (s), and its top speed outside flights (slices per second). */
-const TAU = 0.2
-const FAST = 2.4
-/** Gap (in slices) beyond which `cam` cuts ahead instead of flying every hop (anchor jump, scrollbar drag). */
-const CUT = 1.35
-/**
- * A new wheel gesture: a change of direction, a fresh push (the delta jumps up), a pause longer than
- * GESTURE_GAP_MS that is not a momentum tail, or any pause longer than TAIL_GAP_MS. A trackpad's momentum tail has
- * strictly shrinking deltas, so a busy main thread that delivers it in clumps does not split it into new gestures;
- * mouse-wheel notches (equal deltas) still count one by one.
- */
-const GESTURE_GAP_MS = 170
-const TAIL_GAP_MS = 450
 /** How much words rise as they fade in (px). */
 const RISE = 14
 
@@ -179,7 +158,7 @@ function exitCamera(from: TerrainCameraState, t: number, out: TerrainCameraState
 
 /**
  * Steam numbers for ApproachSteam, as CSS variables on its root (written only when they change):
- *   --steam-s      0..2  the way in: `enter` (raw scroll: the section coming up the screen) + approach (smoothed)
+ *   --steam-s      0..2  the way in: `enter` (raw scroll: the section coming up the screen) + approach (with the scroll)
  *   --steam-enter  0..1  `enter` alone
  *   --steam-veil   0..1  opacity of the wash over the whole screen
  *   --steam-out    1..0  the steam thinning as the camera comes down
@@ -193,6 +172,8 @@ function writeSteam(
   enter: number,
   a: number,
   last: { key: string },
+  /** Reduced motion: no steam at all (the layer stays hidden). */
+  off = false,
 ) {
   const way = enter + a
   const out = 1 - smoothstep(VEIL_OUT[0], VEIL_OUT[1], a)
@@ -202,7 +183,7 @@ function writeSteam(
   const key = vals.join()
   if (key === last.key) return
   last.key = key
-  const gone = vals[0] <= 0 || (vals[0] >= STEAM_DONE && vals[1] <= 0)
+  const gone = off || vals[0] <= 0 || (vals[0] >= STEAM_DONE && vals[1] <= 0)
   for (const el of els) {
     if (!el) continue
     el.style.setProperty('--steam-s', String(vals[0]))
@@ -256,8 +237,6 @@ export function useScrollTour({ section, map, readout, panel, steam, screen, exi
     /** Cameras and flight paths for the current map aspect. */
     cams: [] as TerrainCameraState[],
     paths: [] as (CameraPath | null)[],
-    /** Flight duration (s) into each step; 0 when the camera stays. */
-    dur: [] as number[],
     pose: { lon: 0, lat: 0, distance: 0, pitch: 0, heading: 0 } as TerrainCameraState,
     dirty: true,
     readoutVis: { v: -1 },
@@ -280,7 +259,6 @@ export function useScrollTour({ section, map, readout, panel, steam, screen, exi
     const L = live.current
     L.cams = TOUR_STEPS.map((s) => stepCamera(s, aspect, SCREEN_X))
     L.paths = TOUR_STEPS.map((_, k) => (flies(k) ? cameraPath(L.cams[k - 1], L.cams[k]) : null))
-    L.dur = TOUR_STEPS.map((_, k) => (flies(k) ? flightDuration(haversineKm(L.cams[k - 1], L.cams[k])) : 0))
     L.dirty = true
   }, [map])
 
@@ -303,7 +281,7 @@ export function useScrollTour({ section, map, readout, panel, steam, screen, exi
     return () => ro.disconnect()
   }, [map, reframe])
 
-  // Scroll position → smoothed progress → camera, marker, words.
+  // Scroll position → progress → camera, marker, words.
   useEffect(() => {
     const el = section.current
     if (!el) return
@@ -313,25 +291,13 @@ export function useScrollTour({ section, map, readout, panel, steam, screen, exi
     const reduce = window.matchMedia(MOTION_QUERIES.reduce)
     L.st = st
 
-    const frame = (_time: number, deltaMs: number) => {
+    const frame = () => {
       const target = Math.min(N + EXIT_SLICES - 1e-4, Math.max(-APPROACH_SLICES, st.progress * T - APPROACH_SLICES))
       const before = L.cam
       if (reduce.matches) {
         // No scrubbing: cut to the step, words fully shown (the approach shows the overview, the exit the last dish).
         L.cam = Math.min(N - 1, Math.max(0, Math.floor(target))) + REST
-      } else {
-        const dt = Math.min(0.1, Math.max(0, deltaMs / 1000))
-        const gap = target - L.cam
-        if (Math.abs(gap) > CUT) L.cam = target - Math.sign(gap)
-        else if (Math.abs(gap) > 1e-5) {
-          const k = Math.floor(L.cam)
-          const inFlight = k >= 0 && L.cam - k < FLY && L.dur[k] > 0
-          const rate = L.cam < 0 ? APPROACH_SLICES / APPROACH_MIN_S : inFlight && k < N ? FLY / (L.dur[k] * 0.85) : FAST
-          const want = gap * (1 - Math.exp(-dt / TAU))
-          const max = rate * dt
-          L.cam += Math.max(-max, Math.min(max, want))
-        } else L.cam = target
-      }
+      } else L.cam = target
 
       const c = L.cam
       const k = Math.min(N - 1, Math.max(0, Math.floor(c)))
@@ -360,11 +326,11 @@ export function useScrollTour({ section, map, readout, panel, steam, screen, exi
         const approach = reduce.matches ? 1 : clamp01(c / APPROACH_SLICES + 1)
         // Reduced motion: no steam at all, and the map screen simply shows.
         const screenEl = screenRef.current?.current ?? null
-        if (reduce.matches) writeSteam(steamEls, screenEl, 0, 1, L.steam)
+        if (reduce.matches) writeSteam(steamEls, screenEl, 0, 1, L.steam, true)
         else writeSteam(steamEls, screenEl, enter, approach, L.steam)
       }
 
-      // Exit dimming, from the raw scroll: complete before the section leaves, however the camera lags.
+      // Exit dimming, from the scroll: complete before the section leaves.
       const exitEl = exitRef.current?.current
       if (exitEl) {
         const dim = Math.round(smoothstep(EXIT_DIM[0], EXIT_DIM[1], (target - N) / EXIT_SLICES) * 1000) / 1000
@@ -386,90 +352,6 @@ export function useScrollTour({ section, map, readout, panel, steam, screen, exi
       L.st = null
     }
   }, [section, readout, panel])
-
-  // Wheel guard: one gesture moves at most to the next rest point (installed on Lenis once it exists).
-  useEffect(() => {
-    const L = live.current
-    const g = { last: 0, lastAbs: 0, dir: 0, bound: Number.NaN, held: false }
-    const reduce = window.matchMedia(MOTION_QUERIES.reduce)
-    let host: Lenis | null = null
-    let prev: ((data: Parameters<NonNullable<Lenis['options']['virtualScroll']>>[0]) => boolean) | undefined
-
-    const restBound = (pos: number, dir: number): number => {
-      const st = L.st
-      if (!st) return Number.NaN
-      const len = st.end - st.start
-      const vh = window.innerHeight
-      if (len <= 0 || pos < st.start - vh * 1.2 || pos > st.end + vh * 1.2) return Number.NaN
-      // Rest points are the steps' only: the approach has none, so one gesture comes down onto the overview.
-      if (dir > 0) {
-        for (let k = 0; k < N; k++) {
-          const y = st.start + ((k + APPROACH_SLICES + REST) / T) * len
-          if (y > pos + 2) return y
-        }
-      } else {
-        for (let k = N - 1; k >= 0; k--) {
-          const y = st.start + ((k + APPROACH_SLICES + REST) / T) * len
-          if (y < pos - 2) return y
-        }
-      }
-      return Number.NaN
-    }
-
-    const guard: NonNullable<Lenis['options']['virtualScroll']> = (data) => {
-      if (prev && prev(data) === false) return false
-      const e = data.event
-      const lenis = host
-      // Held Lenis (a page over this one, e.g. the dish page): its own scroll is not ours to guard.
-      if (!lenis || lenis.isStopped || !e.type.includes('wheel') || !data.deltaY || reduce.matches) return true
-      // When the event was made, not when this busy thread got to it.
-      const now = e.timeStamp || performance.now()
-      const dir = Math.sign(data.deltaY)
-      const abs = Math.abs(data.deltaY)
-      const gap = now - g.last
-      const decaying = abs < g.lastAbs || abs <= 3
-      const fresh =
-        dir !== g.dir ||
-        gap > TAIL_GAP_MS ||
-        (abs > g.lastAbs * 1.6 && abs > 10) ||
-        (gap > GESTURE_GAP_MS && !decaying)
-      g.last = now
-      g.lastAbs = abs
-      if (fresh) {
-        g.dir = dir
-        g.held = false
-        g.bound = restBound(lenis.targetScroll, dir)
-      }
-      if (!Number.isFinite(g.bound)) return true
-      const next = lenis.targetScroll + data.deltaY
-      if (dir > 0 ? next < g.bound : next > g.bound) return true
-      if (e.cancelable) e.preventDefault()
-      if (!g.held) {
-        g.held = true
-        lenis.scrollTo(g.bound)
-      }
-      return false
-    }
-
-    const install = () => {
-      const lenis = getLenis()
-      if (lenis === host) return
-      if (host && host.options.virtualScroll === guard) host.options.virtualScroll = prev
-      host = lenis
-      if (lenis) {
-        prev = lenis.options.virtualScroll
-        lenis.options.virtualScroll = guard
-      }
-    }
-    // Lenis is created by the page after this mounts (parent effects run later), and may be recreated when the
-    // reduced-motion preference changes: check once a frame (a pointer compare).
-    gsap.ticker.add(install)
-    return () => {
-      gsap.ticker.remove(install)
-      if (host && host.options.virtualScroll === guard) host.options.virtualScroll = prev
-      host = null
-    }
-  }, [])
 
   return { stepIndex, step: TOUR_STEPS[stepIndex], api, onReady, initialCamera }
 }

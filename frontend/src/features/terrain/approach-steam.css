@@ -1,0 +1,24 @@
+/* Steam columns of the terrain approach (ApproachSteam.tsx): each sways side to side on its own clock and leans a
+   little with it, so the steam stays alive when the scroll stops. Transform only (compositor). */
+.approach-steam-sway {
+  animation-name: approach-steam-sway;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+}
+
+@keyframes approach-steam-sway {
+  from {
+    transform: translate3d(calc(var(--sway-reach) * -1), 0, 0) skewX(-3deg);
+  }
+  to {
+    transform: translate3d(var(--sway-reach), 0, 0) skewX(3deg);
+  }
+}
+
+/* Reduced motion: the layer is never shown, but keep it still all the same. */
+@media (prefers-reduced-motion: reduce) {
+  .approach-steam-sway {
+    animation: none;
+  }
+}

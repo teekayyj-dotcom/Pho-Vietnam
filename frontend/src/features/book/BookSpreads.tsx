@@ -1,39 +1,31 @@
 /**
- * The DOM book: real text in every language (content-flow §2 steps 2–4).
+ * The DOM book: the printed book's own pages (docs/references/Assest/Bìa Sách Demo (1).pdf), page for page.
  *
  * - `BookSpreads3D`: the CSS 3D book after the CodePen technique (book-flow-research §4b): a back board, a
- *   page block with a visible edge, the front cover as a two-sided leaf (outside: the CSS cover, inside: the
- *   endpaper = spread 1 left page), the turning page (greeting / bridge) and the map page under it.
+ *   page block with a visible edge, the front cover as a two-sided leaf (outside: the cover, inside: spread 1
+ *   left page), the turning page (spread 1 right / spread 2 left) and spread 2 right under it.
  *   It is driven entirely by BookSection (styles written per frame), and doubles as the no-WebGL book.
  * - `BookPanels`: reduced motion, the same pages as flat stacked panels.
  *
- * DOM order = reading order: cover → (inside cover, decorative) → greeting → bridge → map.
+ * The pages are the PDF's spreads cut at the gutter (PDF p.2 = spread 1, p.3 = spread 2), so a picture that
+ * runs across the gutter lines up once the book lies open. Their text is in the pictures; each page carries
+ * a description (alt), and spread 1 a heading for readers.
+ *
+ * DOM order = reading order: cover → spread 1 → spread 2.
  */
 import type { ReactNode, Ref } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import coverFront from '@/assets/book/cover-front.jpg'
-import { parseLangRuns } from '@/lib/text'
-import { cn } from '@/lib/utils'
+import spread1Left from '@/assets/book/spread-1-left.jpg'
+import spread1Right from '@/assets/book/spread-1-right.jpg'
+import spread2Left from '@/assets/book/spread-2-left.jpg'
+import spread2Right from '@/assets/book/spread-2-right.jpg'
 
 import './book.css'
 
-/** Locale strings may mark Vietnamese names with `<vi>…</vi>` (see `parseLangRuns`). */
-function LangText({ text }: { text: string }) {
-  return (
-    <>
-      {parseLangRuns(text).map((run, i) =>
-        run.lang ? (
-          <span key={i} lang={run.lang}>
-            {run.text}
-          </span>
-        ) : (
-          run.text
-        ),
-      )}
-    </>
-  )
-}
+/** Pixel size of every page picture (and of the cover): the PDF page, 1.1 : 1. */
+const PAGE_PX = { w: 1300, h: 1181 } as const
 
 /* ------------------------------------------------------------------------------ cover */
 
@@ -41,8 +33,15 @@ export function CoverFace({ headingId }: { headingId?: string }) {
   const { t } = useTranslation('book')
   return (
     <div className="pho-cover">
-      {/* The printed front cover (see coverArt.ts): its own title and logo, so the heading is for readers only. */}
-      <img className="is-art" src={coverFront} alt={t('cover.artAlt')} width={1200} height={2182} decoding="async" />
+      {/* The printed front cover: its own title and logo, so the heading is for readers only. */}
+      <img
+        className="is-art"
+        src={coverFront}
+        alt={t('cover.artAlt')}
+        width={PAGE_PX.w}
+        height={PAGE_PX.h}
+        decoding="async"
+      />
       <h2 id={headingId} className="sr-only">
         {t('cover.title')}
       </h2>
@@ -57,103 +56,58 @@ interface PageProps {
   className?: string
 }
 
-/** Spread 1, left: the inside front cover ("Bìa trong trước"): the title again and the bowl photo (A01, to come). */
-export function InsideCoverPage({ spine }: PageProps) {
-  const { t } = useTranslation('book')
+/** One printed page: the picture fills it (`data-book-text`: it prints in with the page, see BookSection). */
+function PhotoPage({ spine, src, alt, children }: PageProps & { src: string; alt: string; children?: ReactNode }) {
   return (
-    <div className="pho-page" data-spine={spine} aria-hidden="true">
-      <div className="pho-page-body pho-inside" data-book-fit="">
-        <div data-book-text="" className="flex w-full flex-1 flex-col items-center gap-[0.9em]">
-          <p className="is-title">{t('cover.title')}</p>
-          {/* Placeholder for photo A01 (a freshly served bowl, portrait), until it arrives. */}
-          <div className="is-photo" />
-        </div>
-      </div>
+    <div className="pho-page pho-photo-page" data-spine={spine}>
+      <img data-book-text="" src={src} alt={alt} width={PAGE_PX.w} height={PAGE_PX.h} decoding="async" />
+      {children}
     </div>
   )
 }
 
-/** Spread 1, right: "Lời chào" (book p.01), in full. */
-export function GreetingPage({ spine, headingRef }: PageProps & { headingRef?: Ref<HTMLHeadingElement> }) {
+/** Spread 1, left: on the inside of the front cover. */
+export function Spread1LeftPage({ spine }: PageProps) {
+  const { t } = useTranslation('book')
+  return <PhotoPage spine={spine} src={spread1Left} alt={t('spreads.one.left')} />
+}
+
+/** Spread 1, right: the title page. Its heading is where "Open the book" moves the focus. */
+export function Spread1RightPage({ spine, headingRef }: PageProps & { headingRef?: Ref<HTMLHeadingElement> }) {
   const { t } = useTranslation('book')
   return (
-    <div className="pho-page" data-spine={spine}>
-      <div className="pho-page-body pho-greeting" data-book-fit="">
-        <div data-book-text="">
-          <h3 ref={headingRef} tabIndex={-1}>
-            {t('greeting.title')}
-          </h3>
-          <p>{t('greeting.salutation')}</p>
-          <p>
-            <LangText text={t('greeting.p1')} />
-          </p>
-          <p>
-            <LangText text={t('greeting.p2')} />
-          </p>
-          <p>
-            <LangText text={t('greeting.p3')} />
-          </p>
-          <p className="is-motto">{t('greeting.motto')}</p>
-          <p>
-            <LangText text={t('greeting.closing')} />
-          </p>
-        </div>
-      </div>
-    </div>
+    <PhotoPage spine={spine} src={spread1Right} alt={t('spreads.one.right')}>
+      <h3 ref={headingRef} tabIndex={-1} className="sr-only">
+        {t('spreads.one.title')}
+      </h3>
+    </PhotoPage>
   )
 }
 
-/** Spread 2, left: the bridge (book p.02 and p.08). */
-export function BridgePage({ spine }: PageProps) {
+/** Spread 2, left (the back of the turning page). */
+export function Spread2LeftPage({ spine }: PageProps) {
   const { t } = useTranslation('book')
-  return (
-    <div className="pho-page" data-spine={spine}>
-      <div className="pho-page-body pho-bridge" data-book-fit="">
-        <p data-book-text="" className="is-lead">
-          <LangText text={t('bridge.line1')} />
-        </p>
-        <span data-book-text="" className="is-rule" aria-hidden="true" />
-        <p data-book-text="" className="is-body">
-          <LangText text={t('bridge.line2')} />
-        </p>
-      </div>
-    </div>
-  )
+  return <PhotoPage spine={spine} src={spread2Left} alt={t('spreads.two.left')} />
 }
 
-/**
- * Spread 2, right: the "printed map". `mapSlot` replaces the placeholder panel (the lead slots in the static
- * map later). The page carries `id="book-map-page"` / `data-book-map-page` for the FLIP handoff to the live map.
- */
-export function MapPage({ spine, mapSlot }: PageProps & { mapSlot?: ReactNode }) {
+/** Spread 2, right (under the turning page). */
+export function Spread2RightPage({ spine }: PageProps) {
   const { t } = useTranslation('book')
-  return (
-    <div className="pho-page" data-spine={spine} id="book-map-page" data-book-map-page="">
-      <div className="pho-page-body pho-map-page">
-        <div className="pho-map-panel" data-book-map-slot="">
-          {mapSlot}
-        </div>
-        <p data-book-text="" className="pho-map-caption pho-caps">
-          {t('map.caption')}
-        </p>
-      </div>
-    </div>
-  )
+  return <PhotoPage spine={spine} src={spread2Right} alt={t('spreads.two.right')} />
 }
 
 /* ------------------------------------------------------------------------------ 3D book */
 
 export interface BookSpreadsProps {
-  mapSlot?: ReactNode
   headingId: string
   greetingRef?: Ref<HTMLHeadingElement>
 }
 
 /**
  * Styles of `[data-book=…]` parts are written per frame by BookSection: wrap (pose), cover (hinge + angle),
- * leaf (turn), under (map page lift), shade-*, shadow-left; `[data-book-text]` opacity.
+ * leaf (turn), under (page lift), shade-*, shadow-left; `[data-book-text]` opacity.
  */
-export function BookSpreads3D({ mapSlot, headingId, greetingRef }: BookSpreadsProps) {
+export function BookSpreads3D({ headingId, greetingRef }: BookSpreadsProps) {
   return (
     <div className="pho-book-scene" data-book="scene">
       <div className="pho-book-wrap" data-book="wrap">
@@ -165,7 +119,7 @@ export function BookSpreads3D({ mapSlot, headingId, greetingRef }: BookSpreadsPr
         </div>
         <div className="pho-book-block-edge" data-book="block-edge" aria-hidden="true" />
 
-        {/* Front cover: outside = the cover, inside = the endpaper (spread 1, left page). */}
+        {/* Front cover: outside = the cover, inside = spread 1, left page. */}
         <div className="pho-book-cover" data-book="cover">
           <div className="pho-book-face is-front">
             <CoverFace headingId={headingId} />
@@ -173,29 +127,29 @@ export function BookSpreads3D({ mapSlot, headingId, greetingRef }: BookSpreadsPr
           </div>
           <div className="pho-book-face is-back">
             <div className="pho-book-endpaper">
-              <InsideCoverPage spine="right" />
+              <Spread1LeftPage spine="right" />
             </div>
             <span className="pho-book-shade" data-side="left" data-book="shade-cover-back" aria-hidden="true" />
           </div>
           <span className="pho-book-edge" aria-hidden="true" />
         </div>
 
-        {/* The turning page: greeting (spread 1, right) / bridge (spread 2, left). */}
+        {/* The turning page: spread 1, right / spread 2, left. */}
         <div className="pho-book-leaf" data-book="leaf">
           <div className="pho-book-face is-front">
-            <GreetingPage spine="left" headingRef={greetingRef} />
+            <Spread1RightPage spine="left" headingRef={greetingRef} />
             <span className="pho-book-shade" data-book="shade-leaf-front" aria-hidden="true" />
           </div>
           <div className="pho-book-face is-back">
-            <BridgePage spine="right" />
+            <Spread2LeftPage spine="right" />
             <span className="pho-book-shade" data-side="left" data-book="shade-leaf-back" aria-hidden="true" />
           </div>
         </div>
 
-        {/* Under the leaf: spread 2, right (the map page). */}
+        {/* Under the leaf: spread 2, right. */}
         <div className="pho-book-under" data-book="under">
           <div className="pho-book-face">
-            <MapPage spine="left" mapSlot={mapSlot} />
+            <Spread2RightPage spine="left" />
           </div>
         </div>
       </div>
@@ -212,7 +166,7 @@ export interface BookPanelsProps extends BookSpreadsProps {
 }
 
 /** Reduced motion: the cover, then spread 1, then spread 2 as plain panels (BookSection fades them in). */
-export function BookPanels({ mapSlot, headingId, greetingRef, narrow, actions, spreadRef }: BookPanelsProps) {
+export function BookPanels({ headingId, greetingRef, narrow, actions, spreadRef }: BookPanelsProps) {
   return (
     <div className="pho-book-flat flex flex-col items-center gap-14" data-narrow={narrow || undefined}>
       <div data-book-panel="" className="flex flex-col items-center gap-8">
@@ -221,13 +175,13 @@ export function BookPanels({ mapSlot, headingId, greetingRef, narrow, actions, s
         </div>
         {actions}
       </div>
-      <div data-book-panel="" ref={spreadRef} className={cn('pho-flat-spread')}>
-        <InsideCoverPage spine="right" />
-        <GreetingPage spine="left" headingRef={greetingRef} />
+      <div data-book-panel="" ref={spreadRef} className="pho-flat-spread">
+        <Spread1LeftPage spine="right" />
+        <Spread1RightPage spine="left" headingRef={greetingRef} />
       </div>
       <div data-book-panel="" className="pho-flat-spread">
-        <BridgePage spine="right" />
-        <MapPage spine="left" mapSlot={mapSlot} />
+        <Spread2LeftPage spine="right" />
+        <Spread2RightPage spine="left" />
       </div>
     </div>
   )

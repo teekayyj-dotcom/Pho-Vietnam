@@ -42,6 +42,12 @@
     "lead": "Follow the warm steam of the broth through the heritage regions of Vietnam.",
     "scrollCue": "Scroll to begin"
   },
+  "eventIntro": {
+    "kicker": "Bangkok · 22–23/12/2026",
+    "title": "From the first batch of rice noodles to the first spoonful of broth, the heritage journey of Vietnamese phở comes to Bangkok.",
+    "body": "Begin with a spoonful of broth, a strand of rice noodle or a bite of rolled phở. Each way of tasting opens a story about the place where the dish is kept and the people who make it: the traditional craft of phở, and the flavour each region brings to the bowl.",
+    "cta": "Begin the journey"
+  },
   "sections": {
     "journey": "The journey",
     "chef": "Chef Quân",

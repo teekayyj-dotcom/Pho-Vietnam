@@ -3,10 +3,9 @@
  * the soft contact shadow. No three.js import here, so this stays a plain module.
  *
  * The front cover is the printed book's own (docs/references/Assest/Bìa Sách Demo (1).pdf, page 1, right
- * half). The PDF cover is nearly square and the board is portrait, so `cover-front.jpg` is that cover with
- * 5% trimmed off each side and the flat teal extended above and below (rows repeated, spine shade included):
- * it is 0.55 wide for 1 tall, taller than any board, and is drawn width-fit, centred. The CSS cover
- * (book.css, `.pho-cover`) shows the same file the same way.
+ * half), 1.1 wide for 1 tall like the book's pages. The board overhangs the pages a little, so it is drawn
+ * cover-fit, centred (a sliver off each side). The CSS cover (book.css, `.pho-cover`) shows the same file the
+ * same way.
  */
 import coverFront from '@/assets/book/cover-front.jpg'
 
@@ -37,7 +36,7 @@ export function loadCoverImages(): Promise<CoverImages> {
   return imagesPromise
 }
 
-/** The printed front cover: width-fit and centred, the cover teal behind it (as `background-size: 100% auto`). */
+/** The printed front cover: cover-fit and centred (as `object-fit: cover`), the cover teal behind it. */
 export function drawCover(canvas: HTMLCanvasElement, img: CoverImages): void {
   const ctx = canvas.getContext('2d')
   if (!ctx) return
@@ -45,9 +44,11 @@ export function drawCover(canvas: HTMLCanvasElement, img: CoverImages): void {
   const h = canvas.height
   ctx.fillStyle = C.board
   ctx.fillRect(0, 0, w, h)
-  const ih = (w * img.cover.naturalHeight) / img.cover.naturalWidth
+  const k = Math.max(w / img.cover.naturalWidth, h / img.cover.naturalHeight)
+  const iw = img.cover.naturalWidth * k
+  const ih = img.cover.naturalHeight * k
   ctx.imageSmoothingQuality = 'high'
-  ctx.drawImage(img.cover, 0, (h - ih) / 2, w, ih)
+  ctx.drawImage(img.cover, (w - iw) / 2, (h - ih) / 2, iw, ih)
 }
 
 /** Paper tone with the gutter shade on one side (`spine`: where the binding is). */

@@ -11,15 +11,44 @@ import { cn } from '@/lib/utils'
  * Header theme contract (shared with the page sections):
  *   <section data-header-theme="stage">  teal stage → transparent header, gold logo, steam / gold-pale text
  *   <section data-header-theme="light">  cream page → cream/95 header + 1 px ink/10 hairline, teal logo, ink text
+ *   <div data-header-theme="mist">       pale steam over the page → transparent header, no bar or hairline, teal
+ *                                        logo, ink text (the steam of the way in to the map)
  * The header follows whichever marked element sits under a thin band through its middle. Nested marks:
  * the innermost wins. No mark under the band (or none on the page) → `light`.
+ * A mark may also carry data-header-theme-start / data-header-theme-end (stage or mist): the colours of the logo
+ * (start) and of the links and language switch (end), for content that differs from one side of the header to
+ * the other (the kitchen strip). The bar itself follows data-header-theme.
  */
-export type HeaderTheme = 'light' | 'stage'
+export type HeaderTheme = 'light' | 'stage' | 'mist'
 
 const THEME_SELECTOR = '[data-header-theme]'
 
-function themeOf(el: Element): HeaderTheme {
-  return el.getAttribute('data-header-theme') === 'stage' ? 'stage' : 'light'
+function themeOf(el: Element, attr = 'data-header-theme'): HeaderTheme {
+  const theme = el.getAttribute(attr)
+  return theme === 'stage' || theme === 'mist' ? theme : 'light'
+}
+
+interface HeaderThemes {
+  bar: HeaderTheme
+  start: HeaderTheme
+  end: HeaderTheme
+}
+
+const LIGHT: HeaderThemes = { bar: 'light', start: 'light', end: 'light' }
+
+function themesOf(el: Element | null): HeaderThemes {
+  if (!el) return LIGHT
+  const bar = themeOf(el)
+  const side = (attr: string) => (el.hasAttribute(attr) ? themeOf(el, attr) : bar)
+  return {
+    bar,
+    start: side('data-header-theme-start'),
+    end: side('data-header-theme-end'),
+  }
+}
+
+function sameThemes(a: HeaderThemes, b: HeaderThemes) {
+  return a.bar === b.bar && a.start === b.start && a.end === b.end
 }
 
 /** Last in document order = innermost of nested marks (descendants follow their ancestors). */
@@ -38,25 +67,25 @@ function bandOf(header: HTMLElement | null): { top: number; height: number } {
 }
 
 /** Synchronous read (first paint, before the observer has reported). */
-function scanTheme(header: HTMLElement | null): HeaderTheme {
+function scanTheme(header: HTMLElement | null): HeaderThemes {
   const { top, height } = bandOf(header)
   const hits = Array.from(document.querySelectorAll(THEME_SELECTOR)).filter((el) => {
     const r = el.getBoundingClientRect()
     return r.top < top + height && r.bottom > top && r.height > 0
   })
-  const el = pickInnermost(hits)
-  return el ? themeOf(el) : 'light'
+  return themesOf(pickInnermost(hits))
 }
 
 /**
  * Watches `[data-header-theme]` elements with an IntersectionObserver whose root margin leaves only the
  * header's middle band; a MutationObserver picks up sections that mount later (lazy chunks) or change theme.
  */
-function useHeaderTheme(headerRef: RefObject<HTMLElement | null>): HeaderTheme {
-  const [theme, setTheme] = useState<HeaderTheme>('light')
+function useHeaderTheme(headerRef: RefObject<HTMLElement | null>): HeaderThemes {
+  const [theme, setTheme] = useState<HeaderThemes>(LIGHT)
 
   useLayoutEffect(() => {
     const header = headerRef.current
+    const update = (next: HeaderThemes) => setTheme((prev) => (sameThemes(prev, next) ? prev : next))
     const intersecting = new Map<Element, boolean>()
     let io: IntersectionObserver | null = null
     let frame = 0
@@ -67,8 +96,7 @@ function useHeaderTheme(headerRef: RefObject<HTMLElement | null>): HeaderTheme {
         if (!el.isConnected) intersecting.delete(el)
         else if (on) hits.push(el)
       }
-      const el = pickInnermost(hits)
-      setTheme(el ? themeOf(el) : 'light')
+      update(themesOf(pickInnermost(hits)))
     }
 
     const build = () => {
@@ -94,6 +122,11 @@ function useHeaderTheme(headerRef: RefObject<HTMLElement | null>): HeaderTheme {
     const mo = new MutationObserver((records) => {
       let rebuild = false
       for (const r of records) {
+        // A side changed on a mark: same element, nothing to re-observe.
+        if (r.type === 'attributes' && r.attributeName !== 'data-header-theme') {
+          compute()
+          continue
+        }
         if (r.type === 'attributes') {
           rebuild = true
           break
@@ -111,9 +144,14 @@ function useHeaderTheme(headerRef: RefObject<HTMLElement | null>): HeaderTheme {
 
     const onResize = () => schedule(build)
 
-    setTheme(scanTheme(header))
+    update(scanTheme(header))
     build()
-    mo.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-header-theme'] })
+    mo.observe(document.body, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['data-header-theme', 'data-header-theme-start', 'data-header-theme-end'],
+    })
     window.addEventListener('resize', onResize)
 
     return () => {
@@ -139,8 +177,10 @@ export function SiteHeader({ lang }: SiteHeaderProps) {
   const { t } = useTranslation()
   const { pathname } = useLocation()
   const headerRef = useRef<HTMLElement>(null)
-  const theme = useHeaderTheme(headerRef)
-  const stage = theme === 'stage'
+  const { bar: theme, start, end } = useHeaderTheme(headerRef)
+  // Logo colours (start) and links / language switch colours (end); the same unless a mark splits them.
+  const logoStage = start === 'stage'
+  const stage = end === 'stage'
   const home = `/${lang}`
 
   // Already home: the logo link scrolls back to the top instead of doing nothing.
@@ -166,9 +206,11 @@ export function SiteHeader({ lang }: SiteHeaderProps) {
       className={cn(
         'fixed inset-x-0 top-0 z-(--z-header) border-b',
         'transition-[background-color,border-color,color,backdrop-filter] duration-700 ease-(--ease-silk)',
-        stage
-          ? 'border-transparent bg-transparent text-steam'
-          : 'border-ink/10 bg-cream/95 text-ink supports-backdrop-filter:backdrop-blur-sm',
+        theme === 'stage'
+          ? cn('border-transparent bg-transparent', stage ? 'text-steam' : 'text-ink')
+          : theme === 'mist'
+            ? 'border-transparent bg-transparent text-ink'
+            : 'border-ink/10 bg-cream/95 text-ink supports-backdrop-filter:backdrop-blur-sm',
       )}
     >
       <div className="mx-auto flex h-18 max-w-[90rem] items-center justify-between gap-4 px-5 md:h-20 md:px-10">
@@ -177,23 +219,26 @@ export function SiteHeader({ lang }: SiteHeaderProps) {
           onClick={onHomeClick}
           className={cn(
             'relative block rounded-sm no-underline focus-visible:outline-2 focus-visible:outline-offset-4',
-            stage ? 'focus-visible:outline-gold-pale' : 'focus-visible:outline-teal-deep',
+            logoStage ? 'focus-visible:outline-gold-pale' : 'focus-visible:outline-teal-deep',
           )}
         >
           {/* Two copies cross-fade with the theme; only the visible one is exposed to assistive tech. */}
           <BrandLockup
             variant="cream"
             size="sm"
-            decorative={stage}
-            className={cn('transition-opacity duration-700 ease-(--ease-silk)', stage ? 'opacity-0' : 'opacity-100')}
+            decorative={logoStage}
+            className={cn(
+              'transition-opacity duration-700 ease-(--ease-silk)',
+              logoStage ? 'opacity-0' : 'opacity-100',
+            )}
           />
           <BrandLockup
             variant="stage"
             size="sm"
-            decorative={!stage}
+            decorative={!logoStage}
             className={cn(
               'absolute inset-0 transition-opacity duration-700 ease-(--ease-silk)',
-              stage ? 'opacity-100' : 'opacity-0',
+              logoStage ? 'opacity-100' : 'opacity-0',
             )}
           />
         </Link>
@@ -214,7 +259,7 @@ export function SiteHeader({ lang }: SiteHeaderProps) {
               </li>
             </ul>
           </nav>
-          <LanguageSwitch tone={theme} />
+          <LanguageSwitch tone={stage ? 'stage' : 'light'} />
         </div>
       </div>
     </header>

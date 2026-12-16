@@ -2,27 +2,21 @@
   "label": "Cuốn sách Phở – Hành trình di sản",
   "hint": "Cuộn xuống để mở sách",
   "actions": {
-    "open": "Mở sách",
-    "skip": "Đến thẳng bản đồ"
+    "open": "Mở sách"
   },
   "cover": {
     "title": "Phở – Hành trình di sản",
     "artAlt": "Bìa trước: logo “Hành trình Di sản Phở Việt Nam” phía trên bát phở bò nóng hổi, nghi ngút làn hơi, trong bát sứ men lam"
   },
-  "greeting": {
-    "title": "Lời chào",
-    "salutation": "Kính thưa quý vị,",
-    "p1": "Xin mời quý vị bắt đầu hành trình bằng một thìa nước dùng, một sợi bánh phở hoặc một miếng phở cuốn. Mỗi cách thưởng thức đều mở ra một câu chuyện về nơi món ăn được gìn giữ và người làm nên món ăn ấy.",
-    "p2": "Cuốn sách mời quý vị tìm hiểu nghề nấu phở truyền thống, từ mẻ bánh phở đến thìa nước dùng đầu tiên, rồi thưởng thức hương vị riêng mà mỗi vùng gửi vào bát phở.",
-    "p3": "Hôm nay, hành trình ấy đưa chúng tôi đến Bangkok. Khi mời quý vị thưởng thức một bát phở Việt Nam ngay tại đây, chúng tôi tự hào gửi gắm thông điệp của chương trình:",
-    "motto": "Phở – Hành trình di sản.",
-    "closing": "Trân trọng gửi tới quý vị cuốn sách như một kỷ niệm của cuộc gặp gỡ, cùng lời chúc quý vị có những phút giây đầm ấm bên bàn ăn."
-  },
-  "bridge": {
-    "line1": "Đôi khi, phở là Việt Nam. Và đôi khi, Việt Nam cũng là phở.",
-    "line2": "Phở là ký ức. Theo chân phở, ta đi qua những miền di sản của Việt Nam, mỗi miền một hương vị, một câu chuyện riêng."
-  },
-  "map": {
-    "caption": "Bản đồ"
+  "spreads": {
+    "one": {
+      "title": "Phở Việt Nam – Hành trình di sản",
+      "left": "Trang sách: chén tương ớt và đĩa sứ men lam đựng chanh, ớt tươi, tiêu trên mặt bàn gỗ tối màu, phía sau là tấm mành",
+      "right": "Bát phở bò nóng hổi trong bát sứ men lam, dưới dòng tựa “Phở Việt Nam – Hành trình di sản” và “Phở Viet Nam: A Heritage Journey”, của Cục Ngoại vụ và Ngoại giao Văn hóa, Bộ Ngoại giao, và Đại sứ quán nước CHXHCN Việt Nam tại Thái Lan"
+    },
+    "two": {
+      "left": "Trải trên hai trang: bát phở bò lớn với thịt tái, thịt chín, bánh phở, rau thơm và ớt đỏ, làn hơi bốc lên trước tấm mành",
+      "right": "Nửa còn lại của bát phở, cùng dòng tựa “Phở Việt Nam – Hành trình di sản”, “Phở Viet Nam: A Heritage Journey”"
+    }
   }
 }

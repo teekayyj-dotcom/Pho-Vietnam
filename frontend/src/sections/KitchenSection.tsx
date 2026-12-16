@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import ribbonWave from '@/assets/identity/ribbon-wave.png'
 import chefPhoto from '@/assets/people/chef-quan.jpg'
 import { LangRuns } from '@/features/journey/panels/LangRuns'
+import { EXIT_DIM_DONE, EXIT_SVH } from '@/features/terrain/useScrollTour'
 import { KitchenMedia } from '@/features/kitchen/KitchenMedia'
 import { DARK_TONES, INTRO_W, STAGES, type PanelTone, type StageItem, type StagePanel } from '@/features/kitchen/stages'
 import { BOWL_STEAM, createAmbientGroup, drawSteamIn, hideSteam, SteamRibbons, steamDrift } from '@/features/steam'
@@ -16,6 +17,19 @@ import '@/features/kitchen/kitchen.css'
 /** Same condition as kitchen.css's horizontal-strip block. */
 const HORIZONTAL = '(min-width: 1024px) and (prefers-reduced-motion: no-preference)'
 const STACKED = '(max-width: 1023.98px) and (prefers-reduced-motion: no-preference)'
+
+/**
+ * Desktop way in (after the map): during the map's exit (EXIT_SVH of scroll, the section overlaps the map's end by
+ * that much plus a screen) the map first dims into teal-night (the first EXIT_DIM_DONE of it), then the opening
+ * panel, the same colour, slides in from the left over it, then holds still at full screen for HOLD_SVH of scroll
+ * before the strip moves on.
+ */
+const HOLD_SVH = 45
+
+/** Where the header's logo and its links sit, as fractions of the screen width (desktop). */
+const HEADER_START: [number, number] = [0, 0.11]
+const HEADER_END: [number, number] = [0.76, 1]
+const SLIDE_EASE = 'sine.inOut'
 
 /** An item reveals when its leading edge crosses this fraction of the screen (canvas: 78% across, 85% down). */
 const H_START = 0.78
@@ -42,8 +56,10 @@ type LooseT = (key: string, options?: Record<string, unknown>) => string
  * "In the kitchen": the five steps of making phở, told as a story right after the map journey
  * (approved canvas, 2026-12-15).
  *
- * Desktop with motion: the section pins and the vertical scroll slides a strip of six panels sideways (intro + five
- * steps); every photo, clip and paragraph has its own trigger on the strip (containerAnimation), the big step
+ * Desktop with motion: the section overlaps the end of the map and pins while the map is still on screen; its
+ * opening panel (full screen wide) slides in from the left once the map has dimmed to its colour, holds still,
+ * then the vertical scroll slides a strip of six panels sideways (intro + five steps); every photo, clip and
+ * paragraph has its own trigger on the strip (containerAnimation), the big step
  * numbers drift slower than the strip, steam draws itself over the broth pot, and a pill at the bottom shows the
  * step and the progress. Phones, tablets and reduced motion: the same panels stacked down the page, revealed as
  * they scroll in (reduced motion: no animation, everything visible).
@@ -55,6 +71,7 @@ export function KitchenSection() {
   const tk = t as unknown as LooseT
   const rootRef = useRef<HTMLElement>(null)
   const pinRef = useRef<HTMLDivElement>(null)
+  const shellRef = useRef<HTMLDivElement>(null)
   const trackRef = useRef<HTMLDivElement>(null)
   const hudRef = useRef<HTMLDivElement>(null)
   const barRef = useRef<HTMLSpanElement>(null)
@@ -64,10 +81,11 @@ export function KitchenSection() {
     () => {
       const root = rootRef.current
       const pin = pinRef.current
+      const shell = shellRef.current
       const track = trackRef.current
       const hud = hudRef.current
       const bar = barRef.current
-      if (!root || !pin || !track || !hud || !bar) return
+      if (!root || !pin || !shell || !track || !hud || !bar) return
 
       const panels = gsap.utils.toArray<HTMLElement>('[data-kitchen-panel]', root)
       const steam = root.querySelector<SVGSVGElement>('[data-kitchen-steam]')
@@ -86,18 +104,30 @@ export function KitchenSection() {
       mm.add(HORIZONTAL, () => {
         const distance = () => Math.max(0, track.scrollWidth - window.innerWidth)
 
-        // The panels' own header marks would all sit under the header at once, so the section carries one:
-        // the transparent "stage" header only while every panel under it is dark, else the cream bar (readable
-        // over anything).
+        // The panels' own header marks would all sit under the header at once, so the section carries one: the
+        // header stays transparent all along the strip (no bar, the whole screen stays open, as over the map), and
+        // only its logo (start) and links (end) take the colours of the panel right behind them, light over the
+        // dark panels, dark over the cream ones. Read from where the track actually is (the scrub lags the scroll).
         const marks = panels.map((p) => p.getAttribute('data-header-theme'))
         panels.forEach((p) => p.removeAttribute('data-header-theme'))
-        const theme = (from: number, to: number) => {
-          const dark = panels.every(
-            (panel, i) => panel.offsetLeft >= to || panel.offsetLeft + panel.offsetWidth <= from || marks[i] === 'stage',
+        root.setAttribute('data-header-theme', 'stage')
+        const sideOf = (from: number, to: number) =>
+          panels.every(
+            (panel, i) =>
+              panel.offsetLeft >= to || panel.offsetLeft + panel.offsetWidth <= from || marks[i] === 'stage',
           )
-          const mark = dark ? 'stage' : 'light'
-          if (root.getAttribute('data-header-theme') !== mark) root.setAttribute('data-header-theme', mark)
+            ? 'stage'
+            : 'mist'
+        const mark = (attr: string, value: string) => {
+          if (root.getAttribute(attr) !== value) root.setAttribute(attr, value)
         }
+        const sides = () => {
+          const left = -Number(gsap.getProperty(track, 'x'))
+          const w = window.innerWidth
+          mark('data-header-theme-start', sideOf(left + HEADER_START[0] * w, left + HEADER_START[1] * w))
+          mark('data-header-theme-end', sideOf(left + HEADER_END[0] * w, left + HEADER_END[1] * w))
+        }
+        sides()
 
         // The step shown in the pill is the panel under the middle of the screen.
         const sync = (p: number) => {
@@ -107,23 +137,72 @@ export function KitchenSection() {
           panels.forEach((panel, i) => {
             if (panel.offsetLeft <= center) index = i
           })
-          theme(left, left + window.innerWidth)
           show(index - 1)
           progress(p)
         }
         sync(0)
 
+        // The way in: pinned while the map is still on screen (the section overlaps its end, see kitchen.css). The
+        // map dims first, then the strip slides in from the left over the same colour, then holds. The slide and the
+        // hold both scale with the screen height, so their ratio is fixed.
+        // One pin covers the way in and the strip (two pins of the same element hand over with a jump), and the
+        // two animations read their scroll ranges from it.
+        const slideLength = () => ((EXIT_SVH + HOLD_SVH) / 100) * window.innerHeight
+        const pinST = ScrollTrigger.create({
+          id: 'kitchen-pin',
+          trigger: pin,
+          pin,
+          start: 'top top',
+          end: () => `+=${slideLength() + distance()}`,
+          anticipatePin: 1,
+          invalidateOnRefresh: true,
+        })
+        // Only the opening panel slides in: the panels behind it would follow it onto the screen, so they stay
+        // hidden until it fills the screen (they are off screen by then). Read from where the shell is, on every
+        // update and refresh (a tween of `visibility` is undone by the refresh revert).
+        const trailing = panels.slice(1)
+        let trailingShown: boolean | null = null
+        const trail = () => {
+          const shown = Number(gsap.getProperty(shell, 'x')) >= -0.5
+          if (shown === trailingShown) return
+          trailingShown = shown
+          for (const p of trailing) p.style.visibility = shown ? '' : 'hidden'
+        }
+        gsap
+          .timeline({
+            onUpdate: trail,
+            scrollTrigger: {
+              id: 'kitchen-slide-in',
+              start: () => pinST.start,
+              end: () => pinST.start + slideLength(),
+              scrub: true,
+              invalidateOnRefresh: true,
+              onRefresh: trail,
+            },
+          })
+          .to({}, { duration: EXIT_DIM_DONE * EXIT_SVH })
+          .fromTo(
+            shell,
+            { x: () => -window.innerWidth },
+            {
+              x: 0,
+              ease: SLIDE_EASE,
+              duration: (1 - EXIT_DIM_DONE) * EXIT_SVH,
+              immediateRender: true,
+            },
+          )
+          .to({}, { duration: HOLD_SVH })
+        trail()
+
         const strip = gsap.to(track, {
           x: () => -distance(),
           ease: 'none',
+          onUpdate: sides,
           scrollTrigger: {
             id: 'kitchen-strip',
-            trigger: pin,
-            pin,
-            start: 'top top',
-            end: () => `+=${distance()}`,
+            start: () => pinST.start + slideLength(),
+            end: () => pinST.end,
             scrub: 1,
-            anticipatePin: 1,
             invalidateOnRefresh: true,
             onUpdate: (self) => sync(self.progress),
             onToggle: (self) => hudVisible(self.isActive),
@@ -170,6 +249,9 @@ export function KitchenSection() {
             if (mark) p.setAttribute('data-header-theme', mark)
           })
           root.removeAttribute('data-header-theme')
+          for (const p of trailing) p.style.visibility = ''
+          root.removeAttribute('data-header-theme-start')
+          root.removeAttribute('data-header-theme-end')
         }
       })
 
@@ -205,13 +287,21 @@ export function KitchenSection() {
   const stage = chapter >= 0 ? STAGES[chapter] : null
 
   return (
-    <section ref={rootRef} id="kitchen" aria-labelledby="kitchen-title" className="kitchen relative">
+    <section
+      ref={rootRef}
+      id="kitchen"
+      aria-labelledby="kitchen-title"
+      className="kitchen relative"
+      style={{ '--kitchen-overlap': `${EXIT_SVH}svh` } as CSSProperties}
+    >
       <div ref={pinRef} className="kitchen-pin">
-        <div ref={trackRef} className="kitchen-track">
-          <IntroPanel />
-          {STAGES.map((panel, i) => (
-            <StagePanelView key={panel.id} panel={panel} n={i + 1} tk={tk} />
-          ))}
+        <div ref={shellRef} className="kitchen-shell">
+          <div ref={trackRef} className="kitchen-track">
+            <IntroPanel />
+            {STAGES.map((panel, i) => (
+              <StagePanelView key={panel.id} panel={panel} n={i + 1} tk={tk} />
+            ))}
+          </div>
         </div>
       </div>
 

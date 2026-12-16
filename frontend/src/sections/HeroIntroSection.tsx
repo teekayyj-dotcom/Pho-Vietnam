@@ -5,7 +5,7 @@ import logoGold from '@/assets/identity/logo-gold.webp'
 import ribbonWave from '@/assets/identity/ribbon-wave.png'
 import { createAmbientGroup } from '@/features/steam'
 import { useAppReady } from '@/lib/appReady'
-import { EASE, gsap, useGSAP } from '@/lib/gsap'
+import { EASE, gsap, ScrollTrigger, useGSAP } from '@/lib/gsap'
 import { isLowEndDevice, MOTION_QUERIES } from '@/lib/motion'
 import { scrollToTarget } from '@/lib/scroll'
 
@@ -114,8 +114,8 @@ function silkSway(target: gsap.TweenTarget, { dir, amp, period }: { dir: 1 | -1;
 }
 
 /**
- * Hero intro (the original hero, content-flow §1, architecture §4.2 / §7.5 / §8), now right below the
- * video hero: a full-viewport teal stage with the tracked event line, centred gold logo, lead line, ribbon
+ * Hero intro (the original hero, content-flow §1, architecture §4.2 / §7.5 / §8), now after the video
+ * hero and its event intro: a full-viewport teal stage with the tracked event line, centred gold logo, lead line, ribbon
  * waves across the lower part, and a scroll cue.
  * Because it no longer opens the page, its entrance plays when it scrolls into view (after the loader),
  * not straight after the loading screen. The page's h1 stays in the video hero; this section has an h2.
@@ -163,6 +163,18 @@ export function HeroIntroSection() {
           .to(lift('lead'), { y: () => -0.12 * vh(), opacity: 0, duration: 0.5 }, 0)
           .to(lift('wave-back'), { xPercent: -12, yPercent: -14, duration: 1 }, 0)
           .to(lift('wave-front'), { xPercent: 9, yPercent: 8, duration: 1 }, 0)
+
+        // ── Hold: the section stays on screen while the map section comes up over it. That section is transparent
+        //    until the steam has filled the screen (useScrollTour "Approach"), so the steam forms over this still
+        //    picture and the line between the two sections is never seen. No spacing: the page keeps its length.
+        ScrollTrigger.create({
+          id: 'hero-intro-hold',
+          trigger: root,
+          start: 'top top',
+          end: () => `+=${root.offsetHeight}`,
+          pin: true,
+          pinSpacing: false,
+        })
 
         // ── Ambient loops: only after the entrance, paused off-screen and while the tab is hidden.
         const ambient = createAmbientGroup(root, 'hero-ambient')
@@ -222,10 +234,10 @@ export function HeroIntroSection() {
   )
 
   const onCue = (event: MouseEvent<HTMLAnchorElement>) => {
-    const book = document.getElementById('book')
-    if (!book) return
+    const journey = document.getElementById('journey')
+    if (!journey) return
     event.preventDefault()
-    scrollToTarget(book, { focus: book })
+    scrollToTarget(journey)
   }
 
   return (
@@ -234,7 +246,7 @@ export function HeroIntroSection() {
       id="hero-intro"
       data-header-theme="stage"
       aria-labelledby="hero-intro-title"
-      className="stage relative isolate h-svh min-h-[34rem] overflow-hidden"
+      className="stage relative isolate h-svh min-h-[34rem] overflow-hidden shadow-[0_-28px_60px_-12px_rgb(6_38_45/0.55)]"
     >
       {/* Ribbon waves (identity artwork), lower part of the stage */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
@@ -344,7 +356,7 @@ export function HeroIntroSection() {
         <div data-hero-lift="cue" className="mt-auto">
           <a
             data-hero-enter="cue"
-            href="#book"
+            href="#journey"
             onClick={onCue}
             className="inline-flex flex-col items-center gap-3 rounded-full px-4 py-2 text-steam/85 [text-shadow:0_1px_12px_var(--color-teal-night)] no-underline transition-colors duration-500 hover:text-steam focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-pale"
           >

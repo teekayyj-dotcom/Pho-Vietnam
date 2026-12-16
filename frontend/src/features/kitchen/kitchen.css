@@ -214,9 +214,19 @@
   .kitchen {
     --u: calc(100svh / 900);
   }
+  /* The way in from the map: the section overlaps the map section's last screen plus its exit, so this pins while
+     the map is still on screen and the opening panel slides in over it (KitchenSection). Until the panel arrives
+     the pinned area is transparent: the map shows through. */
+  .kitchen {
+    margin-top: calc(-100svh - var(--kitchen-overlap, 0svh));
+  }
   .kitchen-pin {
     height: 100svh;
     overflow: hidden;
+  }
+  .kitchen-shell {
+    height: 100%;
+    will-change: transform;
   }
   .kitchen-track {
     display: flex;
@@ -230,6 +240,11 @@
     height: 100%;
     min-height: 0;
     padding: 0;
+  }
+  /* The opening panel fills the screen (it slides in as a whole screen and holds). No shadow: it slides over the
+     map once that has dimmed to the same colour, so no edge shows. */
+  .kitchen-intro {
+    width: max(100vw, calc(var(--pw) * var(--u)));
   }
 
   .kitchen-grid {

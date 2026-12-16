@@ -2,27 +2,21 @@
   "label": "The book: Phở – A Heritage Journey",
   "hint": "Scroll to open the book",
   "actions": {
-    "open": "Open the book",
-    "skip": "Skip to the map"
+    "open": "Open the book"
   },
   "cover": {
     "title": "Phở – A Heritage Journey",
     "artAlt": "Front cover: the “Phở Việt Nam – Hành trình Di sản” logo above a steaming bowl of beef phở in blue-and-white porcelain"
   },
-  "greeting": {
-    "title": "Welcome",
-    "salutation": "Dear guests,",
-    "p1": "We invite you to begin the journey with a spoonful of broth, a strand of phở noodle or a bite of <vi>phở cuốn</vi>. Each way of tasting opens a story about the place where the dish has been kept alive and the people who make it.",
-    "p2": "This book invites you to discover the craft of traditional phở, from a batch of fresh rice noodles to the first spoonful of broth, and then to savour the flavour each region brings to the bowl.",
-    "p3": "Today, that journey has brought us to Bangkok. As we invite you to enjoy a bowl of Vietnamese phở right here, we are proud to share the message of this programme:",
-    "motto": "Phở – A Heritage Journey.",
-    "closing": "We offer you this book as a keepsake of our meeting, with our warmest wishes for happy moments around the table."
-  },
-  "bridge": {
-    "line1": "Sometimes, phở is Vietnam. And sometimes, Vietnam is phở too.",
-    "line2": "Phở is memory. Following phở, we travel through the heritage regions of Vietnam, each with its own flavour, its own story."
-  },
-  "map": {
-    "caption": "Map"
+  "spreads": {
+    "one": {
+      "title": "Phở Việt Nam – A Heritage Journey",
+      "left": "Inside the book: a dish of chilli sauce and a blue-and-white saucer of lime, fresh chilli and pepper on a dark wooden table, before a woven blind",
+      "right": "A steaming bowl of beef phở in blue-and-white porcelain, under the title “Phở Việt Nam – Hành trình di sản” and “Phở Viet Nam: A Heritage Journey”, from the Department of External Affairs and Cultural Diplomacy, Ministry of Foreign Affairs of Viet Nam, and the Embassy of the S.R. of Vietnam in Thailand"
+    },
+    "two": {
+      "left": "Across both pages: a large bowl of beef phở with rare and well-done beef, rice noodles, herbs and red chilli, steam rising before a woven blind",
+      "right": "The other half of the bowl, and the title “Phở Việt Nam – Hành trình di sản”, “Phở Viet Nam: A Heritage Journey”"
+    }
   }
 }

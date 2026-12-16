@@ -1,5 +1,4 @@
 export { BangkokSection } from './BangkokSection'
-export { BookMapPreview } from './BookMapPreview'
 export { ChefSection } from './ChefSection'
 export { HeroIntroSection } from './HeroIntroSection'
 export { HeroSection } from './HeroSection'

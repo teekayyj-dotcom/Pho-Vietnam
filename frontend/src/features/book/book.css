@@ -13,24 +13,22 @@
 }
 
 /* ---------------------------------------------------------------- stage (scroll mode) */
+/* The printed book's page: 1.1 wide for 1 tall (the PDF), the pictures fill it exactly. */
 .pho-book-stage {
-  --page-ratio: 0.74;
-  --page-w: min(34vw, calc(60svh * 0.74));
+  --page-ratio: 1.1;
+  --page-w: min(40vw, calc(62svh * 1.1));
   --page-h: calc(var(--page-w) / var(--page-ratio));
-  --book-t: calc(var(--page-w) * 0.04);
+  --book-t: calc(var(--page-w) * 0.035);
   --board: max(3px, calc(var(--page-w) * 0.01));
-  --overhang: calc(var(--page-w) * 0.022);
-  --type: calc(var(--page-w) * 0.031);
+  --overhang: calc(var(--page-w) * 0.02);
   position: sticky;
   top: 0;
   height: 100svh;
   overflow: hidden;
 }
-/* Portrait / narrow: one page at a time, so one page nearly fills the width. */
+/* Portrait / narrow: one page at a time while it opens, so one page nearly fills the width. */
 .pho-book-stage[data-narrow] {
-  --page-ratio: 0.62;
-  --page-w: min(86vw, calc(70svh * 0.62));
-  --type: calc(var(--page-w) * 0.037);
+  --page-w: min(86vw, calc(60svh * 1.1));
 }
 
 .pho-book-scene {
@@ -118,7 +116,7 @@
   background: var(--book-board);
   border-radius: 4px 0 0 4px;
 }
-/* The endpaper on the inside of the cover, flush with the spine (on the right once the cover is open). */
+/* The inside of the cover (spread 1, left page), flush with the spine (on the right once the cover is open). */
 .pho-book-endpaper {
   position: absolute;
   right: 0;
@@ -127,7 +125,7 @@
   height: var(--page-h);
 }
 
-/* The turning page (front: the greeting, back: the bridge text) and the page under it (the map page). */
+/* The turning page (spread 1 right / spread 2 left) and the page under it (spread 2 right). */
 .pho-book-leaf,
 .pho-book-under {
   position: absolute;
@@ -195,23 +193,6 @@
   background: linear-gradient(270deg, rgb(138 106 31 / 0.16), rgb(138 106 31 / 0) 14%);
 }
 
-.pho-page-body {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  padding: calc(var(--page-w) * 0.085) calc(var(--page-w) * 0.09);
-  font-size: calc(var(--type) * var(--fit, 1));
-  line-height: 1.6;
-  overflow: hidden;
-}
-.pho-page[data-spine='left'] .pho-page-body {
-  padding-left: calc(var(--page-w) * 0.11);
-}
-.pho-page[data-spine='right'] .pho-page-body {
-  padding-right: calc(var(--page-w) * 0.11);
-}
-
 .pho-caps {
   font-family: var(--font-caps);
   font-weight: 500;
@@ -220,106 +201,18 @@
   line-height: 1.3;
 }
 
-.pho-greeting h3 {
-  font-family: var(--font-script);
-  font-weight: 400;
-  font-size: 2.6em;
-  line-height: 1.2;
-  color: var(--color-teal-deep);
-  margin-bottom: 0.35em;
-  outline: none;
-}
-.pho-greeting h3:lang(th) {
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 1.7em;
-}
-.pho-greeting p + p {
-  margin-top: 0.7em;
-}
-.pho-greeting .is-motto {
-  font-weight: 700;
-  color: var(--color-teal-deep);
-}
-
-.pho-bridge {
-  justify-content: center;
-  gap: 1.4em;
-}
-.pho-bridge .is-lead {
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: 1.75em;
-  line-height: 1.3;
-  color: var(--color-teal-deep);
-  text-wrap: balance;
-}
-.pho-bridge .is-rule {
-  width: 3em;
-  height: 1px;
-  background: var(--color-gold-deep);
-  opacity: 0.5;
-}
-.pho-bridge .is-body {
-  font-size: 1.15em;
-  color: var(--color-ink-soft);
-  text-wrap: pretty;
-}
-
-.pho-inside {
-  align-items: center;
-  text-align: center;
-  gap: 0.9em;
-}
-.pho-inside .is-title {
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 1.6em;
-  line-height: 1.25;
-  color: var(--color-teal-deep);
-  text-wrap: balance;
-}
-.pho-inside .is-photo {
-  flex: 1 1 auto;
-  width: 78%;
-  margin-top: 0.6em;
-  border-radius: 2px;
-  background: var(--color-sand-light);
-  box-shadow: inset 0 0 0 1px rgb(11 53 64 / 0.1);
-  position: relative;
-}
-.pho-inside .is-photo::after {
-  content: '';
+/* A printed page: its picture fills it; the page's cream shows only while it prints in (opacity, BookSection). */
+.pho-photo-page > img {
   position: absolute;
-  inset: 6%;
-  border: 1px solid rgb(11 53 64 / 0.08);
-}
-
-.pho-map-page {
-  gap: 0.8em;
-}
-.pho-map-panel {
-  position: relative;
-  flex: 1 1 auto;
-  border-radius: 2px;
-  background: var(--color-sand-light);
-  box-shadow: inset 0 0 0 1px rgb(11 53 64 / 0.1);
-}
-.pho-map-panel::after {
-  content: '';
-  position: absolute;
-  inset: 5%;
-  border: 1px solid rgb(11 53 64 / 0.08);
-  pointer-events: none;
-}
-.pho-map-caption {
-  font-size: 0.72em;
-  color: var(--color-ink-soft);
-  text-align: center;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
 }
 
 /* ---------------------------------------------------------------- cover face (CSS cover) */
-/* The printed front cover (coverArt.ts: same file, width-fit and centred, as on the three.js board). */
+/* The printed front cover (coverArt.ts: same file, cover-fit and centred, as on the three.js board). */
 .pho-cover {
   position: absolute;
   inset: 0;
@@ -328,12 +221,11 @@
 }
 .pho-cover .is-art {
   position: absolute;
-  left: 0;
-  top: 50%;
+  inset: 0;
   width: 100%;
+  height: 100%;
   max-width: none;
-  height: auto;
-  translate: 0 -50%;
+  object-fit: cover;
 }
 
 /* ---------------------------------------------------------------- UI over the stage */
@@ -354,17 +246,16 @@
 
 /* ---------------------------------------------------------------- reduced motion: stacked panels */
 .pho-book-flat {
-  --page-w: min(42vw, 27rem);
-  --page-ratio: 0.74;
-  --type: clamp(0.8rem, calc(var(--page-w) * 0.034), 0.95rem);
+  --page-w: min(44vw, 34rem);
+  --page-ratio: 1.1;
 }
 .pho-book-flat[data-narrow] {
-  --page-w: min(88vw, 27rem);
+  --page-w: min(88vw, 34rem);
 }
 .pho-book-flat .pho-flat-cover {
   position: relative;
-  width: calc(var(--page-w) * 1.022);
-  aspect-ratio: 0.73;
+  width: calc(var(--page-w) * 1.02);
+  aspect-ratio: 1.07;
   border-radius: 4px;
   box-shadow: 0 24px 48px -24px rgb(11 53 64 / 0.35);
 }
@@ -380,104 +271,5 @@
 .pho-book-flat .pho-page {
   position: relative;
   width: var(--page-w);
-  min-height: calc(var(--page-w) / var(--page-ratio));
-}
-.pho-book-flat .pho-page-body {
-  position: relative;
-  min-height: inherit;
-  overflow: visible;
-}
-
-/* ---------------------------------------------------------------- map handoff (scroll mode) */
-/*
- * BookSection writes --trim (1 → 0) at the end of the timeline: everything around the printed map
- * dissolves into the cream, so only the map is left when it lands on the live map. Opacity goes on the
- * faces and flat parts; the board is preserve-3d, but it is flat and seen straight on by then.
- */
-.pho-book-stage {
-  --trim: 1;
-}
-.pho-book-stage :is(
-    .pho-book-board,
-    .pho-book-block-edge,
-    .pho-book-shadow.is-right,
-    .pho-book-cover > .pho-book-edge,
-    .pho-book-cover > .pho-book-face,
-    .pho-book-leaf > .pho-book-face
-  ) {
-  opacity: var(--trim);
-}
-/* The map page's paper and gutter shade, then the panel's ground and frame, and the printed sea. */
-.pho-book-stage [data-book-map-page] {
-  background: none;
-}
-.pho-book-stage [data-book-map-page]::before {
-  background:
-    linear-gradient(90deg, rgb(138 106 31 / 0.16), rgb(138 106 31 / 0) 14%),
-    var(--color-cream);
-  opacity: var(--trim);
-}
-.pho-book-stage .pho-map-panel {
-  background: none;
-  box-shadow: none;
-}
-.pho-book-stage .pho-map-panel::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: var(--color-sand-light);
-  box-shadow: inset 0 0 0 1px rgb(11 53 64 / 0.1);
-  opacity: var(--trim);
-}
-.pho-book-stage .pho-map-panel::after {
-  opacity: var(--trim);
-}
-.pho-book-stage [data-book-map-slot] .vn-map :is(.sea, .sea-label) {
-  opacity: var(--trim);
-}
-
-/*
- * The printed map's SVG, centred in its panel: the panel's size by default; on portrait stages laid out
- * at the stage's size and scaled down (--print-w / --print-h / --print-r, set by BookSection), so that it
- * is the same composition as the live map below.
- */
-.pho-print-map {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: var(--print-w, 100%);
-  height: var(--print-h, 100%);
-  transform: translate(-50%, -50%) scale(var(--print-r, 1));
-}
-
-/*
- * The printed map's constant-size marks (map.css: labels, pins, halos in the overlay; non-scaling strokes and
- * coast washes) are scaled by --print (set per frame by BookSection): 1 on the page, then down to
- * 1 / the final magnification, so at the swap they match the live map's on screen. Same values as map.css.
- */
-.pho-book-stage [data-book-map-slot] .vn-map .overlay [data-ax] > * {
-  scale: var(--print, 1);
-}
-.pho-book-stage [data-book-map-slot] .vn-map .province {
-  stroke-width: calc(0.6px * var(--print, 1));
-}
-.pho-book-stage [data-book-map-slot] .vn-map .coastline {
-  stroke-width: calc(0.9px * var(--print, 1));
-}
-.pho-book-stage [data-book-map-slot] .vn-map .coastline-gold {
-  stroke-width: calc(1.4px * var(--print, 1));
-  transform: translate(calc(0.8px * var(--print, 1) / var(--cam-k)), calc(0.9px * var(--print, 1) / var(--cam-k)));
-}
-.pho-book-stage [data-book-map-slot] .vn-map .archipelago {
-  stroke-width: calc(0.9px * var(--print, 1));
-}
-.pho-book-stage [data-book-map-slot] .vn-map .inset-frame {
-  stroke-width: calc(0.8px * var(--print, 1));
-}
-.pho-book-stage [data-book-map-slot] .vn-map .coast-wash {
-  stroke-width: calc(10px * var(--print, 1) / var(--cam-k));
-}
-.pho-book-stage [data-book-map-slot] .vn-map .coast-wash-wide {
-  stroke-width: calc(28px * var(--print, 1) / var(--cam-k));
+  aspect-ratio: var(--page-ratio);
 }

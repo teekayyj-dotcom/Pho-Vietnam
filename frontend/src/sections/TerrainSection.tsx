@@ -2,24 +2,36 @@ import { lazy, Suspense, useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { useNearViewport } from '@/features/map'
+import { ApproachSteam } from '@/features/terrain/ApproachSteam'
 import { TERRAIN_PALETTE } from '@/features/terrain/contract'
 import { StopLabels, TransitReadout } from '@/features/terrain/hud'
 import { DishPanel } from '@/features/terrain/hud/DishPanel'
 import { warmDishPhotos } from '@/features/terrain/hud/dish/labels'
 import { TOUR_STEPS } from '@/features/terrain/tour'
-import { useScrollTour } from '@/features/terrain/useScrollTour'
+import { APPROACH_SLICES, EXIT_SLICES, REST, STEP_SVH, useScrollTour } from '@/features/terrain/useScrollTour'
 
 /** three.js scene: its own chunk, fetched only when the section nears the viewport. */
 const TerrainScene = lazy(() => import('@/features/terrain/TerrainScene'))
 
-/** Scroll length per tour step (the overview + one per dish), in svh. */
-const STEP_SVH = 85
+/** Approach scroll (svh) over which the header stays in its "mist" look, while the steam is dense under it. */
+const STEAM_HEADER_SVH = APPROACH_SLICES * STEP_SVH * 0.4
 
 /*
  * The relief-map journey right after the hero intro: a tilted 3D map of Vietnam, pinned full-screen while the page
  * scrolls through the overview and the seven dishes (Vùng núi phía Bắc → Hà Nội ×4 → Nam Định → Sài Gòn).
  * The scroll scrubs the tour (useScrollTour): the camera flies and the words fade in as you scroll, and one wheel
  * or trackpad gesture moves at most one step, so a fast flick never skips a dish (client feedback 2026-12-15).
+ *
+ * Way in (option A, 2026-12-16): the hero intro is held still while this section comes up over it, transparent;
+ * meanwhile steam wells up from the bottom of the screen and fills it (ApproachSteam). Under the full steam this
+ * screen turns on, then the steam thins as the camera comes down through it onto the
+ * overview (useScrollTour "Approach", ApproachSteam). The `#journey` anchor sits
+ * where the overview comes to rest, so a jump to it (header links) lands on the map, not in the steam.
+ *
+ * Way out: after the last dish the words fade, the camera lifts off and the map dims towards teal-night (the exit
+ * layer), the colour of the kitchen's opening panel. Desktop: the kitchen overlaps the end of this section and its
+ * opening panel slides in from the left over that colour during the exit. Phones: the kitchen comes up into the
+ * same colour. No edge either way.
  *
  * Layout: the map fills the screen, with no wash or grain over it (client feedback 2026-12-15). Desktop: dish
  * panel in the left third, the readout top-right under the header, the stop framed right of centre. Phones
@@ -31,12 +43,18 @@ export function TerrainSection() {
   const mapRef = useRef<HTMLDivElement>(null)
   const readoutRef = useRef<HTMLDivElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
+  const steamRef = useRef<HTMLDivElement>(null)
+  const screenRef = useRef<HTMLDivElement>(null)
+  const exitRef = useRef<HTMLDivElement>(null)
   const near = useNearViewport(sectionRef, '150%')
   const { step, api, onReady, initialCamera } = useScrollTour({
     section: sectionRef,
     map: mapRef,
     readout: readoutRef,
     panel: panelRef,
+    steam: [steamRef],
+    screen: screenRef,
+    exit: exitRef,
   })
   const dishId = step.beat?.dishId ?? null
 
@@ -50,14 +68,33 @@ export function TerrainSection() {
   return (
     <section
       ref={sectionRef}
-      id="journey"
       aria-label={t('terrain.label')}
       data-header-theme="stage"
       className="relative"
-      // One slice of STEP_SVH per step, plus the pinned screen itself.
-      style={{ height: `${TOUR_STEPS.length * STEP_SVH + 100}svh`, backgroundColor: TERRAIN_PALETTE.bgOuter }}
+      // One slice of STEP_SVH per step, per approach slice and per exit slice, plus the pinned screen itself.
+      style={{
+        height: `${(APPROACH_SLICES + TOUR_STEPS.length + EXIT_SLICES) * STEP_SVH + 100}svh`,
+        // No background of its own: while it comes up, the hero intro held behind it shows through (the steam
+        // forms over that); the pinned screen below has its own.
+      }}
     >
+      {/* Anchor for "#journey": where the overview comes to rest, past the approach */}
       <div
+        id="journey"
+        className="pointer-events-none absolute inset-x-0 h-px"
+        style={{ top: `${(APPROACH_SLICES + REST) * STEP_SVH}svh` }}
+      />
+      {/* Dark header text, no bar, while dense steam is under it (innermost mark wins over the section's) */}
+      <div
+        aria-hidden="true"
+        data-header-theme="mist"
+        className="pointer-events-none absolute inset-x-0 top-[-40svh]"
+        style={{ height: `${40 + STEAM_HEADER_SVH}svh` }}
+      />
+      <ApproachSteam ref={steamRef} />
+
+      <div
+        ref={screenRef}
         className="sticky top-0 h-svh w-full overflow-hidden font-sans text-steam"
         style={{
           backgroundImage: `radial-gradient(ellipse 85% 75% at 50% 42%, ${TERRAIN_PALETTE.bgInner}, ${TERRAIN_PALETTE.bgOuter})`,
@@ -94,6 +131,14 @@ export function TerrainSection() {
             }
           />
         </div>
+
+        {/* Way out: the map dims into the kitchen's opening colour (--exit-dim follows the scroll, useScrollTour) */}
+        <div
+          ref={exitRef}
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-teal-night"
+          style={{ opacity: 'var(--exit-dim, 0)', visibility: 'hidden' }}
+        />
       </div>
     </section>
   )

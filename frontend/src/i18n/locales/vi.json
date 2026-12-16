@@ -42,6 +42,12 @@
     "lead": "Theo làn hơi ấm của nồi nước dùng qua những miền di sản của Việt Nam.",
     "scrollCue": "Cuộn để bắt đầu"
   },
+  "eventIntro": {
+    "kicker": "Bangkok · 22–23/12/2026",
+    "title": "Từ mẻ bánh phở đến thìa nước dùng đầu tiên, hành trình di sản của phở Việt Nam đến với Bangkok.",
+    "body": "Xin mời quý vị bắt đầu hành trình bằng một thìa nước dùng, một sợi bánh phở hoặc một miếng phở cuốn. Mỗi cách thưởng thức đều mở ra một câu chuyện về nơi món ăn được gìn giữ và người làm nên món ăn ấy: nghề nấu phở truyền thống, và hương vị riêng mà mỗi vùng gửi vào bát phở.",
+    "cta": "Bắt đầu hành trình"
+  },
   "sections": {
     "journey": "Hành trình",
     "chef": "Chef Quân",

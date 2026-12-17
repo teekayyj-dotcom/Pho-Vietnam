@@ -163,7 +163,9 @@ function createController(
     if (disposed || geo !== g) return
     const boardW = g.pageW + g.overhang
     const boardH = g.pageH + g.overhang * 2
-    const cw = 1024
+    // The printed cover carries fine type (the ministry and embassy lines): a large texture keeps it crisp on
+    // high-density screens.
+    const cw = 2048
     const ch = Math.round((cw * boardH) / boardW)
     const coverCanvas = makeCanvas(cw, ch)
     drawCover(coverCanvas, images)

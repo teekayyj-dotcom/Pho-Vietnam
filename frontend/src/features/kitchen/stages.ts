@@ -9,13 +9,18 @@
  * Media without a source yet (`videoId` / `photo` unset) render as a placeholder frame; `note` says what to shoot
  * and shows on that frame in dev builds only. A video slot with a `photo` shows the photo until its clip exists.
  *
- * Kitchen photos: the shoot in docs/references/Assest/Phở/…/5 bước/, exported to R2 as `kitchen/<stage>-<item>`.
+ * Kitchen photos: the client's picks (2026-12-18 list) from docs/references/Assest/[204] PHỞ VN - Ảnh & Video Web-1/
+ * 5 bước/, exported to R2 as `kitchen/s<step>-<subject>-<DSCF number>`.
  */
 import { dishPhotos, hostedPhoto, type DishPhoto } from "@/content/dishPhotos";
+import { VIDEOS } from "@/content/videos";
 
-/** A 3:2 shot from the kitchen shoot (6240 × 4160 sources), exported at 640 / 1024 / 1600 px wide. */
-const shot = (name: string) =>
-  hostedPhoto(`kitchen/${name}`, [640, 1024, 1600], 1067);
+/**
+ * A shot from the kitchen shoot, exported at 640 / 1024 / 1600 px wide. `height` is the 1600 file's: 1067 for the
+ * 3:2 landscape frames (6240 × 4160 sources), 2400 for a portrait one.
+ */
+const shot = (name: string, height = 1067) =>
+  hostedPhoto(`kitchen/${name}`, [640, 1024, 1600], height);
 
 export const STAGE_IDS = [
   "ingredients",
@@ -119,9 +124,8 @@ export const STAGES: readonly StagePanel[] = [
         kind: "media",
         media: {
           type: "photo",
-          note: "Ảnh lớn dọc · xương ống và thịt bò tươi trên thớt gỗ",
-          photo: shot("ingredients-market"),
-          focus: "68% 50%",
+          note: "Ảnh lớn dọc · tỏi, ớt, hành treo, rổ nguyên liệu",
+          photo: shot("s1-market-9595", 2400),
         },
         d: { x: 520, y: 90, w: 480, h: 660 },
         reveal: "wipe",
@@ -140,8 +144,9 @@ export const STAGES: readonly StagePanel[] = [
         media: {
           type: "video",
           note: "Video · chợ sáng, chọn thịt bò · loop 6s",
-          photo: shot("ingredients-choosing"),
-          focus: "55% 50%",
+          videoId: VIDEOS.kitchenIngredients,
+          photo: shot("s1-choosing-9586"),
+          focus: "65% 50%",
         },
         d: { x: 90, y: 540, w: 380, h: 250 },
         reveal: "rise",
@@ -153,9 +158,9 @@ export const STAGES: readonly StagePanel[] = [
         kind: "media",
         media: {
           type: "photo",
-          note: "Ảnh · bánh phở tươi",
-          photo: shot("ingredients-noodles"),
-          focus: "28% 50%",
+          note: "Ảnh · thịt, xương treo trên vách tre",
+          photo: shot("s1-meat-9625"),
+          focus: "45% 50%",
         },
         d: { x: 1040, y: 250, w: 220, h: 300 },
         reveal: "slide",
@@ -166,9 +171,9 @@ export const STAGES: readonly StagePanel[] = [
         kind: "media",
         media: {
           type: "photo",
-          note: "Ảnh · rau thơm, chanh, ớt",
-          photo: shot("ingredients-herbs"),
-          focus: "50% 60%",
+          note: "Ảnh · bàn nguyên liệu: bánh phở, rau thơm, chanh, ớt",
+          photo: shot("s1-spread-9615"),
+          focus: "50% 65%",
         },
         d: { x: 1040, y: 580, w: 220, h: 170 },
         reveal: "slide",
@@ -195,9 +200,9 @@ export const STAGES: readonly StagePanel[] = [
         media: {
           type: "video",
           note: "Video dọc toàn chiều cao · nồi nước dùng sôi lăn tăn, hơi nước bốc lên · loop 12s",
-          photo: shot("broth-pot"),
-          focus: "60% 50%",
-          steam: true,
+          videoId: VIDEOS.kitchenBroth,
+          photo: shot("s3-pot-9847"),
+          focus: "62% 50%",
         },
         d: { x: 470, y: 0, w: 480, h: 900 },
         reveal: "wipe",
@@ -209,8 +214,8 @@ export const STAGES: readonly StagePanel[] = [
         media: {
           type: "photo",
           note: "Ảnh · muôi hớt bọt, cận cảnh mặt nước dùng",
-          photo: shot("broth-skimming"),
-          focus: "45% 50%",
+          photo: shot("s3-skimming-9758"),
+          focus: "40% 50%",
         },
         d: { x: 1010, y: 110, w: 330, h: 400 },
         reveal: "wipe",
@@ -225,7 +230,11 @@ export const STAGES: readonly StagePanel[] = [
       {
         id: "tasting",
         kind: "media",
-        media: { type: "video", note: "Video · nếm nước dùng · loop 6s" },
+        media: {
+          type: "video",
+          note: "Video · nếm nước dùng · loop 6s",
+          photo: shot("s3-basket-9823"),
+        },
         d: { x: 1010, y: 640, w: 330, h: 170 },
         reveal: "slide",
         m: { span: 1, aspect: "5 / 6" },
@@ -250,6 +259,7 @@ export const STAGES: readonly StagePanel[] = [
         media: {
           type: "video",
           note: "Video lớn · hành, gừng nướng trên than hồng, cận cảnh vỏ sém vàng · loop 10s",
+          videoId: VIDEOS.kitchenAroma,
           photo: shot("aroma-charring"),
           focus: "35% 50%",
         },
@@ -299,8 +309,9 @@ export const STAGES: readonly StagePanel[] = [
         media: {
           type: "video",
           note: "Video dọc · trần bánh phở trong rổ · loop 6s",
-          photo: shot("noodles-blanching"),
-          focus: "55% 50%",
+          videoId: VIDEOS.kitchenNoodles,
+          photo: shot("s4-herbs-bowl-9941"),
+          focus: "40% 50%",
         },
         d: { x: 560, y: 90, w: 300, h: 520 },
         reveal: "wipe",
@@ -312,8 +323,8 @@ export const STAGES: readonly StagePanel[] = [
         media: {
           type: "photo",
           note: "Ảnh · thái thịt bò mỏng",
-          photo: shot("noodles-slicing"),
-          focus: "55% 60%",
+          photo: shot("s4-slicing-9909"),
+          focus: "55% 50%",
         },
         d: { x: 890, y: 220, w: 260, h: 330 },
         reveal: "slide",
@@ -325,9 +336,9 @@ export const STAGES: readonly StagePanel[] = [
         kind: "media",
         media: {
           type: "photo",
-          note: "Ảnh ngang · sợi bánh phở, cận cảnh",
-          photo: shot("noodles-strands"),
-          focus: "50% 55%",
+          note: "Ảnh ngang · cắt tấm bánh phở",
+          photo: shot("s4-sheets-0702"),
+          focus: "50% 45%",
         },
         d: { x: 560, y: 640, w: 590, h: 170 },
         reveal: "rise",
@@ -348,11 +359,11 @@ export const STAGES: readonly StagePanel[] = [
         kind: "media",
         media: {
           type: "photo",
-          note: "Phở Hà Nội",
-          photo: dishPhotos["pho-ha-noi"],
+          note: "Ảnh · chan nước dùng vào bát",
+          photo: shot("s5-pouring-9855"),
+          focus: "55% 50%",
         },
         alt: "photoAlt",
-        caption: "photoCaption",
         d: { x: 80, y: 90, w: 620, h: 720 },
         reveal: "wipe",
         m: { aspect: "4 / 5" },

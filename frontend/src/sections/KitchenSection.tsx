@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 
 import ribbonWave from "@/assets/identity/ribbon-wave.png";
 import chefPhoto from "@/assets/people/chef-quan.jpg";
-import { getDishPhoto } from "@/content/dishPhotos";
+import { hostedPhoto } from "@/content/dishPhotos";
 import { LangRuns } from "@/features/journey/panels/LangRuns";
 import { EXIT_DIM_DONE, EXIT_SVH } from "@/features/terrain/useScrollTour";
 import { KitchenMedia } from "@/features/kitchen/KitchenMedia";
@@ -69,19 +69,35 @@ const MEDIA_RISE = 28;
 /**
  * The opening panel's right half (desktop): three dish photos, layered, in design px from the panel's right edge
  * and top (canvas 900 tall). `narrow`: left out on screens narrower than 3 : 2, where it would meet the words.
+ * Photos: the client's styled shots (R2 `dish-media/`, see content/dishMedia.ts): phở tái from above, the phở cuốn
+ * set under the coloured noodle sheets, phở bò Hà Nội on a bamboo mat.
  */
 const INTRO_PHOTOS = [
-  { id: "a", dish: "pho-ha-noi", r: 120, t: 150, w: 380, h: 500 },
+  {
+    id: "a",
+    photo: hostedPhoto("dish-media/tai-bowl-portrait", [640, 1024, 1600], 2133),
+    r: 120,
+    t: 150,
+    w: 380,
+    h: 500,
+  },
   {
     id: "b",
-    dish: "pho-cuon-truc-bach",
+    photo: hostedPhoto("dish-media/cuon-set", [640, 1024, 1600], 1163),
     r: 440,
     t: 470,
     w: 250,
     h: 190,
     narrow: false,
   },
-  { id: "c", dish: "pho-xao", r: 40, t: 560, w: 220, h: 260 },
+  {
+    id: "c",
+    photo: hostedPhoto("dish-media/ha-noi-bowl", [640, 1024, 1600], 1600),
+    r: 40,
+    t: 560,
+    w: 220,
+    h: 260,
+  },
 ] as const;
 
 /** Tilt (degrees) each intro photo frame comes in with, then levels out. */
@@ -1215,8 +1231,8 @@ function IntroPanel() {
       {/* Desktop only (kitchen.css): dish photos fill the right half; decorative, the words carry the panel. */}
       <div className="kitchen-intro-collage" aria-hidden="true">
         {INTRO_PHOTOS.map((f) => {
-          const photo = getDishPhoto(f.dish);
-          return photo ? (
+          const photo = f.photo;
+          return (
             <div
               key={f.id}
               data-intro-frame={f.id}
@@ -1235,7 +1251,7 @@ function IntroPanel() {
                 decoding="async"
               />
             </div>
-          ) : null;
+          );
         })}
       </div>
       <div data-reveal="rise" className="kitchen-intro-copy">

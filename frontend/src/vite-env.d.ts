@@ -14,6 +14,8 @@ interface ImportMetaEnv {
   readonly VITE_BUNNY_LIBRARY_ID?: string
   /** Bunny Stream CDN hostname, e.g. `vz-xxxxxxxx-xxx.b-cdn.net` (public). Never put the API key in a VITE_ var. */
   readonly VITE_BUNNY_CDN_HOSTNAME?: string
+  /** Public base URL for hosted images (Cloudflare R2), no trailing slash. Default: the bucket's r2.dev URL. */
+  readonly VITE_IMAGE_BASE?: string
 }
 
 interface ImportMeta {

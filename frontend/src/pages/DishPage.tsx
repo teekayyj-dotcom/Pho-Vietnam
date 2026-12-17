@@ -507,7 +507,15 @@ function MediaFrame({
   soon: { photo: string; video: string }
 }) {
   const box = cn('relative overflow-hidden rounded-[1.25rem] bg-teal-night md:rounded-[1.75rem]', aspect)
-  if (slot.kind === 'image' && slot.photo) {
+  if (slot.kind === 'video' && slot.videoId) {
+    return (
+      <figure className={box}>
+        <BunnyBackgroundVideo videoId={slot.videoId} className="absolute inset-0 size-full object-cover" />
+      </figure>
+    )
+  }
+  // A photo; in a video slot it stands in until the clip exists.
+  if (slot.photo) {
     const p = slot.photo
     return (
       <figure className={box}>
@@ -520,15 +528,9 @@ function MediaFrame({
           alt={slot.alt ?? alt}
           loading="lazy"
           decoding="async"
-          className="size-full object-cover"
+          className={cn('size-full', slot.contain ? 'object-contain p-[6%]' : 'object-cover')}
+          style={slot.focus ? { objectPosition: slot.focus } : undefined}
         />
-      </figure>
-    )
-  }
-  if (slot.kind === 'video' && slot.videoId) {
-    return (
-      <figure className={box}>
-        <BunnyBackgroundVideo videoId={slot.videoId} className="absolute inset-0 size-full object-cover" />
       </figure>
     )
   }

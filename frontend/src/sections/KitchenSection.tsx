@@ -7,7 +7,7 @@ import { getDishPhoto } from '@/content/dishPhotos'
 import { LangRuns } from '@/features/journey/panels/LangRuns'
 import { EXIT_DIM_DONE, EXIT_SVH } from '@/features/terrain/useScrollTour'
 import { KitchenMedia } from '@/features/kitchen/KitchenMedia'
-import { DARK_TONES, INTRO_W, STAGES, type PanelTone, type StageItem, type StagePanel } from '@/features/kitchen/stages'
+import { DARK_TONES, INTRO_W, SPICE_PHOTOS, STAGES, type PanelTone, type StageItem, type StagePanel } from '@/features/kitchen/stages'
 import { BOWL_STEAM, createAmbientGroup, drawSteamIn, hideSteam, SteamRibbons, steamDrift } from '@/features/steam'
 import { EASE, gsap, ScrollTrigger, useGSAP } from '@/lib/gsap'
 import { isLowEndDevice } from '@/lib/motion'
@@ -1105,7 +1105,11 @@ function renderItem(item: StageItem, { panel, number, tone, dark, tk }: ItemCont
           {item.spices.map((spice, i) => (
             <li key={spice} data-reveal={item.reveal} data-delay={0.15 * i} className="kitchen-spice">
               <div className="kitchen-spice-frame">
-                <KitchenMedia media={{ type: 'photo', note: tk(key(`spices.${spice}`)) }} dark={dark} round />
+                <KitchenMedia
+                  media={{ type: 'photo', note: tk(key(`spices.${spice}`)), photo: SPICE_PHOTOS[spice] }}
+                  dark={dark}
+                  round
+                />
               </div>
               <span className={cn('kitchen-spice-label', tone.body)}>{tk(key(`spices.${spice}`))}</span>
             </li>

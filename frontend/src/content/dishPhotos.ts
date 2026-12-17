@@ -22,12 +22,18 @@ export interface DishPhoto {
   height: number
 }
 
-function photo(id: DishId, widths: number[], height: number): DishPhoto {
-  const files = widths.map((w) => [`${IMAGE_BASE}/dishes/${id}-${w}.webp`, w] as const)
+/**
+ * A photo hosted on R2 as `<stem>-<width>.webp` for each width (ascending). `height` is the largest file's height.
+ * The default candidate is the second width (the 1024 file), or the only one.
+ */
+export function hostedPhoto(stem: string, widths: readonly number[], height: number): DishPhoto {
+  const files = widths.map((w) => [`${IMAGE_BASE}/${stem}-${w}.webp`, w] as const)
   const width = widths[widths.length - 1]
   const src = (files[1] ?? files[0])[0]
   return { src, srcSet: files.map(([url, w]) => `${url} ${w}w`).join(', '), width, height }
 }
+
+const photo = (id: DishId, widths: readonly number[], height: number) => hostedPhoto(`dishes/${id}`, widths, height)
 
 const SIZES = [640, 1024, 1600]
 

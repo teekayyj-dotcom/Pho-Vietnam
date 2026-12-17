@@ -28,22 +28,23 @@ export function KitchenMedia({ media, dark, alt = '', caption, overlay, round, c
   const frame = cn('relative size-full overflow-hidden', round && 'rounded-full', className)
 
   let body: ReactNode
-  if (media.photo) {
+  if (media.videoId && bunnyConfigured) {
+    body = <KitchenVideo videoId={media.videoId} />
+  } else if (media.photo) {
     body = (
       <img
         src={media.photo.src}
         srcSet={media.photo.srcSet}
-        sizes="(min-width: 1024px) 45vw, 100vw"
+        sizes={round ? '160px' : '(min-width: 1024px) 45vw, 100vw'}
         width={media.photo.width}
         height={media.photo.height}
         alt={alt}
         loading="lazy"
         decoding="async"
         className="size-full object-cover"
+        style={media.focus ? { objectPosition: media.focus } : undefined}
       />
     )
-  } else if (media.videoId && bunnyConfigured) {
-    body = <KitchenVideo videoId={media.videoId} />
   } else {
     body = <Placeholder media={media} dark={dark} round={round} />
   }

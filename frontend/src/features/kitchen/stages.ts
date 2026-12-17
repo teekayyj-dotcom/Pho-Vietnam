@@ -7,9 +7,14 @@
  * grid; `m.span` is the columns an item takes, `m.aspect` its media frame.
  *
  * Media without a source yet (`videoId` / `photo` unset) render as a placeholder frame; `note` says what to shoot
- * and shows on that frame in dev builds only.
+ * and shows on that frame in dev builds only. A video slot with a `photo` shows the photo until its clip exists.
+ *
+ * Kitchen photos: the shoot in docs/references/Assest/Phở/…/5 bước/, exported to R2 as `kitchen/<stage>-<item>`.
  */
-import { dishPhotos, type DishPhoto } from '@/content/dishPhotos'
+import { dishPhotos, hostedPhoto, type DishPhoto } from '@/content/dishPhotos'
+
+/** A 3:2 shot from the kitchen shoot (6240 × 4160 sources), exported at 640 / 1024 / 1600 px wide. */
+const shot = (name: string) => hostedPhoto(`kitchen/${name}`, [640, 1024, 1600], 1067)
 
 export const STAGE_IDS = ['ingredients', 'aroma', 'broth', 'noodles', 'serving'] as const
 export type StageId = (typeof STAGE_IDS)[number]
@@ -31,6 +36,13 @@ export interface Box {
 
 export type SpiceId = 'cinnamon' | 'starAnise' | 'cardamom'
 
+/** Round spice photos (~140 px frames): one 480 px file each. */
+export const SPICE_PHOTOS: Readonly<Record<SpiceId, DishPhoto>> = {
+  cinnamon: hostedPhoto('kitchen/spice-cinnamon', [480], 320),
+  starAnise: hostedPhoto('kitchen/spice-star-anise', [480], 270),
+  cardamom: hostedPhoto('kitchen/spice-cardamom', [480], 300),
+}
+
 export interface MediaSpec {
   type: 'video' | 'photo'
   /** What the frame should show (dev builds print it on the placeholder). */
@@ -38,6 +50,8 @@ export interface MediaSpec {
   /** Bunny Stream GUID, once the clip exists. */
   videoId?: string
   photo?: DishPhoto
+  /** CSS object-position for the photo, to keep the subject in frame when the crop is narrower than 3:2. */
+  focus?: string
   /** Steam ribbons drawn over the frame (the broth pot). */
   steam?: boolean
 }
@@ -86,7 +100,12 @@ export const STAGES: readonly StagePanel[] = [
       {
         id: 'market',
         kind: 'media',
-        media: { type: 'photo', note: 'Ảnh lớn dọc · xương ống và thịt bò tươi trên thớt gỗ' },
+        media: {
+          type: 'photo',
+          note: 'Ảnh lớn dọc · xương ống và thịt bò tươi trên thớt gỗ',
+          photo: shot('ingredients-market'),
+          focus: '68% 50%',
+        },
         d: { x: 520, y: 90, w: 480, h: 660 },
         reveal: 'wipe',
         m: { aspect: '4 / 5' },
@@ -95,7 +114,12 @@ export const STAGES: readonly StagePanel[] = [
       {
         id: 'choosing',
         kind: 'media',
-        media: { type: 'video', note: 'Video · chợ sáng, chọn thịt bò · loop 6s' },
+        media: {
+          type: 'video',
+          note: 'Video · chợ sáng, chọn thịt bò · loop 6s',
+          photo: shot('ingredients-choosing'),
+          focus: '55% 50%',
+        },
         d: { x: 90, y: 540, w: 380, h: 250 },
         reveal: 'rise',
         delay: 0.2,
@@ -104,7 +128,7 @@ export const STAGES: readonly StagePanel[] = [
       {
         id: 'noodles',
         kind: 'media',
-        media: { type: 'photo', note: 'Ảnh · bánh phở tươi' },
+        media: { type: 'photo', note: 'Ảnh · bánh phở tươi', photo: shot('ingredients-noodles'), focus: '28% 50%' },
         d: { x: 1040, y: 250, w: 220, h: 300 },
         reveal: 'slide',
         m: { span: 1, aspect: '4 / 5' },
@@ -112,7 +136,7 @@ export const STAGES: readonly StagePanel[] = [
       {
         id: 'herbs',
         kind: 'media',
-        media: { type: 'photo', note: 'Ảnh · rau thơm, chanh, ớt' },
+        media: { type: 'photo', note: 'Ảnh · rau thơm, chanh, ớt', photo: shot('ingredients-herbs'), focus: '50% 60%' },
         d: { x: 1040, y: 580, w: 220, h: 170 },
         reveal: 'slide',
         delay: 0.2,
@@ -130,7 +154,12 @@ export const STAGES: readonly StagePanel[] = [
       {
         id: 'charring',
         kind: 'media',
-        media: { type: 'video', note: 'Video lớn · hành, gừng nướng trên than hồng, cận cảnh vỏ sém vàng · loop 10s' },
+        media: {
+          type: 'video',
+          note: 'Video lớn · hành, gừng nướng trên than hồng, cận cảnh vỏ sém vàng · loop 10s',
+          photo: shot('aroma-charring'),
+          focus: '35% 50%',
+        },
         d: { x: 80, y: 90, w: 600, h: 720 },
         reveal: 'wipe',
         m: { aspect: '7 / 9' },
@@ -157,6 +186,8 @@ export const STAGES: readonly StagePanel[] = [
         media: {
           type: 'video',
           note: 'Video dọc toàn chiều cao · nồi nước dùng sôi lăn tăn, hơi nước bốc lên · loop 12s',
+          photo: shot('broth-pot'),
+          focus: '60% 50%',
           steam: true,
         },
         d: { x: 470, y: 0, w: 480, h: 900 },
@@ -166,7 +197,12 @@ export const STAGES: readonly StagePanel[] = [
       {
         id: 'skimming',
         kind: 'media',
-        media: { type: 'photo', note: 'Ảnh · muôi hớt bọt, cận cảnh mặt nước dùng' },
+        media: {
+          type: 'photo',
+          note: 'Ảnh · muôi hớt bọt, cận cảnh mặt nước dùng',
+          photo: shot('broth-skimming'),
+          focus: '45% 50%',
+        },
         d: { x: 1010, y: 110, w: 330, h: 400 },
         reveal: 'wipe',
         m: { span: 1, aspect: '5 / 6' },
@@ -203,7 +239,12 @@ export const STAGES: readonly StagePanel[] = [
       {
         id: 'blanching',
         kind: 'media',
-        media: { type: 'video', note: 'Video dọc · trần bánh phở trong rổ · loop 6s' },
+        media: {
+          type: 'video',
+          note: 'Video dọc · trần bánh phở trong rổ · loop 6s',
+          photo: shot('noodles-blanching'),
+          focus: '55% 50%',
+        },
         d: { x: 560, y: 90, w: 300, h: 520 },
         reveal: 'wipe',
         m: { span: 1, rows: 2, aspect: '165 / 260' },
@@ -211,7 +252,7 @@ export const STAGES: readonly StagePanel[] = [
       {
         id: 'slicing',
         kind: 'media',
-        media: { type: 'photo', note: 'Ảnh · thái thịt bò mỏng' },
+        media: { type: 'photo', note: 'Ảnh · thái thịt bò mỏng', photo: shot('noodles-slicing'), focus: '55% 60%' },
         d: { x: 890, y: 220, w: 260, h: 330 },
         reveal: 'slide',
         delay: 0.2,
@@ -220,7 +261,12 @@ export const STAGES: readonly StagePanel[] = [
       {
         id: 'strands',
         kind: 'media',
-        media: { type: 'photo', note: 'Ảnh ngang · sợi bánh phở, cận cảnh' },
+        media: {
+          type: 'photo',
+          note: 'Ảnh ngang · sợi bánh phở, cận cảnh',
+          photo: shot('noodles-strands'),
+          focus: '50% 55%',
+        },
         d: { x: 560, y: 640, w: 590, h: 170 },
         reveal: 'rise',
         delay: 0.3,

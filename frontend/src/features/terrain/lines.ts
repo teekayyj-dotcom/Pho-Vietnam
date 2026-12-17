@@ -74,14 +74,81 @@ function polygons(g: Polygon | MultiPolygon): Position[][][] {
   return g.type === 'Polygon' ? [g.coordinates] : g.coordinates
 }
 
-function ringSegments(g: Polygon | MultiPolygon, stepKm: number): SegmentList {
+function ringSegments(g: Polygon | MultiPolygon, stepKm: number, pick?: (poly: Position[][]) => Position[][] | null): SegmentList {
   const out: SegmentList = []
-  for (const poly of polygons(g)) {
+  for (const source of polygons(g)) {
+    const poly = pick ? pick(source) : source
+    if (!poly) continue
     for (const ring of poly) {
       for (let i = 1; i < ring.length; i++) pushDensified(out, ring[i - 1], ring[i], stepKm)
     }
   }
   return out
+}
+
+/**
+ * Hoàng Sa / Trường Sa are drawn compact, like the client's reference map (docs/references/Assest/Tham khảo kích
+ * thước…): each archipelago is shrunk about its own centre (CLUSTER_SCALE: the gaps between islets, so its
+ * internal layout stays true), and each islet about its own centre (ISLAND_SCALE, of its source size). At journey
+ * zoom the true spread and full-size rings took a quarter of the frame.
+ */
+const CLUSTER_SCALE = 0.62
+const ISLAND_SCALE = 0.5
+/** Hoàng Sa lies north of this latitude, Trường Sa south of it. */
+const ARCHIPELAGO_SPLIT_LAT = 14
+
+function ringCentre(ring: Position[]): [number, number] {
+  let lon = 0
+  let lat = 0
+  for (const p of ring) {
+    lon += p[0]
+    lat += p[1]
+  }
+  return [lon / ring.length, lat / ring.length]
+}
+
+/**
+ * Hoàng Sa / Trường Sa rings: east of OFFSHORE_LON, or the far-south banks just west of it (Bãi Tư Chính ~109.9°E;
+ * the mainland's south-east coast stays west of 109.3°E below 11°N).
+ */
+const isOffshore = (lon: number, lat: number) => lon > OFFSHORE_LON || (lat < 10.5 && lon > 109.4)
+
+const mainlandOnly = (poly: Position[][]) => (isOffshore(...ringCentre(poly[0])) ? null : poly)
+
+/** Compacts the archipelagos (see CLUSTER_SCALE); anchors = bbox centres of geo.archipelagos. */
+function archipelagoCompactor(geo: GeoData) {
+  const anchors = { north: [0, 0], south: [0, 0] }
+  for (const f of geo.archipelagos) {
+    let x0 = Infinity
+    let x1 = -Infinity
+    let y0 = Infinity
+    let y1 = -Infinity
+    for (const poly of polygons(f.geometry)) {
+      for (const p of poly[0]) {
+        x0 = Math.min(x0, p[0])
+        x1 = Math.max(x1, p[0])
+        y0 = Math.min(y0, p[1])
+        y1 = Math.max(y1, p[1])
+      }
+    }
+    const c = [(x0 + x1) / 2, (y0 + y1) / 2]
+    anchors[c[1] > ARCHIPELAGO_SPLIT_LAT ? 'north' : 'south'] = c
+  }
+  const centre = (lon: number, lat: number): [number, number] => {
+    const [ax, ay] = anchors[lat > ARCHIPELAGO_SPLIT_LAT ? 'north' : 'south']
+    return [ax + (lon - ax) * CLUSTER_SCALE, ay + (lat - ay) * CLUSTER_SCALE]
+  }
+  const k = CLUSTER_SCALE * ISLAND_SCALE
+  return {
+    centre,
+    /** Offshore polygons only (null for the mainland ones), moved and shrunk. */
+    polygon(poly: Position[][]): Position[][] | null {
+      const [cx, cy] = ringCentre(poly[0])
+      if (!isOffshore(cx, cy)) return null
+      const [nx, ny] = centre(cx, cy)
+      return poly.map((ring) => ring.map((p) => [nx + (p[0] - cx) * k, ny + (p[1] - cy) * k]))
+    },
+  }
 }
 
 /** Province borders = segments used by two provinces (TopoJSON arcs give shared edges identical coordinates). */
@@ -110,18 +177,11 @@ function borderSegments(geo: GeoData, stepKm: number): SegmentList {
 }
 
 /** One point per island polygon of Hoàng Sa and Trường Sa (ring average is close enough at this size). */
-function islandPoints(geo: GeoData): number[] {
+function islandPoints(geo: GeoData, place: (lon: number, lat: number) => [number, number]): number[] {
   const out: number[] = []
   for (const f of geo.archipelagos) {
     for (const poly of polygons(f.geometry)) {
-      const ring = poly[0]
-      let lon = 0
-      let lat = 0
-      for (const p of ring) {
-        lon += p[0]
-        lat += p[1]
-      }
-      out.push(lon / ring.length, lat / ring.length)
+      out.push(...place(...ringCentre(poly[0])))
     }
   }
   return out
@@ -217,15 +277,19 @@ export function buildLines(geo: GeoData, hf: Heightfield, exag: number, opts: Li
   const tier = opts.tier ?? 'high'
   const stepKm = STEP_KM[tier]
   const group = new Group()
-  const outline = ringSegments(geo.country.geometry, stepKm)
+  const outline = ringSegments(geo.country.geometry, stepKm, mainlandOnly)
+  const compact = archipelagoCompactor(geo)
+  const offshore = ringSegments(geo.country.geometry, stepKm, compact.polygon)
   const borders = borderSegments(geo, stepKm)
-  const islands = islandPoints(geo)
+  const islands = islandPoints(geo, compact.centre)
 
   const coastGeom = new LineSegmentsGeometry()
+  const offshoreGeom = new LineSegmentsGeometry()
   const borderGeom = new LineSegmentsGeometry()
   const islandGeom = new BufferGeometry()
 
   coastGeom.setColors(inkColors(outline, INK.coast, INK.coastDry, 0.55))
+  offshoreGeom.setColors(inkColors(offshore, INK.coast, INK.coastDry, 0.55))
   // White base colour: the per-vertex ink colours carry it.
   const coastCore = new LineMaterial({
     color: 0xffffff,
@@ -245,6 +309,16 @@ export function buildLines(geo: GeoData, hf: Heightfield, exag: number, opts: Li
     opacity: 0.035,
     depthWrite: false,
   })
+  // The archipelagos: a finer pen than the coast, and no wash.
+  const offshoreMat = new LineMaterial({
+    color: 0xffffff,
+    vertexColors: true,
+    fog: true,
+    linewidth: 0.7,
+    transparent: true,
+    opacity: 0.85,
+    depthWrite: false,
+  })
   const borderMat = new LineMaterial({
     color: INK.border,
     fog: true,
@@ -257,10 +331,10 @@ export function buildLines(geo: GeoData, hf: Heightfield, exag: number, opts: Li
   const islandMat = new PointsMaterial({
     color: new Color(INK.island),
     map: islandTex,
-    size: 3,
+    size: 2,
     sizeAttenuation: false,
     transparent: true,
-    opacity: 0.4,
+    opacity: 0.3,
     depthWrite: false,
   })
 
@@ -270,6 +344,7 @@ export function buildLines(geo: GeoData, hf: Heightfield, exag: number, opts: Li
   const layers: [LineSegments2 | Points, number][] = [
     [border, 1],
     [core, 3],
+    [new LineSegments2(offshoreGeom, offshoreMat), 3],
     [points, 3],
   ]
   if (tier === 'high') layers.push([new LineSegments2(coastGeom, coastWash), 2])
@@ -322,6 +397,7 @@ export function buildLines(geo: GeoData, hf: Heightfield, exag: number, opts: Li
     // Lift grows a little with exaggeration so steep slopes between samples stay covered.
     const l = lift(e)
     coastGeom.setPositions(positions(outline, hf, e, l))
+    offshoreGeom.setPositions(positions(offshore, hf, e, l))
     borderGeom.setPositions(positions(borders, hf, e, l))
     islandGeom.setAttribute('position', new BufferAttribute(positions(islands, hf, e, l), 3))
     for (const o of outlines.values()) o.geom.setPositions(positions(o.lonLat, hf, e, l))
@@ -337,7 +413,7 @@ export function buildLines(geo: GeoData, hf: Heightfield, exag: number, opts: Li
     setResolution(w, h) {
       resolution.w = w
       resolution.h = h
-      for (const m of [coastCore, coastWash, borderMat]) m.resolution.set(w, h)
+      for (const m of [coastCore, coastWash, offshoreMat, borderMat]) m.resolution.set(w, h)
       for (const o of outlines.values()) o.core.resolution.set(w, h)
     },
     setProvinceHighlight(code, weight) {
@@ -364,8 +440,8 @@ export function buildLines(geo: GeoData, hf: Heightfield, exag: number, opts: Li
       uploading.clear()
     },
     dispose() {
-      for (const g of [coastGeom, borderGeom, islandGeom]) g.dispose()
-      for (const m of [coastCore, coastWash, borderMat, islandMat]) m.dispose()
+      for (const g of [coastGeom, offshoreGeom, borderGeom, islandGeom]) g.dispose()
+      for (const m of [coastCore, coastWash, offshoreMat, borderMat, islandMat]) m.dispose()
       for (const o of outlines.values()) {
         o.geom.dispose()
         o.core.dispose()

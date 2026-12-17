@@ -2,12 +2,11 @@
  * Runtime canvas art for the three.js book: the front cover, the inside of the cover, page tops, page edges and
  * the soft contact shadow. No three.js import here, so this stays a plain module.
  *
- * The front cover is the printed book's own (docs/references/Assest/Bìa Sách Demo (1).pdf, page 1, right
- * half), 1.1 wide for 1 tall like the book's pages. The board overhangs the pages a little, so it is drawn
- * cover-fit, centred (a sliver off each side). The CSS cover (book.css, `.pho-cover`) shows the same file the
- * same way.
+ * The front cover is the printed book's own (pages.ts: page 1 of the PDF), 1.1 wide for 1 tall like the book's
+ * pages. The board overhangs the pages a little, so it is drawn cover-fit, centred (a sliver off each side).
+ * The CSS cover (book.css, `.pho-cover`) shows the same picture the same way.
  */
-import coverFront from '@/assets/book/cover-front.jpg'
+import { COVER } from './pages'
 
 export interface CoverImages {
   cover: HTMLImageElement
@@ -32,7 +31,7 @@ let imagesPromise: Promise<CoverImages> | null = null
 
 /** Preload and decode the cover art (once per page). */
 export function loadCoverImages(): Promise<CoverImages> {
-  imagesPromise ??= loadImage(coverFront).then((cover) => ({ cover }))
+  imagesPromise ??= loadImage(COVER.src).then((cover) => ({ cover }))
   return imagesPromise
 }
 

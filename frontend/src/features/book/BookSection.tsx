@@ -1,18 +1,16 @@
 /**
- * The book section (content-flow §2 steps 2–4; book-flow-research option C): the printed book, opened page
- * by page (its pages are the PDF's own, BookSpreads.tsx). It ends the page.
+ * The book section (content-flow §2 steps 2–4; book-flow-research option C): the printed book, opened and read
+ * page by page (its pages are the PDF's own, pages.ts / BookSpreads.tsx). It ends the page.
  *
  * One scroll-scrubbed progress (0..1) over a tall section with a sticky full-viewport stage. Each frame is a
  * pure function of that progress and of the geometry measured from the DOM spread (bookTimeline.ts), applied
  * to the DOM book and, while it is shown, to the lazy three.js book, which therefore always match:
  *
- *   0.000–0.150  the closed book turns toward the viewer         (three.js)
- *   0.150–0.363  the cover opens around the spine, the book settles into the handoff tilt 27° / −10°
- *   0.366–0.413  crossfade: canvas out, DOM spread in             (handoff)
- *   0.413–0.470  spread 1 prints in, pages lift from the spine   ("Open the book" → 0.50)
- *   0.538–0.675  page turn → spread 2   (narrow: the view follows the leaf to the left page)
- *   0.694–0.820  the book flattens, the camera frames spread 2 whole, straight on
- *   0.820–1.000  hold on spread 2
+ *   the closed book turns toward the viewer, the cover opens around the spine (three.js), crossfade to the
+ *   DOM book, which prints in; the book flattens and is framed for reading ("Open the book" lands there);
+ *   then the scroll turns the pages one by one, with a pause on every spread (narrow screens: one page at a
+ *   time, the view moving from the left page to the right one, then following the turning page); the last
+ *   spread holds to the end.
  *
  * Works with or without Lenis (ScrollTrigger + native sticky). Reduced motion: stacked panels, no 3D.
  */
@@ -73,14 +71,22 @@ function OpenAction({ onOpen, openRef }: { onOpen: () => void; openRef?: React.R
 
 /* ------------------------------------------------------------------------------------------ scroll mode */
 
+interface Leaf {
+  el: HTMLElement
+  front: HTMLElement | null
+  back: HTMLElement | null
+  /** Last written visibility (only leaves next to the open spread are drawn). */
+  shown: boolean | null
+}
+
 interface Parts {
   scene: HTMLElement
   wrap: HTMLElement
   cover: HTMLElement
-  leaf: HTMLElement
+  leaves: Leaf[]
   under: HTMLElement
   shadowLeft: HTMLElement
-  shades: Record<'coverFront' | 'coverBack' | 'leafFront' | 'leafBack', HTMLElement>
+  shades: Record<'coverFront' | 'coverBack', HTMLElement>
   /** The printed pages (their pictures), faded in as the book opens. */
   texts: HTMLElement[]
 }
@@ -90,23 +96,25 @@ function collectParts(stage: HTMLElement): Parts | null {
   const scene = q('scene')
   const wrap = q('wrap')
   const cover = q('cover')
-  const leaf = q('leaf')
   const under = q('under')
   const shadowLeft = q('shadow-left')
   const coverFront = q('shade-cover-front')
   const coverBack = q('shade-cover-back')
-  const leafFront = q('shade-leaf-front')
-  const leafBack = q('shade-leaf-back')
-  if (!scene || !wrap || !cover || !leaf || !under || !shadowLeft || !coverFront || !coverBack || !leafFront || !leafBack)
-    return null
+  if (!scene || !wrap || !cover || !under || !shadowLeft || !coverFront || !coverBack) return null
+  const leaves = Array.from(stage.querySelectorAll<HTMLElement>('[data-book="leaf"]'), (el) => ({
+    el,
+    front: el.querySelector<HTMLElement>('[data-shade="front"]'),
+    back: el.querySelector<HTMLElement>('[data-shade="back"]'),
+    shown: null,
+  }))
   return {
     scene,
     wrap,
     cover,
-    leaf,
+    leaves,
     under,
     shadowLeft,
-    shades: { coverFront, coverBack, leafFront, leafBack },
+    shades: { coverFront, coverBack },
     texts: Array.from(stage.querySelectorAll<HTMLElement>('[data-book-text]')),
   }
 }
@@ -141,6 +149,14 @@ function measure(stage: HTMLElement, parts: Parts, narrow: boolean): BookGeometr
 }
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t
+const clamp01 = (v: number) => Math.min(1, Math.max(0, v))
+
+/** Show or hide an element, writing only on change. */
+const setShown = (leaf: { el: HTMLElement; shown: boolean | null }, on: boolean) => {
+  if (leaf.shown === on) return
+  leaf.shown = on
+  leaf.el.style.visibility = on ? '' : 'hidden'
+}
 
 const show = (el: HTMLElement | null, opacity: number, collapse = false) => {
   if (!el) return
@@ -170,6 +186,9 @@ function BookScroll({ id = 'book', className }: BookSectionProps) {
   const triggerRef = useRef<ScrollTrigger | null>(null)
   const sceneApiRef = useRef<BookSceneApi | null>(null)
   const sceneReadyRef = useRef(false)
+  /** Last values written (the under page's visibility, the pages' print-in opacity). */
+  const underRef = useRef<{ el: HTMLElement; shown: boolean | null } | null>(null)
+  const textRef = useRef('')
 
   const [webgl] = useState(() => typeof document !== 'undefined' && supportsWebGL())
   const near = useNearViewport(rootRef, '120% 0px')
@@ -184,20 +203,38 @@ function BookScroll({ id = 'book', className }: BookSectionProps) {
 
     parts.wrap.style.transform = wrapTransform(f)
     parts.cover.style.transform = `translateZ(${hingeZ(f.cover, T).toFixed(2)}px) rotateY(${(-180 * f.cover).toFixed(3)}deg)`
-    // Pages lift a few degrees from the spine once the DOM spread is shown (flat again for the map).
-    const leafAngle = -180 * f.turn + f.lift * lerp(-2.2, 3, f.turn)
-    parts.leaf.style.transform = `translateZ(${lerp(T, 1.5, f.turn).toFixed(2)}px) rotateY(${leafAngle.toFixed(3)}deg)`
-    parts.under.style.transform = `translateZ(${(T - 1).toFixed(2)}px) rotateY(${(-1.4 * f.lift).toFixed(3)}deg)`
 
+    // The leaves: each turns in its own slice of `turn`. Unturned ones stack on the right (the first on top),
+    // turned ones on the left (the last turned on top), a hair apart. Only the leaves next to the open spread
+    // are drawn: the top of each stack and the one turning; the rest are hidden under them anyway.
     const turning = (p: number) => Math.sin(Math.PI * p) * 0.75
+    const n = parts.leaves.length
+    const gap = Math.min(0.4, T / (n + 4))
+    const top = Math.floor(f.turn)
+    parts.leaves.forEach((leaf, j) => {
+      const on = j >= top - 1 && j <= top + 1
+      setShown(leaf, on)
+      if (!on) return
+      const tj = clamp01(f.turn - j)
+      // Pages lift a few degrees from the spine once the DOM spread is shown (flat again for reading).
+      const angle = -180 * tj + f.lift * lerp(-2.2, 3, tj)
+      const z = lerp(T - j * gap, 1.5 + j * gap, tj)
+      leaf.el.style.transform = `translateZ(${z.toFixed(2)}px) rotateY(${angle.toFixed(3)}deg)`
+      if (leaf.front) leaf.front.style.opacity = (tj < 0.5 ? turning(tj) : 0).toFixed(3)
+      if (leaf.back) leaf.back.style.opacity = (tj >= 0.5 ? turning(tj) : 0).toFixed(3)
+    })
+    if (underRef.current) setShown(underRef.current, top >= n - 1)
+    parts.under.style.transform = `translateZ(${(T - n * gap - 0.5).toFixed(2)}px) rotateY(${(-1.4 * f.lift).toFixed(3)}deg)`
+
     parts.shades.coverFront.style.opacity = (f.cover < 0.5 ? turning(f.cover) : 0).toFixed(3)
     parts.shades.coverBack.style.opacity = (f.cover >= 0.5 ? turning(f.cover) : 0).toFixed(3)
-    parts.shades.leafFront.style.opacity = (f.turn < 0.5 ? turning(f.turn) : 0).toFixed(3)
-    parts.shades.leafBack.style.opacity = (f.turn >= 0.5 ? turning(f.turn) : 0).toFixed(3)
     // Squared so the left contact shadow builds late in the opening instead of a grey patch half-way.
     parts.shadowLeft.style.opacity = (f.cover * f.cover).toFixed(3)
     const text = f.text.toFixed(3)
-    for (const el of parts.texts) el.style.setProperty('opacity', text)
+    if (text !== textRef.current) {
+      textRef.current = text
+      for (const el of parts.texts) el.style.setProperty('opacity', text)
+    }
 
     // Handoff: while the three.js book is up, the DOM book waits underneath (opacity 0, still in the
     // accessibility tree); during the crossfade it is fully there and only the canvas fades out.
@@ -222,6 +259,8 @@ function BookScroll({ id = 'book', className }: BookSectionProps) {
       const parts = collectParts(stage)
       if (!parts) return
       partsRef.current = parts
+      underRef.current = { el: parts.under, shown: null }
+      textRef.current = ''
       const g = measure(stage, parts, narrow)
       if (!g) return
       geoRef.current = g

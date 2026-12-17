@@ -6,17 +6,45 @@
   },
   "cover": {
     "title": "Phở – Hành trình di sản",
-    "artAlt": "Bìa trước: logo “Hành trình Di sản Phở Việt Nam” phía trên bát phở bò nóng hổi, nghi ngút làn hơi, trong bát sứ men lam"
+    "artAlt": "Bìa trước: logo “Phở Việt Nam – Hành trình di sản” trên nền kem, dưới tên Đại sứ quán Việt Nam tại Thái Lan và Bộ Ngoại giao Việt Nam, tựa tiếng Thái ở phía dưới"
   },
-  "spreads": {
-    "one": {
-      "title": "Phở Việt Nam – Hành trình di sản",
-      "left": "Trang sách: chén tương ớt và đĩa sứ men lam đựng chanh, ớt tươi, tiêu trên mặt bàn gỗ tối màu, phía sau là tấm mành",
-      "right": "Bát phở bò nóng hổi trong bát sứ men lam, dưới dòng tựa “Phở Việt Nam – Hành trình di sản” và “Phở Viet Nam: A Heritage Journey”, của Cục Ngoại vụ và Ngoại giao Văn hóa, Bộ Ngoại giao, và Đại sứ quán nước CHXHCN Việt Nam tại Thái Lan"
-    },
-    "two": {
-      "left": "Trải trên hai trang: bát phở bò lớn với thịt tái, thịt chín, bánh phở, rau thơm và ớt đỏ, làn hơi bốc lên trước tấm mành",
-      "right": "Nửa còn lại của bát phở, cùng dòng tựa “Phở Việt Nam – Hành trình di sản”, “Phở Viet Nam: A Heritage Journey”"
-    }
+  "inside": {
+    "title": "Bên trong sách: lời mở đầu"
+  },
+  "pages": {
+    "2": "Trang 2, lời mở đầu: nhân kỷ niệm 50 năm quan hệ ngoại giao Việt Nam – Thái Lan (1976–2026), Bộ Ngoại giao Việt Nam và Đại sứ quán Việt Nam tại Thái Lan tổ chức sự kiện ngoại giao ẩm thực tại Bangkok, và giới thiệu cuốn sách của chuyên gia ẩm thực Nguyễn Thường Quân",
+    "3": "Trang 3: lời mở đầu bằng tiếng Thái",
+    "4": "Trang 4: bàn tay đeo găng nâng bát phở bò trong lúc nước dùng nóng được rót vào",
+    "5": "Trang 5, Phở truyền thống: kiến thức và kỹ năng người làm phở gìn giữ qua nhiều thế hệ, từ làm bánh phở đến ninh nước dùng. “Có khi phở là Việt Nam. Và có khi, chính Việt Nam là phở.”",
+    "6": "Trang 6: một bát phở ở Hà Nội, một bát phở ở TP. Hồ Chí Minh và cách thưởng thức mỗi nơi; ở Nam Định, bánh phở mỏng, mềm của làng Vân Cù",
+    "7": "Trang 7: bát phở bò với hành lá, ớt và chanh trên chiếc giỏ đan",
+    "8": "Trang 8, Từ vùng cao phía Bắc đến Tây Nguyên: phở gà đen Tráng Kìm (Hà Giang) với tiêu rừng, thảo quả và mắc khén, bánh phở làm từ gạo nương",
+    "9": "Trang 9: phở vịt quay Cao Bằng, phở chua Lạng Sơn với xá xíu, phở khô hai tô của Tây Nguyên và phở cuốn Ngũ Xã, Hà Nội; ảnh những tấm bánh phở tươi",
+    "10": "Trang 10, Phương pháp năm ngón tay: cách đầu bếp Quân dạy làm phở; ngón cái, chọn nguyên liệu",
+    "11": "Trang 11: ngón trỏ, ninh nước dùng, và ngón giữa, tạo mùi thơm đặc trưng; Từ bát phở đến bàn ăn",
+    "12": "Trang 12: ngón áp út, đồ ăn kèm, và ngón út, nhiệt độ khi dọn; ảnh rau thơm và bát phở",
+    "13": "Trang 13: bát phở trên tấm vải hoa đỏ, bên quẩy, chanh và ớt",
+    "14": "Trang 14, Phở theo chân người Việt: phở ở Paris, London, New York, Tokyo và nhiều nơi khác; ảnh một quán phở Việt ở nước ngoài",
+    "15": "Trang 15: những vui buồn theo hành trình của phở; ảnh một quán phở đông khách",
+    "16": "Trang 16, Hương vị còn đọng lại: phở là ký ức; bảy vị của phở theo đầu bếp Quân, vị thứ bảy là vị Việt",
+    "17": "Trang 17, Một thìa phở ở Bangkok: cách thưởng thức phở tại sáu gian hàng của sự kiện; ảnh bánh phở làm tay",
+    "18": "Trang 18: phở cuốn, bát phở và chén nước chấm trên bàn gỗ, phía sau người đầu bếp đang tráng bánh phở",
+    "19": "Trang 19, Phở bánh tráng tay – vùng cao phía Bắc: phở Tráng Kìm (Hà Giang), bánh phở làm tay từ gạo nương",
+    "20": "Trang 20, Phở Hà Nội: bắt đầu từ nước dùng, nếm thìa đầu tiên trước khi thêm gia vị",
+    "21": "Trang 21: bát phở bò Hà Nội trên mẹt đan, bên gừng, hành lá, ớt và chanh",
+    "22": "Trang 22, Phở Hà Nội – Phở bò: nước dùng trong, ngọt thanh, thơm gừng và hành nướng; ảnh bát phở",
+    "23": "Trang 23, Phở Hà Nội – Phở gà: có ở Hà Nội từ khoảng năm 1939, theo hồi ức của nhà văn Tô Hoài; ảnh bát phở",
+    "24": "Trang 24, Phở cuốn Trúc Bạch – Hà Nội: nguyên tấm bánh phở cuộn thịt bò và rau thơm, đặc sản Ngũ Xã bên hồ Trúc Bạch",
+    "25": "Trang 25, Phở xào bò Hà Nội: bánh phở xào lửa lớn với thịt bò, rau cải và tỏi",
+    "26": "Trang 26: phở Nam Định, nước dùng nóng được múc từ nồi vào bát thịt bò; thưởng thức bánh phở cùng nước dùng trong một miếng",
+    "27": "Trang 27, Phở Nam Định: những gia đình giữ nghề, truyền lại từ thế hệ này sang thế hệ khác",
+    "28": "Trang 28, Phở Hà Nội khác phở Nam Định thế nào: nước dùng trong, thanh so với vị bò đậm và bánh phở mỏng, mềm",
+    "29": "Trang 29: phần so sánh bằng tiếng Thái; ảnh bát phở bò",
+    "30": "Trang 30, Phở Sài Gòn: một bát phở theo khẩu vị riêng, rau thơm và gia vị để bên cạnh",
+    "31": "Trang 31: bàn tay đeo găng xếp thịt bò vào bát phở, bên rau thơm và gia vị",
+    "32": "Trang 32: lời cảm ơn của tác giả",
+    "33": "Trang 33: lời cảm ơn của tác giả bằng tiếng Thái",
+    "34": "Trang 34: nguồn tư liệu và ghi công",
+    "35": "Trang 35: nguồn tư liệu và ghi công bằng tiếng Thái"
   }
 }

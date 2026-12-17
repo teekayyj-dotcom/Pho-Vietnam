@@ -6,17 +6,45 @@
   },
   "cover": {
     "title": "Phở – A Heritage Journey",
-    "artAlt": "Front cover: the “Phở Việt Nam – Hành trình Di sản” logo above a steaming bowl of beef phở in blue-and-white porcelain"
+    "artAlt": "Front cover: the “Phở Việt Nam – A Heritage Journey” logo on cream, under the names of the Embassy of Viet Nam in Thailand and the Ministry of Foreign Affairs of Viet Nam, with the Thai title below"
   },
-  "spreads": {
-    "one": {
-      "title": "Phở Việt Nam – A Heritage Journey",
-      "left": "Inside the book: a dish of chilli sauce and a blue-and-white saucer of lime, fresh chilli and pepper on a dark wooden table, before a woven blind",
-      "right": "A steaming bowl of beef phở in blue-and-white porcelain, under the title “Phở Việt Nam – Hành trình di sản” and “Phở Viet Nam: A Heritage Journey”, from the Department of External Affairs and Cultural Diplomacy, Ministry of Foreign Affairs of Viet Nam, and the Embassy of the S.R. of Vietnam in Thailand"
-    },
-    "two": {
-      "left": "Across both pages: a large bowl of beef phở with rare and well-done beef, rice noodles, herbs and red chilli, steam rising before a woven blind",
-      "right": "The other half of the bowl, and the title “Phở Việt Nam – Hành trình di sản”, “Phở Viet Nam: A Heritage Journey”"
-    }
+  "inside": {
+    "title": "Inside the book: the foreword"
+  },
+  "pages": {
+    "2": "Page 2, foreword: for the 50th anniversary of diplomatic relations between Viet Nam and Thailand (1976–2026), the Ministry of Foreign Affairs of Viet Nam and the Embassy of Viet Nam in Thailand host a culinary diplomacy event in Bangkok, and present this book by culinary expert Nguyễn Thường Quân",
+    "3": "Page 3: the foreword in Thai",
+    "4": "Page 4: a gloved hand holds a bowl of beef phở as hot broth is poured into it",
+    "5": "Page 5, Traditional Phở: the knowledge and skills phở makers have kept through generations, from making the noodles to simmering the broth. “Sometimes, phở is Vietnam. And sometimes, Vietnam itself is phở.”",
+    "6": "Page 6: a bowl of phở in Ha Noi and one in Ho Chi Minh City, and how each is enjoyed; in Nam Dinh, the thin, soft noodles of Van Cu village",
+    "7": "Page 7: a bowl of beef phở with spring onion, chilli and lime on a woven basket",
+    "8": "Page 8, From the Northern Highlands to the Central Highlands: Trang Kim black chicken phở from Ha Giang, with wild pepper, black cardamom and mắc khén, its noodles made from upland rice",
+    "9": "Page 9: Cao Bang roast duck phở, Lang Son phở with char siu pork, the two-bowl phở of the Central Highlands and the phở rolls of Ngu Xa, Ha Noi; a photo of fresh rice noodle sheets",
+    "10": "Page 10, The Five-Finger Method: Chef Quân’s way of teaching phở; the thumb, selecting the ingredients",
+    "11": "Page 11: the index finger, simmering the broth, and the middle finger, creating the signature aroma; From the Bowl of Phở to the Dining Table",
+    "12": "Page 12: the ring finger, the condiments, and the little finger, the serving temperature; photos of herbs and a bowl of phở",
+    "13": "Page 13: a bowl of phở on a red floral cloth, with fried dough sticks, lime and chilli",
+    "14": "Page 14, Phở following the Vietnamese people: phở in Paris, London, New York, Tokyo and beyond; a photo of a Vietnamese phở restaurant abroad",
+    "15": "Page 15: the joys and hardships carried in phở’s journey; a photo of a busy phở restaurant",
+    "16": "Page 16, The flavour that lingers: phở is memory; Chef Quân’s seven flavours of phở, the seventh being the Vietnamese flavour",
+    "17": "Page 17, A spoonful of phở in Bangkok: how to taste phở at the event’s six stalls; a photo of hand-made rice noodles",
+    "18": "Page 18: phở rolls, a bowl of phở and dipping sauces on a wooden table, a cook steaming rice noodle sheets behind",
+    "19": "Page 19, Phở with handcrafted rice noodles – the Northern Highlands: Trang Kim phở from Ha Giang, noodles made by hand from upland rice",
+    "20": "Page 20, Ha Noi Phở: begin with the broth, tasting the first spoonful before adding any condiments",
+    "21": "Page 21: a bowl of Ha Noi beef phở on a woven tray, with ginger, spring onion, chilli and lime",
+    "22": "Page 22, Ha Noi Phở – Beef Phở: a clear, delicately sweet broth with roasted ginger and onion; a photo of a bowl",
+    "23": "Page 23, Ha Noi Phở – Chicken Phở: served in Ha Noi since around 1939, as writer Tô Hoài recalled; a photo of a bowl",
+    "24": "Page 24, Truc Bach Phở Rolls – Ha Noi: whole sheets of rice noodle rolled around beef and herbs, a specialty of Ngu Xa beside Truc Bach Lake",
+    "25": "Page 25, Ha Noi Stir-Fried Beef Phở: flat rice noodles stir-fried with beef, greens and garlic",
+    "26": "Page 26: Nam Dinh phở, hot broth ladled from the pot into a bowl of beef; enjoy the noodles and broth in one mouthful",
+    "27": "Page 27, Nam Dinh Phở: the families who keep the tradition, passing the craft from one generation to the next",
+    "28": "Page 28, What makes Ha Noi phở different from Nam Dinh phở: a clear, delicate broth against a rich beef flavour and thin, tender noodles",
+    "29": "Page 29: the comparison in Thai; a photo of a bowl of beef phở",
+    "30": "Page 30, Sai Gon Phở: a bowl to suit your own taste, with fresh herbs and condiments on the side",
+    "31": "Page 31: gloved hands arrange beef in a bowl of phở beside herbs and condiments",
+    "32": "Page 32: the author’s acknowledgements",
+    "33": "Page 33: the author’s acknowledgements in Thai",
+    "34": "Page 34: sources and credits",
+    "35": "Page 35: sources and credits in Thai"
   }
 }

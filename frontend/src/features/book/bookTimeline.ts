@@ -8,6 +8,8 @@
  * whose origin is the spine centre. three.js mirrors it with y flipped (see BookScene).
  */
 
+import { LEAF_COUNT } from './pages'
+
 /** Everything measured from the DOM spread (the source of truth). Lengths in CSS px. */
 export interface BookGeometry {
   /** One page (the spread is 2 × pageW). */
@@ -40,11 +42,11 @@ export interface BookFrame {
   fx: number
   /** Front cover opening, 0 (closed) → 1 (flat on the left). */
   cover: number
-  /** Page turn spread 1 → spread 2, 0 → 1. */
+  /** Leaves turned so far, 0 → LEAF_COUNT; the fraction is the leaf turning now (eased per leaf). */
   turn: number
   /** 1 = the three.js book is shown, 0 = the DOM book. */
   skin: number
-  /** Printed text on the DOM pages, 0 → 1. */
+  /** Printed pages on the DOM book, 0 → 1. */
   text: number
   /** Pages lifting a few degrees from the spine (DOM only, after the handoff), 0 → 1. */
   lift: number
@@ -60,12 +62,36 @@ export const HANDOFF = { rx: 27, rz: -10 } as const
 const START = { rx: 50, rz: -22, s: 0.86, y: 0.05 } as const
 const FACING = { rx: 15, rz: -5, s: 1, y: 0 } as const
 
-/**
- * Scroll length of the timeline in svh (the section is this + 100svh tall: the sticky stage scrolls through
- * it from `top top` to `bottom bottom`). The marks below are fractions of it; at 560svh, 0.01 ≈ 5.6svh.
- * The book ends the page: it closes on spread 2, held flat and framed whole, and the page ends there.
+/*
+ * The timeline, in svh of scroll (the section is SCROLL_SVH + 100svh tall: the sticky stage scrolls through it
+ * from `top top` to `bottom bottom`):
+ *   the closed book turns toward the viewer, the cover opens (three.js), the DOM book takes over and prints in,
+ *   then the book flattens and the camera frames it for reading (wide: the whole spread; narrow: one page);
+ *   then one block per leaf: a pause to read, then the page turns (narrow: the view goes from the left page to
+ *   the right one during the pause, and follows the turning page back to the left);
+ *   the last spread holds to the end. The book ends the page.
  */
-export const SCROLL_SVH = 560
+const INTRO = {
+  turnToViewer: [0, 84],
+  pose: [73, 203],
+  coverOpen: [84, 203],
+  handoff: [205, 231],
+  textIn: [231, 263],
+  lift: [231, 259],
+  /** The book flattens and the camera frames it for reading. */
+  frame: [270, 340],
+  liftDown: [270, 308],
+} as const
+/** Reading starts here (spread 1 framed, straight on). */
+const READ_SVH = 340
+/** One leaf: read, then turn. Fractions of the block. */
+const LEAF_SVH = 70
+const LEAF = { turn: [0.4, 1], panRight: [0.1, 0.32], panLeft: [0.5, 1] } as const
+/** The last spread: narrow pans to its right page, then everything holds. */
+const LAST_SVH = 60
+const LAST = { panRight: [0.15, 0.6] } as const
+
+export const SCROLL_SVH = READ_SVH + LEAF_COUNT * LEAF_SVH + LAST_SVH
 export const TOTAL_SVH = SCROLL_SVH
 
 /**
@@ -74,31 +100,8 @@ export const TOTAL_SVH = SCROLL_SVH
  */
 export const EXIT_SVH = 60
 
-/** Progress marks of the pinned timeline (used by the buttons). */
-export const MARKS = {
-  /** 0 → turnToViewer: the closed book turns toward the viewer. */
-  turnToViewer: [0, 0.15],
-  /** The cover swings open around the spine (three.js), while the book settles into the handoff pose. */
-  coverOpen: [0.15, 0.3625],
-  pose: [0.13, 0.3625],
-  /** Crossfade canvas → DOM spread. */
-  handoff: [0.366, 0.4125],
-  /** The pages print in (the pictures fade up from the paper), pages lift from the spine. */
-  textIn: [0.4125, 0.47],
-  /** Page turn spread 1 → spread 2. */
-  pageTurn: [0.5375, 0.675],
-  /** Narrow only: the view follows the turning page to the left page. */
-  panLeft: [0.575, 0.675],
-  /**
-   * The book flattens and the camera frames spread 2 whole (on every screen: its picture runs across the
-   * gutter), straight on; then it holds there to the end.
-   */
-  spreadZoom: [0.694, 0.82],
-  spreadHold: [0.82, 1],
-} as const
-
-/** Where "Open the book" scrolls to: spread 1 fully printed. */
-export const OPEN_PROGRESS = 0.5
+/** Where "Open the book" scrolls to: spread 1 printed and framed for reading. */
+export const OPEN_PROGRESS = READ_SVH / SCROLL_SVH
 
 /* ---------------------------------------------------------------- easing (pure, no GSAP needed) */
 
@@ -128,43 +131,68 @@ function depthScale(m: number, g: BookGeometry): number {
   return (m * g.perspective) / (g.perspective + m * g.thickness)
 }
 
-/** Share of the stage the spread 2 framing may use: a little side margin, and room above for the site header. */
-const SPREAD_FRAME = { w: 0.92, h: 0.8 } as const
+/** Share of the stage the reading framing may use: a little side margin, and room above for the site header. */
+const READ_FRAME = { w: 0.92, h: 0.8 } as const
 
-/** The flat framing of spread 2: the whole spread, boards included, centred on the spine. */
-export function spreadFraming(g: BookGeometry): { s: number; fx: number } {
+/**
+ * The flat reading framing: wide, the whole spread, boards included, centred on the spine; narrow, one page
+ * (BookSection's `fx` picks which).
+ */
+export function readingScale(g: BookGeometry): number {
   const boardW = g.pageW + g.overhang
   const boardH = g.pageH + g.overhang * 2
-  const m = Math.min((g.stageW * SPREAD_FRAME.w) / (boardW * 2), (g.stageH * SPREAD_FRAME.h) / boardH)
-  return { s: depthScale(m, g), fx: 0 }
+  const m = g.narrow
+    ? Math.min((g.stageW * 0.94) / g.pageW, (g.stageH * READ_FRAME.h) / boardH)
+    : Math.min((g.stageW * READ_FRAME.w) / (boardW * 2), (g.stageH * READ_FRAME.h) / boardH)
+  return depthScale(m, g)
+}
+
+/**
+ * Leaves turned (with the one turning now) and, on narrow screens, how far the view is on the left page
+ * (1) rather than the right one (0), for a scroll position `v` in svh.
+ */
+function reading(v: number): { turn: number; left: number } {
+  if (v < READ_SVH) return { turn: 0, left: 1 }
+  const into = v - READ_SVH
+  const k = Math.floor(into / LEAF_SVH)
+  if (k >= LEAF_COUNT) {
+    const u = (into - LEAF_COUNT * LEAF_SVH) / LAST_SVH
+    return { turn: LEAF_COUNT, left: 1 - seg(u, LAST.panRight, sineInOut) }
+  }
+  const u = into / LEAF_SVH - k
+  return {
+    turn: k + seg(u, LEAF.turn, power1InOut),
+    left: 1 - seg(u, LEAF.panRight, sineInOut) + seg(u, LEAF.panLeft, sineInOut),
+  }
 }
 
 export function computeFrame(p: number, g: BookGeometry): BookFrame {
-  const a = seg(p, MARKS.turnToViewer, sineInOut)
-  const o = seg(p, MARKS.pose, sineInOut)
-  const b = seg(p, MARKS.spreadZoom, power2InOut)
+  const v = p * SCROLL_SVH
+  const a = seg(v, INTRO.turnToViewer, sineInOut)
+  const o = seg(v, INTRO.pose, sineInOut)
+  const b = seg(v, INTRO.frame, power2InOut)
+  const { turn, left } = reading(v)
 
-  // Horizontal framing: the closed book is centred on itself; the open book on the spine (wide) or on the
-  // page in focus (narrow: one page at a time), and spread 2 on the spine.
+  // Horizontal framing: the closed book is centred on itself; the open book on the spine (wide) or on the page
+  // in view (narrow: one page at a time; the view follows the cover to the left page as it opens).
   const closedFx = -(g.pageW + g.overhang) / 2
-  const focusFx = g.narrow ? -g.pageW / 2 + g.pageW * seg(p, MARKS.panLeft, sineInOut) : 0
-  const spread = spreadFraming(g)
+  const openFx = g.narrow ? g.pageW * (left - 0.5) : 0
 
-  // Tilted pose → flat, framed on spread 2.
+  // Tilted pose → flat, framed for reading.
   return {
     y: lerp(lerp(lerp(START.y, FACING.y, a), -0.015, o), 0, b) * g.stageH,
     rx: lerp(lerp(lerp(START.rx, FACING.rx, a), HANDOFF.rx, o), 0, b),
     rz: lerp(lerp(lerp(START.rz, FACING.rz, a), HANDOFF.rz, o), 0, b),
-    s: lerp(lerp(START.s, FACING.s, a), spread.s, b),
-    fx: lerp(lerp(closedFx, focusFx, o), spread.fx, b),
-    cover: seg(p, MARKS.coverOpen, power1InOut),
-    turn: seg(p, MARKS.pageTurn, power1InOut),
-    skin: 1 - seg(p, MARKS.handoff),
-    text: seg(p, MARKS.textIn, sineOut),
-    // Pages lift from the spine after the handoff, and lie flat again as the camera frames spread 2.
-    lift: seg(p, [0.4125, 0.4625], sineInOut) * (1 - seg(p, [0.694, 0.7625], sineInOut)),
-    hint: 1 - seg(p, [0.01, 0.056]),
-    openUi: 1 - seg(p, [0.1125, 0.175]),
+    s: lerp(lerp(START.s, FACING.s, a), readingScale(g), b),
+    fx: lerp(closedFx, openFx, o),
+    cover: seg(v, INTRO.coverOpen, power1InOut),
+    turn,
+    skin: 1 - seg(v, INTRO.handoff),
+    text: seg(v, INTRO.textIn, sineOut),
+    // Pages lift from the spine after the handoff, and lie flat again as the camera frames the book.
+    lift: seg(v, INTRO.lift, sineInOut) * (1 - seg(v, INTRO.liftDown, sineInOut)),
+    hint: 1 - seg(v, [5.6, 31]),
+    openUi: 1 - seg(v, [63, 98]),
   }
 }
 

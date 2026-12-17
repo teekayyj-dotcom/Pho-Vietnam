@@ -8,9 +8,10 @@ import { useSmoothScroll } from '@/lib/scroll'
 import { HeroIntroSection, HeroSection, KitchenSection, TerrainSection } from '@/sections'
 
 /**
- * The landing page: Hero (video, which shrinks on scroll into the frame of the event intro: kicker, heading,
- * paragraph, link to the journey) → Hero intro (logo, lead, bowl) → Terrain (3D relief-map journey through the
- * dishes, pinned on scroll; id="journey", the header's Dishes target) → Kitchen (the five cooking steps, a
+ * The landing page: Hero intro (logo, lead, silk ribbons; it opens the page) → Hero (video, which slides up over
+ * the hero intro, then shrinks on scroll into the frame of the event intro: kicker, heading, paragraph, link to
+ * the journey) → Terrain (3D relief-map journey through the dishes, pinned on scroll, its steam rising over the
+ * held event intro; id="journey", the header's Dishes target) → Kitchen (the five cooking steps, a
  * pinned horizontal strip on desktop; id="kitchen") → Book (the printed book opened spread by spread; it ends
  * the page).
  * Left out for now: JourneySection, the 2D map journey the 3D map replaces, and the Chef, Seven flavours,
@@ -39,8 +40,8 @@ export function HomePage() {
 
   return (
     <main id="main" tabIndex={-1} className="outline-none">
-      <HeroSection />
       <HeroIntroSection />
+      <HeroSection />
       <TerrainSection />
       <KitchenSection />
       <BookSection />

@@ -8,10 +8,6 @@
     "lead": "Before a bowl of phở reaches you, there is a long night by the stove. Five steps, told in the order the cook makes them.",
     "cue": "Scroll into the kitchen"
   },
-  "progress": {
-    "intro": "In the kitchen",
-    "step": "Step {{n}} / {{total}}"
-  },
   "stageKicker": "Step {{n}}",
   "stages": {
     "ingredients": {
@@ -44,8 +40,8 @@
       "body": "Boiling broth is ladled straight into the bowl and cooks the rare slices of beef. Herbs, lime and chilli sit on the side, so each guest can season to taste.",
       "photoAlt": "A bowl of phở Hà Nội",
       "photoCaption": "<vi>Phở Hà Nội</vi>",
-      "quote": "“I taste a spoonful of the broth on its own before I try each thing I plan to serve alongside.”",
-      "quoteBy": "Chef Quân · from the book",
+      "quote": "“Taste a spoonful of the broth on its own before trying each condiment served alongside, to take in the bowl’s original flavour in full.”",
+      "quoteBy": "A tasting tip from chef Nguyễn Thường Quân",
       "closing": "Please, raise your spoon",
       "next": "Next · the keepsake book"
     }

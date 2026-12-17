@@ -28,8 +28,8 @@ import {
  * no stop per gesture. Lenis already smooths the scroll itself, so the camera and the words move with it, 1 : 1,
  * and stop when it stops.
  *
- * Approach (before the overview, one extra slice): the way in from the hero intro, after the client's brief ("flavour
- * steam drifting through the heritage regions"). No steam while the hero intro fills the screen; as the scroll goes
+ * Approach (before the overview, one extra slice): the way in from the event intro, after the client's brief ("flavour
+ * steam drifting through the heritage regions"). No steam while the event intro fills the screen; as the scroll goes
  * on, columns of warm-white steam rise from the bottom of the screen and gather until it is white, then keep rising
  * and thin out as the camera comes down through them, from high above and turned a little, onto the overview. The
  * steam layer only gets numbers (CSS variables, see `writeSteam`); ApproachSteam draws it. The overview's words fade
@@ -163,7 +163,7 @@ function exitCamera(from: TerrainCameraState, t: number, out: TerrainCameraState
  *   --steam-veil   0..1  opacity of the wash over the whole screen
  *   --steam-out    1..0  the steam thinning as the camera comes down
  * The layer is hidden while there is no steam (before the first column rises, after the last has gone).
- * The map screen (`screen`) stays transparent until the wash is full: the hero intro, held still behind it, is all
+ * The map screen (`screen`) stays transparent until the wash is full: the event intro, held still behind it, is all
  * there is to see while the steam forms.
  */
 function writeSteam(
@@ -206,7 +206,7 @@ export interface ScrollTourRefs {
   panel: RefObject<HTMLElement | null>
   /** Steam layers of the approach (they read the --steam-* variables, see writeSteam). */
   steam?: RefObject<HTMLElement | null>[]
-  /** The pinned map screen: transparent while the steam forms over the hero intro (see writeSteam). */
+  /** The pinned map screen: transparent while the steam forms over the event intro (see writeSteam). */
   screen?: RefObject<HTMLElement | null>
   /** The exit's teal-night layer over the map (its opacity follows the scroll). */
   exit?: RefObject<HTMLElement | null>

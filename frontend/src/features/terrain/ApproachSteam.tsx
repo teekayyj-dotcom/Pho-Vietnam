@@ -11,7 +11,7 @@ import './approach-steam.css'
  *   --steam-veil   0..1  opacity of the wash over the whole screen
  *   --steam-out    1..0  the steam thinning as the camera comes down
  *
- * Nothing at first. The hero intro is held still meanwhile and the map section comes up over it transparent, so
+ * Nothing at first. The event intro (HeroSection) is held still meanwhile and the map section comes up over it transparent, so
  * there is no edge to hide and the steam needs none either: a warm glow wells up from the bottom of the screen,
  * columns of steam rise out of it one after the other, widening and thinning as they go, and the whole screen
  * whitens evenly until it is all steam. Then the map shows under it, and as the camera comes down the steam thins
@@ -68,7 +68,7 @@ function columnStyle(c: Column): CSSProperties {
 }
 
 /**
- * The steam over the screen during the way in to the map. Fixed to the viewport (above the hero intro and the map,
+ * The steam over the screen during the way in to the map. Fixed to the viewport (above the event intro and the map,
  * under the header); the scroll tour hides it whenever there is no steam to draw.
  */
 export function ApproachSteam({ ref }: { ref?: Ref<HTMLDivElement> }) {

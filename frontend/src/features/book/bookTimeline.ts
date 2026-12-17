@@ -8,67 +8,75 @@
  * whose origin is the spine centre. three.js mirrors it with y flipped (see BookScene).
  */
 
-import { LEAF_COUNT, SPREADS } from './pages'
+import { LEAF_COUNT, SPREADS } from "./pages";
 
 /** Everything measured from the DOM spread (the source of truth). Lengths in CSS px. */
 export interface BookGeometry {
   /** One page (the spread is 2 × pageW). */
-  pageW: number
-  pageH: number
+  pageW: number;
+  pageH: number;
   /** Page block thickness (the right-hand stack). */
-  thickness: number
+  thickness: number;
   /** Cover board thickness. */
-  board: number
+  board: number;
   /** How far the cover boards overhang the pages (top, bottom, fore-edge). */
-  overhang: number
+  overhang: number;
   /** CSS `perspective` of the scene, in px. */
-  perspective: number
+  perspective: number;
   /** The sticky stage (= the canvas size). */
-  stageW: number
-  stageH: number
+  stageW: number;
+  stageH: number;
   /** Offset of the spine centre from the stage centre (normally 0). */
-  offsetX: number
-  offsetY: number
+  offsetX: number;
+  offsetY: number;
   /** One page at a time (portrait / narrow screens). */
-  narrow: boolean
+  narrow: boolean;
 }
 
 /** One rendered state of the book. */
 export interface BookFrame {
-  y: number
-  rx: number
-  rz: number
-  s: number
-  fx: number
+  y: number;
+  rx: number;
+  rz: number;
+  s: number;
+  fx: number;
   /** Front cover opening, 0 (closed) → 1 (flat on the left). */
-  cover: number
+  cover: number;
   /** Leaves turned so far, 0 → LEAF_COUNT; the fraction is the leaf turning now (eased per leaf). */
-  turn: number
+  turn: number;
   /** 1 = the three.js book is shown, 0 = the DOM book. */
-  skin: number
+  skin: number;
   /** Pages lifting a few degrees from the spine (DOM only, after the handoff), 0 → 1. */
-  lift: number
+  lift: number;
+  /**
+   * 0 → 1 as the book is framed for reading: the right-hand page stack settles to the height of the left one, so
+   * the two pages of a spread show at the same size (the stack's thickness otherwise brings the right page closer
+   * to the viewer, a little larger in perspective). Seen straight on, the block's edge does not show.
+   */
+  flat: number;
+  /** Narrow screens: 1 = the left page in view, 0 = the right one. */
+  left: number;
   /** UI opacities. */
-  hint: number
-  openUi: number
+  hint: number;
+  openUi: number;
 }
 
 /** The handoff pose (the CodePen tilt): where the three.js book ends and the DOM spread begins. */
-export const HANDOFF = { rx: 27, rz: -10 } as const
+export const HANDOFF = { rx: 27, rz: -10 } as const;
 
 /** Start pose (the closed book lying on the page) and the "turned toward the viewer" pose. */
-const START = { rx: 50, rz: -22, s: 0.86, y: 0.05 } as const
-const FACING = { rx: 15, rz: -5, s: 1, y: 0 } as const
+const START = { rx: 50, rz: -22, s: 0.86, y: 0.05 } as const;
+const FACING = { rx: 15, rz: -5, s: 1, y: 0 } as const;
 
 /*
  * The timeline, in svh of scroll (the section is SCROLL_SVH + 100svh tall: the sticky stage scrolls through it
  * from `top top` to `bottom bottom`):
  *   the closed book turns toward the viewer, the cover opens (three.js) on the title page, already printed, the
  *   DOM book takes over,
- *   then the book flattens and the camera frames it for reading (wide: the whole spread; narrow: one page);
- *   then one block per leaf: a pause to read, then the page turns (narrow: the view goes from the left page to
- *   the right one during the pause, and follows the turning page back to the left);
- *   the last spread holds to the end. The book ends the page.
+ *   then the book flattens and the camera frames it for reading (wide: the whole spread; narrow: one page),
+ *   and holds there. The book ends the page.
+ * From then on the reader turns the pages (buttons, a click on the page, arrow keys): `NavState`, tweened by
+ * BookSection one step at a time, at a fixed pace (client feedback 2026-12-17: scroll-turning was hard to control).
  */
 const INTRO = {
   turnToViewer: [0, 84],
@@ -81,108 +89,127 @@ const INTRO = {
   liftDown: [270, 308],
   /** Narrow, spread 1's left page blank: from the landed cover to the title page. */
   panToTitle: [150, 240],
-} as const
+} as const;
 /** Reading starts here (spread 1 framed, straight on). */
-const READ_SVH = 340
-/** One leaf: read, then turn. Fractions of the block. */
-const LEAF_SVH = 70
-const LEAF = { turn: [0.4, 1], panRight: [0.1, 0.32], panLeft: [0.5, 1] } as const
+const READ_SVH = 340;
 /**
  * Narrow: the view follows the cover to the left as it opens (so the opening reads), but spread 1's left page is
  * the blank inside of the cover: as the cover lands, the view pans to the right page (the title page) and
  * stays there while it is read; the first leaf then turns as usual.
  */
-const FIRST_LEFT_BLANK = SPREADS[0][0] === null
-/** The last spread: narrow pans to its right page, then everything holds. */
-const LAST_SVH = 60
-const LAST = { panRight: [0.15, 0.6] } as const
+const FIRST_LEFT_BLANK = SPREADS[0][0] === null;
+/** After the book is framed: a short hold, so it settles before the page ends. */
+const HOLD_SVH = 30;
 
-export const SCROLL_SVH = READ_SVH + LEAF_COUNT * LEAF_SVH + LAST_SVH
-export const TOTAL_SVH = SCROLL_SVH
+export const SCROLL_SVH = READ_SVH + HOLD_SVH;
+export const TOTAL_SVH = SCROLL_SVH;
+
+/** Where the reader is once the book is open: leaves turned (fraction = the leaf turning) and, narrow, the page. */
+export interface NavState {
+  turn: number;
+  left: number;
+}
+
+/**
+ * The resting places of the reader, in order. Wide: one per spread. Narrow: one per page (left, then right),
+ * skipping the blank inside of the cover. Stop 0 is where the opening ends.
+ */
+export function navStops(narrow: boolean): NavState[] {
+  if (!narrow) return SPREADS.map((_, k) => ({ turn: k, left: 1 }));
+  const stops: NavState[] = [];
+  SPREADS.forEach(([leftPage], k) => {
+    if (leftPage) stops.push({ turn: k, left: 1 });
+    stops.push({ turn: k, left: 0 });
+  });
+  return stops;
+}
 
 /**
  * Kept for JourneySection (the 2D map journey, not on the page for now), which was pulled up under the end of
  * the book. The book no longer hands over to a map.
  */
-export const EXIT_SVH = 60
+export const EXIT_SVH = 60;
 
 /** Where "Open the book" scrolls to: spread 1 framed for reading. */
-export const OPEN_PROGRESS = READ_SVH / SCROLL_SVH
+export const OPEN_PROGRESS = READ_SVH / SCROLL_SVH;
 
 /* ---------------------------------------------------------------- easing (pure, no GSAP needed) */
 
-type Ease = (t: number) => number
-const linear: Ease = (t) => t
-const sineInOut: Ease = (t) => -(Math.cos(Math.PI * t) - 1) / 2
-const power1InOut: Ease = (t) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2)
-const power2InOut: Ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2)
+type Ease = (t: number) => number;
+const linear: Ease = (t) => t;
+const sineInOut: Ease = (t) => -(Math.cos(Math.PI * t) - 1) / 2;
+const power1InOut: Ease = (t) =>
+  t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
+const power2InOut: Ease = (t) =>
+  t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
 
 /** Eased local progress of `p` inside [a, b], clamped to 0..1. */
-function seg(p: number, [a, b]: readonly [number, number], ease: Ease = linear): number {
-  if (p <= a) return 0
-  if (p >= b) return 1
-  return ease((p - a) / (b - a))
+function seg(
+  p: number,
+  [a, b]: readonly [number, number],
+  ease: Ease = linear,
+): number {
+  if (p <= a) return 0;
+  if (p >= b) return 1;
+  return ease((p - a) / (b - a));
 }
 
-const lerp = (a: number, b: number, t: number) => a + (b - a) * t
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
 /** Height of the cover hinge above the table: it drops from the top of the block to the table as it opens. */
 export function hingeZ(cover: number, thickness: number): number {
-  return thickness * (1 - cover)
+  return thickness * (1 - cover);
 }
 
 /** Scale that makes the flat page block (top `thickness` above the table) appear `m` times its size. */
 function depthScale(m: number, g: BookGeometry): number {
-  return (m * g.perspective) / (g.perspective + m * g.thickness)
+  return (m * g.perspective) / (g.perspective + m * g.thickness);
 }
 
 /** Share of the stage the reading framing may use: a little side margin, and room above for the site header. */
-const READ_FRAME = { w: 0.92, h: 0.8 } as const
+const READ_FRAME = { w: 0.92, h: 0.8 } as const;
 
 /**
  * The flat reading framing: wide, the whole spread, boards included, centred on the spine; narrow, one page
  * (BookSection's `fx` picks which).
  */
 export function readingScale(g: BookGeometry): number {
-  const boardW = g.pageW + g.overhang
-  const boardH = g.pageH + g.overhang * 2
+  const boardW = g.pageW + g.overhang;
+  const boardH = g.pageH + g.overhang * 2;
   const m = g.narrow
     ? Math.min((g.stageW * 0.94) / g.pageW, (g.stageH * READ_FRAME.h) / boardH)
-    : Math.min((g.stageW * READ_FRAME.w) / (boardW * 2), (g.stageH * READ_FRAME.h) / boardH)
-  return depthScale(m, g)
+    : Math.min(
+        (g.stageW * READ_FRAME.w) / (boardW * 2),
+        (g.stageH * READ_FRAME.h) / boardH,
+      );
+  return depthScale(m, g);
+}
+
+/** Narrow, while the book opens: how far the view is on the left page (1) rather than the right one (0). */
+function openingLeft(v: number): number {
+  return FIRST_LEFT_BLANK ? 1 - seg(v, INTRO.panToTitle, sineInOut) : 1;
 }
 
 /**
- * Leaves turned (with the one turning now) and, on narrow screens, how far the view is on the left page
- * (1) rather than the right one (0), for a scroll position `v` in svh.
+ * The frame for scroll progress `p` and the reader's place `nav` (null = at the start). Before the book is
+ * framed the opening drives the view; from then on, `nav`.
  */
-function reading(v: number): { turn: number; left: number } {
-  if (v < READ_SVH) return { turn: 0, left: FIRST_LEFT_BLANK ? 1 - seg(v, INTRO.panToTitle, sineInOut) : 1 }
-  const into = v - READ_SVH
-  const k = Math.floor(into / LEAF_SVH)
-  if (k >= LEAF_COUNT) {
-    const u = (into - LEAF_COUNT * LEAF_SVH) / LAST_SVH
-    return { turn: LEAF_COUNT, left: 1 - seg(u, LAST.panRight, sineInOut) }
-  }
-  const u = into / LEAF_SVH - k
-  const panRight = k === 0 && FIRST_LEFT_BLANK ? 1 : seg(u, LEAF.panRight, sineInOut)
-  return {
-    turn: k + seg(u, LEAF.turn, power1InOut),
-    left: 1 - panRight + seg(u, LEAF.panLeft, sineInOut),
-  }
-}
-
-export function computeFrame(p: number, g: BookGeometry): BookFrame {
-  const v = p * SCROLL_SVH
-  const a = seg(v, INTRO.turnToViewer, sineInOut)
-  const o = seg(v, INTRO.pose, sineInOut)
-  const b = seg(v, INTRO.frame, power2InOut)
-  const { turn, left } = reading(v)
+export function computeFrame(
+  p: number,
+  g: BookGeometry,
+  nav: NavState | null = null,
+): BookFrame {
+  const v = p * SCROLL_SVH;
+  const a = seg(v, INTRO.turnToViewer, sineInOut);
+  const o = seg(v, INTRO.pose, sineInOut);
+  const b = seg(v, INTRO.frame, power2InOut);
+  const turn = nav?.turn ?? 0;
+  const left = v < READ_SVH || !nav ? openingLeft(v) : nav.left;
 
   // Horizontal framing: the closed book is centred on itself; the open book on the spine (wide) or on the page
   // in view (narrow: one page at a time, the one `reading` picks).
-  const closedFx = -(g.pageW + g.overhang) / 2
-  const openFx = g.narrow ? g.pageW * (left - 0.5) : 0
+  const closedFx = -(g.pageW + g.overhang) / 2;
+  const openFx = g.narrow ? g.pageW * (left - 0.5) : 0;
 
   // Tilted pose → flat, framed for reading.
   return {
@@ -195,19 +222,22 @@ export function computeFrame(p: number, g: BookGeometry): BookFrame {
     turn,
     skin: 1 - seg(v, INTRO.handoff),
     // Pages lift from the spine after the handoff, and lie flat again as the camera frames the book.
-    lift: seg(v, INTRO.lift, sineInOut) * (1 - seg(v, INTRO.liftDown, sineInOut)),
+    lift:
+      seg(v, INTRO.lift, sineInOut) * (1 - seg(v, INTRO.liftDown, sineInOut)),
+    flat: b,
+    left,
     hint: 1 - seg(v, [5.6, 31]),
     openUi: 1 - seg(v, [63, 98]),
-  }
+  };
 }
 
 /** The CSS transform of the book wrap for a frame (three.js applies the same numbers). */
 export function wrapTransform(f: BookFrame): string {
   // scale3d, not scale(): the depth of the page block scales with the book, as in three.js (setScalar),
   // which spreadFraming's perspective correction assumes.
-  const s = f.s.toFixed(4)
+  const s = f.s.toFixed(4);
   return (
     `translate3d(0px, ${f.y.toFixed(2)}px, 0px) rotateX(${f.rx.toFixed(3)}deg) ` +
     `rotateZ(${f.rz.toFixed(3)}deg) scale3d(${s}, ${s}, ${s}) translateX(${f.fx.toFixed(2)}px)`
-  )
+  );
 }

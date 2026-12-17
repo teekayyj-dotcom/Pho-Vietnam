@@ -17,15 +17,15 @@ const TerrainScene = lazy(() => import('@/features/terrain/TerrainScene'))
 const STEAM_HEADER_SVH = APPROACH_SLICES * STEP_SVH * 0.4
 
 /*
- * The relief-map journey right after the hero intro: a tilted 3D map of Vietnam, pinned full-screen while the page
- * scrolls through the overview and the seven dishes (Vùng núi phía Bắc → Hà Nội ×4 → Nam Định → Sài Gòn).
- * The scroll scrubs the tour (useScrollTour): the camera flies and the words fade in as you scroll, exactly as
- * far as you scroll, and stop when the scroll stops (client feedback 2026-12-17).
+ * The relief-map journey right after the video hero's event intro: a tilted 3D map of Vietnam, pinned full-screen
+ * while the page scrolls through the overview and the seven dishes (Vùng núi phía Bắc → Hà Nội ×4 → Nam Định →
+ * Sài Gòn). The scroll scrubs the tour (useScrollTour): the camera flies and the words fade in as you scroll,
+ * exactly as far as you scroll, and stop when the scroll stops (client feedback 2026-12-17).
  *
- * Way in (option A, 2026-12-16): the hero intro is held still while this section comes up over it, transparent;
- * meanwhile steam wells up from the bottom of the screen and fills it (ApproachSteam). Under the full steam this
- * screen turns on, then the steam thins as the camera comes down through it onto the
- * overview (useScrollTour "Approach", ApproachSteam). The `#journey` anchor sits
+ * Way in (option A, 2026-12-16): the event intro (HeroSection) is held still while this section comes up over it,
+ * transparent; meanwhile steam wells up from the bottom of the screen and fills it (ApproachSteam). Under the full
+ * steam this screen turns on, then the steam thins as the camera comes down through it onto the overview
+ * (useScrollTour "Approach", ApproachSteam). The `#journey` anchor sits
  * where the overview comes to rest, so a jump to it (header links) lands on the map, not in the steam.
  *
  * Way out: after the last dish the words fade, the camera lifts off and the map dims towards teal-night (the exit
@@ -74,7 +74,7 @@ export function TerrainSection() {
       // One slice of STEP_SVH per step, per approach slice and per exit slice, plus the pinned screen itself.
       style={{
         height: `${(APPROACH_SLICES + TOUR_STEPS.length + EXIT_SLICES) * STEP_SVH + 100}svh`,
-        // No background of its own: while it comes up, the hero intro held behind it shows through (the steam
+        // No background of its own: while it comes up, the event intro held behind it shows through (the steam
         // forms over that); the pinned screen below has its own.
       }}
     >

@@ -39,6 +39,11 @@
     "title": "PHỞ Việt Nam",
     "tagline": "Hành trình di sản",
     "lead": "Theo làn hơi ấm của nồi nước dùng qua những miền di sản của Việt Nam.",
+    "eventName": "Phở Việt Nam – Hành trình di sản",
+    "eventOccasion": "Sự kiện ngoại giao ẩm thực nhân kỷ niệm 50 năm thiết lập quan hệ ngoại giao Việt Nam – Thái Lan (1976–2026)",
+    "hostsLabel": "Đơn vị tổ chức",
+    "host1": "Bộ Ngoại giao nước Cộng hòa Xã hội chủ nghĩa Việt Nam",
+    "host2": "Đại sứ quán nước Cộng hòa Xã hội chủ nghĩa Việt Nam tại Vương quốc Thái Lan",
     "scrollCue": "Cuộn để bắt đầu"
   },
   "eventIntro": {
@@ -104,6 +109,9 @@
     "label": "Bản đồ hành trình phở",
     "title": "Con đường phở",
     "overview": "{{km}} km · {{lands}} vùng đất · {{bowls}} bát phở",
+    "stops": {
+      "vung-nui-phia-bac": "Vùng núi phía Bắc"
+    },
     "legs": {
       "vung-nui-phia-bac": "{{km}} km đường phía trước — khởi đầu giữa cao nguyên đá",
       "ha-noi": "{{km}} km xuôi phương Nam — từ cao nguyên đá về đất kinh kỳ",

@@ -11,291 +11,375 @@
  *
  * Kitchen photos: the shoot in docs/references/Assest/Phở/…/5 bước/, exported to R2 as `kitchen/<stage>-<item>`.
  */
-import { dishPhotos, hostedPhoto, type DishPhoto } from '@/content/dishPhotos'
+import { dishPhotos, hostedPhoto, type DishPhoto } from "@/content/dishPhotos";
 
 /** A 3:2 shot from the kitchen shoot (6240 × 4160 sources), exported at 640 / 1024 / 1600 px wide. */
-const shot = (name: string) => hostedPhoto(`kitchen/${name}`, [640, 1024, 1600], 1067)
+const shot = (name: string) =>
+  hostedPhoto(`kitchen/${name}`, [640, 1024, 1600], 1067);
 
-export const STAGE_IDS = ['ingredients', 'aroma', 'broth', 'noodles', 'serving'] as const
-export type StageId = (typeof STAGE_IDS)[number]
+export const STAGE_IDS = [
+  "ingredients",
+  "broth",
+  "aroma",
+  "noodles",
+  "serving",
+] as const;
+export type StageId = (typeof STAGE_IDS)[number];
 
 /** Panel background. `dark` panels carry the teal "stage" header theme. */
-export type PanelTone = 'cream' | 'sand' | 'teal' | 'night'
-export const DARK_TONES: ReadonlySet<PanelTone> = new Set(['teal', 'night'])
+export type PanelTone = "cream" | "sand" | "teal" | "night";
+export const DARK_TONES: ReadonlySet<PanelTone> = new Set(["teal", "night"]);
 
 /** Entrance when the item scrolls in: text rises, large media wipe open, side media slide in. */
-export type Reveal = 'rise' | 'wipe' | 'slide' | 'fade'
+export type Reveal = "rise" | "wipe" | "slide" | "fade";
 
 /** Desktop box in design px (900 px tall screen). `h` only for media. */
 export interface Box {
-  x: number
-  y: number
-  w: number
-  h?: number
+  x: number;
+  y: number;
+  w: number;
+  h?: number;
 }
 
-export type SpiceId = 'cinnamon' | 'starAnise' | 'cardamom'
+export type SpiceId = "cinnamon" | "starAnise" | "cardamom";
 
 /** Round spice photos (~140 px frames): one 480 px file each. */
 export const SPICE_PHOTOS: Readonly<Record<SpiceId, DishPhoto>> = {
-  cinnamon: hostedPhoto('kitchen/spice-cinnamon', [480], 320),
-  starAnise: hostedPhoto('kitchen/spice-star-anise', [480], 270),
-  cardamom: hostedPhoto('kitchen/spice-cardamom', [480], 300),
-}
+  cinnamon: hostedPhoto("kitchen/spice-cinnamon", [480], 320),
+  starAnise: hostedPhoto("kitchen/spice-star-anise", [480], 270),
+  cardamom: hostedPhoto("kitchen/spice-cardamom", [480], 300),
+};
 
 export interface MediaSpec {
-  type: 'video' | 'photo'
+  type: "video" | "photo";
   /** What the frame should show (dev builds print it on the placeholder). */
-  note: string
+  note: string;
   /** Bunny Stream GUID, once the clip exists. */
-  videoId?: string
-  photo?: DishPhoto
+  videoId?: string;
+  photo?: DishPhoto;
   /** CSS object-position for the photo, to keep the subject in frame when the crop is narrower than 3:2. */
-  focus?: string
+  focus?: string;
   /** Steam ribbons drawn over the frame (the broth pot). */
-  steam?: boolean
+  steam?: boolean;
 }
 
 interface ItemBase {
-  id: string
-  d: Box
-  reveal: Reveal
+  id: string;
+  d: Box;
+  reveal: Reveal;
   /** Seconds, for items revealed together with a neighbour. */
-  delay?: number
+  delay?: number;
   /** Stacked layout: grid columns (default 2), rows (default 1) and media aspect ratio. */
-  m?: { span?: 1 | 2; rows?: 1 | 2; aspect?: string }
+  m?: { span?: 1 | 2; rows?: 1 | 2; aspect?: string };
 }
 
 export type StageItem =
-  | (ItemBase & { kind: 'text' })
-  | (ItemBase & { kind: 'media'; media: MediaSpec; alt?: 'photoAlt'; caption?: 'photoCaption' })
-  | (ItemBase & { kind: 'caption' })
-  | (ItemBase & { kind: 'line' })
+  | (ItemBase & { kind: "text" })
+  | (ItemBase & {
+      kind: "media";
+      media: MediaSpec;
+      alt?: "photoAlt";
+      caption?: "photoCaption";
+    })
+  | (ItemBase & { kind: "caption" })
+  | (ItemBase & { kind: "line" })
   /** A row of round photos; each one reveals in turn. */
-  | (ItemBase & { kind: 'spices'; spices: readonly SpiceId[] })
-  | (ItemBase & { kind: 'quote' })
-  | (ItemBase & { kind: 'closing' })
+  | (ItemBase & { kind: "spices"; spices: readonly SpiceId[] })
+  | (ItemBase & { kind: "quote" })
+  | (ItemBase & { kind: "closing" });
 
 export interface StagePanel {
-  id: StageId
+  id: StageId;
   /** Design width of the panel (px at a 900 px tall screen). */
-  w: number
-  tone: PanelTone
+  w: number;
+  tone: PanelTone;
   /** Big chapter number: desktop position (design px). */
-  numeral: { x: number; y: number }
-  items: StageItem[]
+  numeral: { x: number; y: number };
+  items: StageItem[];
 }
 
 /** Intro panel width (design px). */
-export const INTRO_W = 1000
+export const INTRO_W = 1000;
 
 export const STAGES: readonly StagePanel[] = [
   {
-    id: 'ingredients',
+    id: "ingredients",
     w: 1300,
-    tone: 'cream',
+    tone: "cream",
     numeral: { x: 40, y: 10 },
     items: [
-      { id: 'text', kind: 'text', d: { x: 90, y: 170, w: 380 }, reveal: 'rise' },
       {
-        id: 'market',
-        kind: 'media',
+        id: "text",
+        kind: "text",
+        d: { x: 90, y: 170, w: 380 },
+        reveal: "rise",
+      },
+      {
+        id: "market",
+        kind: "media",
         media: {
-          type: 'photo',
-          note: 'Ảnh lớn dọc · xương ống và thịt bò tươi trên thớt gỗ',
-          photo: shot('ingredients-market'),
-          focus: '68% 50%',
+          type: "photo",
+          note: "Ảnh lớn dọc · xương ống và thịt bò tươi trên thớt gỗ",
+          photo: shot("ingredients-market"),
+          focus: "68% 50%",
         },
         d: { x: 520, y: 90, w: 480, h: 660 },
-        reveal: 'wipe',
-        m: { aspect: '4 / 5' },
+        reveal: "wipe",
+        m: { aspect: "4 / 5" },
       },
-      { id: 'caption', kind: 'caption', d: { x: 520, y: 770, w: 480 }, reveal: 'fade', delay: 0.4 },
       {
-        id: 'choosing',
-        kind: 'media',
+        id: "caption",
+        kind: "caption",
+        d: { x: 520, y: 770, w: 480 },
+        reveal: "fade",
+        delay: 0.4,
+      },
+      {
+        id: "choosing",
+        kind: "media",
         media: {
-          type: 'video',
-          note: 'Video · chợ sáng, chọn thịt bò · loop 6s',
-          photo: shot('ingredients-choosing'),
-          focus: '55% 50%',
+          type: "video",
+          note: "Video · chợ sáng, chọn thịt bò · loop 6s",
+          photo: shot("ingredients-choosing"),
+          focus: "55% 50%",
         },
         d: { x: 90, y: 540, w: 380, h: 250 },
-        reveal: 'rise',
+        reveal: "rise",
         delay: 0.2,
-        m: { span: 1, aspect: '4 / 5' },
+        m: { span: 1, aspect: "4 / 5" },
       },
       {
-        id: 'noodles',
-        kind: 'media',
-        media: { type: 'photo', note: 'Ảnh · bánh phở tươi', photo: shot('ingredients-noodles'), focus: '28% 50%' },
-        d: { x: 1040, y: 250, w: 220, h: 300 },
-        reveal: 'slide',
-        m: { span: 1, aspect: '4 / 5' },
-      },
-      {
-        id: 'herbs',
-        kind: 'media',
-        media: { type: 'photo', note: 'Ảnh · rau thơm, chanh, ớt', photo: shot('ingredients-herbs'), focus: '50% 60%' },
-        d: { x: 1040, y: 580, w: 220, h: 170 },
-        reveal: 'slide',
-        delay: 0.2,
-        m: { aspect: '2 / 1' },
-      },
-    ],
-  },
-  {
-    id: 'aroma',
-    w: 1300,
-    tone: 'teal',
-    numeral: { x: 980, y: -30 },
-    items: [
-      { id: 'text', kind: 'text', d: { x: 750, y: 140, w: 470 }, reveal: 'rise' },
-      {
-        id: 'charring',
-        kind: 'media',
+        id: "noodles",
+        kind: "media",
         media: {
-          type: 'video',
-          note: 'Video lớn · hành, gừng nướng trên than hồng, cận cảnh vỏ sém vàng · loop 10s',
-          photo: shot('aroma-charring'),
-          focus: '35% 50%',
+          type: "photo",
+          note: "Ảnh · bánh phở tươi",
+          photo: shot("ingredients-noodles"),
+          focus: "28% 50%",
         },
-        d: { x: 80, y: 90, w: 600, h: 720 },
-        reveal: 'wipe',
-        m: { aspect: '7 / 9' },
+        d: { x: 1040, y: 250, w: 220, h: 300 },
+        reveal: "slide",
+        m: { span: 1, aspect: "4 / 5" },
       },
       {
-        id: 'spices',
-        kind: 'spices',
-        spices: ['cinnamon', 'starAnise', 'cardamom'],
-        d: { x: 750, y: 530, w: 470 },
-        reveal: 'rise',
+        id: "herbs",
+        kind: "media",
+        media: {
+          type: "photo",
+          note: "Ảnh · rau thơm, chanh, ớt",
+          photo: shot("ingredients-herbs"),
+          focus: "50% 60%",
+        },
+        d: { x: 1040, y: 580, w: 220, h: 170 },
+        reveal: "slide",
+        delay: 0.2,
+        m: { aspect: "2 / 1" },
       },
     ],
   },
   {
-    id: 'broth',
+    id: "broth",
     w: 1400,
-    tone: 'night',
+    tone: "night",
     numeral: { x: 50, y: 590 },
     items: [
-      { id: 'text', kind: 'text', d: { x: 80, y: 170, w: 340 }, reveal: 'rise' },
       {
-        id: 'pot',
-        kind: 'media',
+        id: "text",
+        kind: "text",
+        d: { x: 80, y: 170, w: 340 },
+        reveal: "rise",
+      },
+      {
+        id: "pot",
+        kind: "media",
         media: {
-          type: 'video',
-          note: 'Video dọc toàn chiều cao · nồi nước dùng sôi lăn tăn, hơi nước bốc lên · loop 12s',
-          photo: shot('broth-pot'),
-          focus: '60% 50%',
+          type: "video",
+          note: "Video dọc toàn chiều cao · nồi nước dùng sôi lăn tăn, hơi nước bốc lên · loop 12s",
+          photo: shot("broth-pot"),
+          focus: "60% 50%",
           steam: true,
         },
         d: { x: 470, y: 0, w: 480, h: 900 },
-        reveal: 'wipe',
-        m: { aspect: '2 / 3' },
+        reveal: "wipe",
+        m: { aspect: "2 / 3" },
       },
       {
-        id: 'skimming',
-        kind: 'media',
+        id: "skimming",
+        kind: "media",
         media: {
-          type: 'photo',
-          note: 'Ảnh · muôi hớt bọt, cận cảnh mặt nước dùng',
-          photo: shot('broth-skimming'),
-          focus: '45% 50%',
+          type: "photo",
+          note: "Ảnh · muôi hớt bọt, cận cảnh mặt nước dùng",
+          photo: shot("broth-skimming"),
+          focus: "45% 50%",
         },
         d: { x: 1010, y: 110, w: 330, h: 400 },
-        reveal: 'wipe',
-        m: { span: 1, aspect: '5 / 6' },
+        reveal: "wipe",
+        m: { span: 1, aspect: "5 / 6" },
       },
-      { id: 'line', kind: 'line', d: { x: 1010, y: 535, w: 330 }, reveal: 'rise' },
       {
-        id: 'tasting',
-        kind: 'media',
-        media: { type: 'video', note: 'Video · nếm nước dùng · loop 6s' },
+        id: "line",
+        kind: "line",
+        d: { x: 1010, y: 535, w: 330 },
+        reveal: "rise",
+      },
+      {
+        id: "tasting",
+        kind: "media",
+        media: { type: "video", note: "Video · nếm nước dùng · loop 6s" },
         d: { x: 1010, y: 640, w: 330, h: 170 },
-        reveal: 'slide',
-        m: { span: 1, aspect: '5 / 6' },
+        reveal: "slide",
+        m: { span: 1, aspect: "5 / 6" },
       },
     ],
   },
   {
-    id: 'noodles',
+    id: "aroma",
+    w: 1300,
+    tone: "teal",
+    numeral: { x: 980, y: -30 },
+    items: [
+      {
+        id: "text",
+        kind: "text",
+        d: { x: 750, y: 140, w: 470 },
+        reveal: "rise",
+      },
+      {
+        id: "charring",
+        kind: "media",
+        media: {
+          type: "video",
+          note: "Video lớn · hành, gừng nướng trên than hồng, cận cảnh vỏ sém vàng · loop 10s",
+          photo: shot("aroma-charring"),
+          focus: "35% 50%",
+        },
+        d: { x: 80, y: 90, w: 600, h: 720 },
+        reveal: "wipe",
+        m: { aspect: "7 / 9" },
+      },
+      {
+        id: "spices",
+        kind: "spices",
+        spices: ["cinnamon", "starAnise", "cardamom"],
+        d: { x: 750, y: 530, w: 470 },
+        reveal: "rise",
+      },
+    ],
+  },
+  {
+    id: "noodles",
     w: 1200,
-    tone: 'sand',
+    tone: "sand",
     numeral: { x: 860, y: -20 },
     items: [
-      { id: 'text', kind: 'text', d: { x: 80, y: 120, w: 420 }, reveal: 'rise' },
       {
-        id: 'tai-lan',
-        kind: 'media',
-        media: { type: 'photo', note: 'Phở tái lăn', photo: dishPhotos['pho-tai-lan'] },
-        alt: 'photoAlt',
-        caption: 'photoCaption',
-        d: { x: 80, y: 500, w: 420, h: 310 },
-        reveal: 'wipe',
-        delay: 0.2,
-        m: { aspect: '4 / 3' },
+        id: "text",
+        kind: "text",
+        d: { x: 80, y: 120, w: 420 },
+        reveal: "rise",
       },
       {
-        id: 'blanching',
-        kind: 'media',
+        id: "tai-lan",
+        kind: "media",
         media: {
-          type: 'video',
-          note: 'Video dọc · trần bánh phở trong rổ · loop 6s',
-          photo: shot('noodles-blanching'),
-          focus: '55% 50%',
+          type: "photo",
+          note: "Phở tái lăn",
+          photo: dishPhotos["pho-tai-lan"],
+        },
+        alt: "photoAlt",
+        caption: "photoCaption",
+        d: { x: 80, y: 500, w: 420, h: 310 },
+        reveal: "wipe",
+        delay: 0.2,
+        m: { aspect: "4 / 3" },
+      },
+      {
+        id: "blanching",
+        kind: "media",
+        media: {
+          type: "video",
+          note: "Video dọc · trần bánh phở trong rổ · loop 6s",
+          photo: shot("noodles-blanching"),
+          focus: "55% 50%",
         },
         d: { x: 560, y: 90, w: 300, h: 520 },
-        reveal: 'wipe',
-        m: { span: 1, rows: 2, aspect: '165 / 260' },
+        reveal: "wipe",
+        m: { span: 1, rows: 2, aspect: "165 / 260" },
       },
       {
-        id: 'slicing',
-        kind: 'media',
-        media: { type: 'photo', note: 'Ảnh · thái thịt bò mỏng', photo: shot('noodles-slicing'), focus: '55% 60%' },
-        d: { x: 890, y: 220, w: 260, h: 330 },
-        reveal: 'slide',
-        delay: 0.2,
-        m: { span: 1, aspect: '165 / 124' },
-      },
-      {
-        id: 'strands',
-        kind: 'media',
+        id: "slicing",
+        kind: "media",
         media: {
-          type: 'photo',
-          note: 'Ảnh ngang · sợi bánh phở, cận cảnh',
-          photo: shot('noodles-strands'),
-          focus: '50% 55%',
+          type: "photo",
+          note: "Ảnh · thái thịt bò mỏng",
+          photo: shot("noodles-slicing"),
+          focus: "55% 60%",
+        },
+        d: { x: 890, y: 220, w: 260, h: 330 },
+        reveal: "slide",
+        delay: 0.2,
+        m: { span: 1, aspect: "165 / 124" },
+      },
+      {
+        id: "strands",
+        kind: "media",
+        media: {
+          type: "photo",
+          note: "Ảnh ngang · sợi bánh phở, cận cảnh",
+          photo: shot("noodles-strands"),
+          focus: "50% 55%",
         },
         d: { x: 560, y: 640, w: 590, h: 170 },
-        reveal: 'rise',
+        reveal: "rise",
         delay: 0.3,
-        m: { span: 1, aspect: '165 / 124' },
+        m: { span: 1, aspect: "165 / 124" },
       },
     ],
   },
   {
-    id: 'serving',
+    id: "serving",
     w: 1500,
-    tone: 'cream',
-    numeral: { x: 1180, y: 0 },
+    tone: "cream",
+    // Fully inside the panel at rest ("05" is about 360 wide): the strip ends with this panel on screen.
+    numeral: { x: 1040, y: -10 },
     items: [
       {
-        id: 'bowl',
-        kind: 'media',
-        media: { type: 'photo', note: 'Phở Hà Nội', photo: dishPhotos['pho-ha-noi'] },
-        alt: 'photoAlt',
-        caption: 'photoCaption',
+        id: "bowl",
+        kind: "media",
+        media: {
+          type: "photo",
+          note: "Phở Hà Nội",
+          photo: dishPhotos["pho-ha-noi"],
+        },
+        alt: "photoAlt",
+        caption: "photoCaption",
         d: { x: 80, y: 90, w: 620, h: 720 },
-        reveal: 'wipe',
-        m: { aspect: '4 / 5' },
+        reveal: "wipe",
+        m: { aspect: "4 / 5" },
       },
-      { id: 'text', kind: 'text', d: { x: 780, y: 130, w: 560 }, reveal: 'rise' },
-      { id: 'quote', kind: 'quote', d: { x: 780, y: 430, w: 600 }, reveal: 'rise', delay: 0.2 },
-      { id: 'closing', kind: 'closing', d: { x: 780, y: 640, w: 600 }, reveal: 'rise', delay: 0.4 },
+      {
+        id: "text",
+        kind: "text",
+        d: { x: 780, y: 130, w: 560 },
+        reveal: "rise",
+      },
+      {
+        id: "quote",
+        kind: "quote",
+        d: { x: 780, y: 430, w: 600 },
+        reveal: "rise",
+        delay: 0.2,
+      },
+      {
+        id: "closing",
+        kind: "closing",
+        d: { x: 780, y: 640, w: 600 },
+        reveal: "rise",
+        delay: 0.4,
+      },
     ],
   },
-]
+];
 
 /** Total strip width in design px. */
-export const STRIP_W = INTRO_W + STAGES.reduce((sum, s) => sum + s.w, 0)
+export const STRIP_W = INTRO_W + STAGES.reduce((sum, s) => sum + s.w, 0);

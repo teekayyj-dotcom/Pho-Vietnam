@@ -32,8 +32,8 @@ function neededHeight(el: HTMLElement): number {
  * Muted, looping, full-bleed background video from Bunny Stream.
  *
  * Sharp from the first frame: plain adaptive streaming starts at the lowest rendition and steps up, which
- * shows as a blurry opening. Here hls.js starts directly at the rendition the screen needs, with a matching
- * bandwidth guess so it does not drop straight back down, and the loading screen waits (up to its hard cap)
+ * shows as a blurry opening. Here hls.js loads only the rendition the screen needs (locked: it never steps
+ * down to a softer one), buffers well ahead, and the loading screen waits (up to its hard cap)
  * until that first segment can play. Where hls.js cannot run (old iOS), a progressive MP4 of the right size
  * is used instead of native HLS, for the same reason.
  *
@@ -82,9 +82,8 @@ export function BunnyBackgroundVideo({ videoId, play = true, className }: Props)
           capLevelToPlayerSize: false,
           testBandwidth: false,
           startFragPrefetch: true,
-          // Bandwidth guess (bit/s) matching the target rendition, so ABR keeps it unless the network
-          // really is slower. Bunny's ladder: 1080p ≈ 6.4 Mb/s, 720p ≈ 3.4 Mb/s, 480p ≈ 1.9 Mb/s peak.
-          abrEwmaDefaultEstimate: target > 720 ? 9_000_000 : target > 480 ? 5_000_000 : 3_000_000,
+          // Buffer well ahead, so the clip is already downloaded (sharp) by the time it is scrolled to.
+          maxBufferLength: 60,
         })
         hls = instance
 
@@ -95,8 +94,10 @@ export function BunnyBackgroundVideo({ videoId, play = true, className }: Props)
           const pick = sorted.find((level) => level.height >= target) ?? sorted[sorted.length - 1]
           if (pick) {
             instance.startLevel = pick.index
-            // Never go above what the screen needs.
-            instance.autoLevelCapping = pick.index
+            // Lock it (manual level: ABR off). Left to ABR, one slow early segment drops it to 480p and the
+            // blurry segments already buffered are what shows when the visitor scrolls to the video. A slow
+            // network now waits for sharp frames instead of showing soft ones.
+            instance.loadLevel = pick.index
           }
           instance.startLoad()
         })

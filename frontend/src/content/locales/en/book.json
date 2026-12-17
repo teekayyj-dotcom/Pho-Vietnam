@@ -2,7 +2,13 @@
   "label": "The book: Phở – A Heritage Journey",
   "hint": "Scroll to open the book",
   "actions": {
-    "open": "Open the book"
+    "open": "Open the book",
+    "prev": "Previous page",
+    "next": "Next page"
+  },
+  "nav": {
+    "label": "Turn the pages",
+    "page": "Page {{pages}} of {{total}}"
   },
   "cover": {
     "title": "Phở – A Heritage Journey",

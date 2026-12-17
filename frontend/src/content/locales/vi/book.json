@@ -2,7 +2,13 @@
   "label": "Cuốn sách Phở – Hành trình di sản",
   "hint": "Cuộn xuống để mở sách",
   "actions": {
-    "open": "Mở sách"
+    "open": "Mở sách",
+    "prev": "Trang trước",
+    "next": "Trang sau"
+  },
+  "nav": {
+    "label": "Lật trang",
+    "page": "Trang {{pages}} / {{total}}"
   },
   "cover": {
     "title": "Phở – Hành trình di sản",

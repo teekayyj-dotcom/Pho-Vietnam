@@ -46,8 +46,6 @@ export interface BookFrame {
   turn: number
   /** 1 = the three.js book is shown, 0 = the DOM book. */
   skin: number
-  /** Printed pages on the DOM book, 0 → 1. */
-  text: number
   /** Pages lifting a few degrees from the spine (DOM only, after the handoff), 0 → 1. */
   lift: number
   /** UI opacities. */
@@ -65,7 +63,8 @@ const FACING = { rx: 15, rz: -5, s: 1, y: 0 } as const
 /*
  * The timeline, in svh of scroll (the section is SCROLL_SVH + 100svh tall: the sticky stage scrolls through it
  * from `top top` to `bottom bottom`):
- *   the closed book turns toward the viewer, the cover opens (three.js), the DOM book takes over and prints in,
+ *   the closed book turns toward the viewer, the cover opens (three.js) on the title page, already printed, the
+ *   DOM book takes over,
  *   then the book flattens and the camera frames it for reading (wide: the whole spread; narrow: one page);
  *   then one block per leaf: a pause to read, then the page turns (narrow: the view goes from the left page to
  *   the right one during the pause, and follows the turning page back to the left);
@@ -76,7 +75,6 @@ const INTRO = {
   pose: [73, 203],
   coverOpen: [84, 203],
   handoff: [205, 231],
-  textIn: [231, 263],
   lift: [231, 259],
   /** The book flattens and the camera frames it for reading. */
   frame: [270, 340],
@@ -105,7 +103,7 @@ export const TOTAL_SVH = SCROLL_SVH
  */
 export const EXIT_SVH = 60
 
-/** Where "Open the book" scrolls to: spread 1 printed and framed for reading. */
+/** Where "Open the book" scrolls to: spread 1 framed for reading. */
 export const OPEN_PROGRESS = READ_SVH / SCROLL_SVH
 
 /* ---------------------------------------------------------------- easing (pure, no GSAP needed) */
@@ -113,7 +111,6 @@ export const OPEN_PROGRESS = READ_SVH / SCROLL_SVH
 type Ease = (t: number) => number
 const linear: Ease = (t) => t
 const sineInOut: Ease = (t) => -(Math.cos(Math.PI * t) - 1) / 2
-const sineOut: Ease = (t) => Math.sin((t * Math.PI) / 2)
 const power1InOut: Ease = (t) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2)
 const power2InOut: Ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2)
 
@@ -194,7 +191,6 @@ export function computeFrame(p: number, g: BookGeometry): BookFrame {
     cover: seg(v, INTRO.coverOpen, power1InOut),
     turn,
     skin: 1 - seg(v, INTRO.handoff),
-    text: seg(v, INTRO.textIn, sineOut),
     // Pages lift from the spine after the handoff, and lie flat again as the camera frames the book.
     lift: seg(v, INTRO.lift, sineInOut) * (1 - seg(v, INTRO.liftDown, sineInOut)),
     hint: 1 - seg(v, [5.6, 31]),

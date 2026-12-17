@@ -2,14 +2,19 @@
  * Runtime canvas art for the three.js book: the front cover, the inside of the cover, page tops, page edges and
  * the soft contact shadow. No three.js import here, so this stays a plain module.
  *
- * The front cover is the printed book's own (pages.ts: page 1 of the PDF), 1.1 wide for 1 tall like the book's
- * pages. The board overhangs the pages a little, so it is drawn cover-fit, centred (a sliver off each side).
- * The CSS cover (book.css, `.pho-cover`) shows the same picture the same way.
+ * The front cover is the printed book's own (pages.ts `COVER`), 1.1 wide for 1 tall like the book's pages. The
+ * board overhangs the pages a little, so it is drawn cover-fit, centred (a sliver off each side). The CSS cover
+ * (book.css, `.pho-cover`) shows the same picture the same way.
+ *
+ * The top page of the block is spread 1's right page (the title page), already printed: it shows as the cover
+ * opens, and the DOM book takes over with the same picture.
  */
-import { COVER } from './pages'
+import { COVER, SPREADS } from './pages'
 
 export interface CoverImages {
   cover: HTMLImageElement
+  /** Spread 1's right page: the top of the page block. */
+  top: HTMLImageElement
 }
 
 const C = {
@@ -29,9 +34,12 @@ function loadImage(src: string): Promise<HTMLImageElement> {
 
 let imagesPromise: Promise<CoverImages> | null = null
 
-/** Preload and decode the cover art (once per page). */
+/** Preload and decode the cover and the first page (once per page). */
 export function loadCoverImages(): Promise<CoverImages> {
-  imagesPromise ??= loadImage(COVER.src).then((cover) => ({ cover }))
+  imagesPromise ??= Promise.all([loadImage(COVER.src), loadImage(SPREADS[0][1].src)]).then(([cover, top]) => ({
+    cover,
+    top,
+  }))
   return imagesPromise
 }
 
@@ -73,11 +81,18 @@ export function drawInside(canvas: HTMLCanvasElement, overhangX: number, overhan
   paper(ctx, overhangX, overhangY, w - overhangX, h - overhangY * 2, 'right')
 }
 
-/** Top page of the block (blank: the DOM page prints its text after the handoff). */
-export function drawPageTop(canvas: HTMLCanvasElement): void {
+/** Top page of the block: spread 1's right page, filling it (as `.pho-photo-page > img`, object-fit: cover). */
+export function drawPageTop(canvas: HTMLCanvasElement, img: CoverImages): void {
   const ctx = canvas.getContext('2d')
   if (!ctx) return
-  paper(ctx, 0, 0, canvas.width, canvas.height, 'left')
+  const w = canvas.width
+  const h = canvas.height
+  paper(ctx, 0, 0, w, h, 'left')
+  const k = Math.max(w / img.top.naturalWidth, h / img.top.naturalHeight)
+  const iw = img.top.naturalWidth * k
+  const ih = img.top.naturalHeight * k
+  ctx.imageSmoothingQuality = 'high'
+  ctx.drawImage(img.top, (w - iw) / 2, (h - ih) / 2, iw, ih)
 }
 
 /** Fore-edge / bottom edge of the page block: fine stripes, as in book.css `.pho-book-block-edge`. */

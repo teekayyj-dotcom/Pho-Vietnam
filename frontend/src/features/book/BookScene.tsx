@@ -119,18 +119,16 @@ function createController(
   inner.add(coverPivot)
   scene.add(outer)
 
-  // Static textures.
-  const topCanvas = makeCanvas(256, 32)
-  drawPageTop(topCanvas)
+  // Static textures (the top page is drawn with the cover, once its picture is loaded).
   const edgeCanvas = makeCanvas(16, 48)
   drawPageEdge(edgeCanvas)
   const shadowCanvas = makeCanvas(256, 256)
   drawShadow(shadowCanvas)
-  const texTop = canvasTexture(topCanvas, aniso)
   const texEdge = canvasTexture(edgeCanvas, aniso)
   const texShadow = canvasTexture(shadowCanvas, 1)
   let texCover: CanvasTexture | null = null
   let texInside: CanvasTexture | null = null
+  let texTop: CanvasTexture | null = null
 
   const white = new Color(0xffffff)
   const mat = {
@@ -138,7 +136,7 @@ function createController(
     boardEdge: new MeshLambertMaterial({ color: C.boardEdge }),
     cover: new MeshLambertMaterial({ color: C.board }),
     inside: new MeshLambertMaterial({ color: C.board }),
-    pageTop: new MeshLambertMaterial({ color: white, map: texTop }),
+    pageTop: new MeshLambertMaterial({ color: C.cream }),
     pageEdge: new MeshLambertMaterial({ color: white, map: texEdge }),
     pageSide: new MeshLambertMaterial({ color: C.sandLight }),
     shadowR: new MeshBasicMaterial({ map: texShadow, transparent: true, depthWrite: false }),
@@ -171,14 +169,20 @@ function createController(
     drawCover(coverCanvas, images)
     const insideCanvas = makeCanvas(512, Math.round((512 * boardH) / boardW))
     drawInside(insideCanvas, (512 * g.overhang) / boardW, (insideCanvas.height * g.overhang) / boardH)
+    // The title page, printed: it shows as the cover opens and hands off to the same picture in the DOM.
+    const topCanvas = makeCanvas(cw, Math.round((cw * g.pageH) / g.pageW))
+    drawPageTop(topCanvas, images)
 
     texCover?.dispose()
     texInside?.dispose()
+    texTop?.dispose()
     texCover = canvasTexture(coverCanvas, aniso)
     texInside = canvasTexture(insideCanvas, aniso)
+    texTop = canvasTexture(topCanvas, aniso)
     for (const [m, tex] of [
       [mat.cover, texCover],
       [mat.inside, texInside],
+      [mat.pageTop, texTop],
     ] as const) {
       m.map = tex
       m.color.copy(white)

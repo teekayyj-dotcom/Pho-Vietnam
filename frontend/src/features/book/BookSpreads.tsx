@@ -60,13 +60,12 @@ interface PageProps {
   children?: ReactNode
 }
 
-/** One printed page: the picture fills it (`data-book-text`: it prints in with the page, see BookSection). */
+/** One printed page: the picture fills it. */
 function PhotoPage({ page, spine, eager, children }: PageProps) {
   const { t } = useTranslation('book')
   return (
     <div className="pho-page pho-photo-page" data-spine={spine}>
       <img
-        data-book-text=""
         src={page.src}
         srcSet={page.srcSet}
         sizes={SIZES}
@@ -112,8 +111,7 @@ export interface BookSpreadsProps {
 
 /**
  * Styles of `[data-book=…]` parts are written per frame by BookSection: wrap (pose), cover (hinge + angle),
- * each leaf (turn, and hidden while out of sight), under (page lift), the shades, shadow-left;
- * `[data-book-text]` opacity.
+ * each leaf (turn, and hidden while out of sight), under (page lift), the shades, shadow-left.
  */
 export function BookSpreads3D({ headingId, greetingRef }: BookSpreadsProps) {
   return (

@@ -201,7 +201,7 @@
   line-height: 1.3;
 }
 
-/* A printed page: its picture fills it; the page's cream shows only while it prints in (opacity, BookSection). */
+/* A printed page: its picture fills it. */
 .pho-photo-page > img {
   position: absolute;
   inset: 0;

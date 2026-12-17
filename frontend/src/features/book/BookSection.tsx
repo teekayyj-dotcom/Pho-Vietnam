@@ -6,8 +6,9 @@
  * pure function of that progress and of the geometry measured from the DOM spread (bookTimeline.ts), applied
  * to the DOM book and, while it is shown, to the lazy three.js book, which therefore always match:
  *
- *   the closed book turns toward the viewer, the cover opens around the spine (three.js), crossfade to the
- *   DOM book, which prints in; the book flattens and is framed for reading ("Open the book" lands there);
+ *   the closed book turns toward the viewer, the cover opens around the spine (three.js) on the title page,
+ *   shown at once, crossfade to the DOM book; the book flattens and is framed for reading ("Open the book"
+ *   lands there);
  *   then the scroll turns the pages one by one, with a pause on every spread (narrow screens: one page at a
  *   time, the view moving from the left page to the right one, then following the turning page); the last
  *   spread holds to the end.
@@ -87,8 +88,6 @@ interface Parts {
   under: HTMLElement
   shadowLeft: HTMLElement
   shades: Record<'coverFront' | 'coverBack', HTMLElement>
-  /** The printed pages (their pictures), faded in as the book opens. */
-  texts: HTMLElement[]
 }
 
 function collectParts(stage: HTMLElement): Parts | null {
@@ -115,7 +114,6 @@ function collectParts(stage: HTMLElement): Parts | null {
     under,
     shadowLeft,
     shades: { coverFront, coverBack },
-    texts: Array.from(stage.querySelectorAll<HTMLElement>('[data-book-text]')),
   }
 }
 
@@ -186,9 +184,8 @@ function BookScroll({ id = 'book', className }: BookSectionProps) {
   const triggerRef = useRef<ScrollTrigger | null>(null)
   const sceneApiRef = useRef<BookSceneApi | null>(null)
   const sceneReadyRef = useRef(false)
-  /** Last values written (the under page's visibility, the pages' print-in opacity). */
+  /** Last value written (the under page's visibility). */
   const underRef = useRef<{ el: HTMLElement; shown: boolean | null } | null>(null)
-  const textRef = useRef('')
 
   const [webgl] = useState(() => typeof document !== 'undefined' && supportsWebGL())
   const near = useNearViewport(rootRef, '120% 0px')
@@ -230,11 +227,6 @@ function BookScroll({ id = 'book', className }: BookSectionProps) {
     parts.shades.coverBack.style.opacity = (f.cover >= 0.5 ? turning(f.cover) : 0).toFixed(3)
     // Squared so the left contact shadow builds late in the opening instead of a grey patch half-way.
     parts.shadowLeft.style.opacity = (f.cover * f.cover).toFixed(3)
-    const text = f.text.toFixed(3)
-    if (text !== textRef.current) {
-      textRef.current = text
-      for (const el of parts.texts) el.style.setProperty('opacity', text)
-    }
 
     // Handoff: while the three.js book is up, the DOM book waits underneath (opacity 0, still in the
     // accessibility tree); during the crossfade it is fully there and only the canvas fades out.
@@ -260,7 +252,6 @@ function BookScroll({ id = 'book', className }: BookSectionProps) {
       if (!parts) return
       partsRef.current = parts
       underRef.current = { el: parts.under, shown: null }
-      textRef.current = ''
       const g = measure(stage, parts, narrow)
       if (!g) return
       geoRef.current = g

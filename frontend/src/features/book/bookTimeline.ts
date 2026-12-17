@@ -79,6 +79,8 @@ const INTRO = {
   /** The book flattens and the camera frames it for reading. */
   frame: [270, 340],
   liftDown: [270, 308],
+  /** Narrow, spread 1's left page blank: from the landed cover to the title page. */
+  panToTitle: [150, 240],
 } as const
 /** Reading starts here (spread 1 framed, straight on). */
 const READ_SVH = 340
@@ -86,8 +88,9 @@ const READ_SVH = 340
 const LEAF_SVH = 70
 const LEAF = { turn: [0.4, 1], panRight: [0.1, 0.32], panLeft: [0.5, 1] } as const
 /**
- * Narrow: spread 1's left page is the blank inside of the cover, so the view stays on its right page (the title
- * page) as the cover opens and while it is read; the first leaf then turns as usual.
+ * Narrow: the view follows the cover to the left as it opens (so the opening reads), but spread 1's left page is
+ * the blank inside of the cover: as the cover lands, the view pans to the right page (the title page) and
+ * stays there while it is read; the first leaf then turns as usual.
  */
 const FIRST_LEFT_BLANK = SPREADS[0][0] === null
 /** The last spread: narrow pans to its right page, then everything holds. */
@@ -154,7 +157,7 @@ export function readingScale(g: BookGeometry): number {
  * (1) rather than the right one (0), for a scroll position `v` in svh.
  */
 function reading(v: number): { turn: number; left: number } {
-  if (v < READ_SVH) return { turn: 0, left: FIRST_LEFT_BLANK ? 0 : 1 }
+  if (v < READ_SVH) return { turn: 0, left: FIRST_LEFT_BLANK ? 1 - seg(v, INTRO.panToTitle, sineInOut) : 1 }
   const into = v - READ_SVH
   const k = Math.floor(into / LEAF_SVH)
   if (k >= LEAF_COUNT) {

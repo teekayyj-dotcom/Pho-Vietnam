@@ -8,7 +8,7 @@
  * whose origin is the spine centre. three.js mirrors it with y flipped (see BookScene).
  */
 
-import { LEAF_COUNT, SPREADS } from "./pages";
+import { SPREADS } from "./pages";
 
 /** Everything measured from the DOM spread (the source of truth). Lengths in CSS px. */
 export interface BookGeometry {

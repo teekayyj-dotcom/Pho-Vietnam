@@ -8,7 +8,7 @@
  * whose origin is the spine centre. three.js mirrors it with y flipped (see BookScene).
  */
 
-import { LEAF_COUNT } from './pages'
+import { LEAF_COUNT, SPREADS } from './pages'
 
 /** Everything measured from the DOM spread (the source of truth). Lengths in CSS px. */
 export interface BookGeometry {
@@ -87,6 +87,11 @@ const READ_SVH = 340
 /** One leaf: read, then turn. Fractions of the block. */
 const LEAF_SVH = 70
 const LEAF = { turn: [0.4, 1], panRight: [0.1, 0.32], panLeft: [0.5, 1] } as const
+/**
+ * Narrow: spread 1's left page is the blank inside of the cover, so the view stays on its right page (the title
+ * page) as the cover opens and while it is read; the first leaf then turns as usual.
+ */
+const FIRST_LEFT_BLANK = SPREADS[0][0] === null
 /** The last spread: narrow pans to its right page, then everything holds. */
 const LAST_SVH = 60
 const LAST = { panRight: [0.15, 0.6] } as const
@@ -152,7 +157,7 @@ export function readingScale(g: BookGeometry): number {
  * (1) rather than the right one (0), for a scroll position `v` in svh.
  */
 function reading(v: number): { turn: number; left: number } {
-  if (v < READ_SVH) return { turn: 0, left: 1 }
+  if (v < READ_SVH) return { turn: 0, left: FIRST_LEFT_BLANK ? 0 : 1 }
   const into = v - READ_SVH
   const k = Math.floor(into / LEAF_SVH)
   if (k >= LEAF_COUNT) {
@@ -160,9 +165,10 @@ function reading(v: number): { turn: number; left: number } {
     return { turn: LEAF_COUNT, left: 1 - seg(u, LAST.panRight, sineInOut) }
   }
   const u = into / LEAF_SVH - k
+  const panRight = k === 0 && FIRST_LEFT_BLANK ? 1 : seg(u, LEAF.panRight, sineInOut)
   return {
     turn: k + seg(u, LEAF.turn, power1InOut),
-    left: 1 - seg(u, LEAF.panRight, sineInOut) + seg(u, LEAF.panLeft, sineInOut),
+    left: 1 - panRight + seg(u, LEAF.panLeft, sineInOut),
   }
 }
 
@@ -174,7 +180,7 @@ export function computeFrame(p: number, g: BookGeometry): BookFrame {
   const { turn, left } = reading(v)
 
   // Horizontal framing: the closed book is centred on itself; the open book on the spine (wide) or on the page
-  // in view (narrow: one page at a time; the view follows the cover to the left page as it opens).
+  // in view (narrow: one page at a time, the one `reading` picks).
   const closedFx = -(g.pageW + g.overhang) / 2
   const openFx = g.narrow ? g.pageW * (left - 0.5) : 0
 

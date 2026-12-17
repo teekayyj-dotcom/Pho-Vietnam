@@ -17,7 +17,7 @@ import type { ReactNode, Ref } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import './book.css'
-import { type BookPage, COVER, LAST_PAGE, LEAVES, PAGE_PX, SPREADS } from './pages'
+import { type BookPage, COVER, LAST_PAGE, LEAVES, PAGE_PX, SPREADS, TITLE_PAGE } from './pages'
 
 /** The picture's displayed width: one page of the framed spread (wide) or the page in view (narrow). */
 const SIZES = '(max-width: 767px) 94vw, (max-aspect-ratio: 1/1) 94vw, 46vw'
@@ -81,16 +81,26 @@ function PhotoPage({ page, spine, eager, children }: PageProps) {
   )
 }
 
-/** Page 2, the first inside page (on the inside of the front cover). Its heading takes the focus on "Open". */
-function FirstPage({ spine, headingRef }: { spine: 'left' | 'right'; headingRef?: Ref<HTMLHeadingElement> }) {
+/** The blank inside of the front cover (spread 1, left): plain paper. */
+function BlankPage({ spine }: { spine: 'left' | 'right' }) {
+  return <div className="pho-page" data-spine={spine} aria-hidden="true" />
+}
+
+/** The title page, the first right-hand page. Its heading takes the focus on "Open". */
+function TitlePage({ headingRef, eager }: { headingRef?: Ref<HTMLHeadingElement>; eager?: boolean }) {
   const { t } = useTranslation('book')
   return (
-    <PhotoPage page={SPREADS[0][0]} spine={spine} eager>
+    <PhotoPage page={TITLE_PAGE} spine="left" eager={eager}>
       <h3 ref={headingRef} tabIndex={-1} className="sr-only">
         {t('inside.title')}
       </h3>
     </PhotoPage>
   )
+}
+
+/** A spread's page, or the blank inside of the cover. */
+function SpreadPage({ page, spine, eager }: { page: BookPage | null; spine: 'left' | 'right'; eager?: boolean }) {
+  return page ? <PhotoPage page={page} spine={spine} eager={eager} /> : <BlankPage spine={spine} />
 }
 
 /* ------------------------------------------------------------------------------ 3D book */
@@ -117,7 +127,7 @@ export function BookSpreads3D({ headingId, greetingRef }: BookSpreadsProps) {
         </div>
         <div className="pho-book-block-edge" data-book="block-edge" aria-hidden="true" />
 
-        {/* Front cover: outside = the cover, inside = page 2. */}
+        {/* Front cover: outside = the cover, inside = spread 1's left page (blank). */}
         <div className="pho-book-cover" data-book="cover">
           <div className="pho-book-face is-front">
             <CoverFace headingId={headingId} />
@@ -125,7 +135,7 @@ export function BookSpreads3D({ headingId, greetingRef }: BookSpreadsProps) {
           </div>
           <div className="pho-book-face is-back">
             <div className="pho-book-endpaper">
-              <FirstPage spine="right" headingRef={greetingRef} />
+              <SpreadPage page={SPREADS[0][0]} spine="right" eager />
             </div>
             <span className="pho-book-shade" data-side="left" data-book="shade-cover-back" aria-hidden="true" />
           </div>
@@ -136,7 +146,11 @@ export function BookSpreads3D({ headingId, greetingRef }: BookSpreadsProps) {
         {LEAVES.map((leaf, j) => (
           <div key={leaf.front.n} className="pho-book-leaf" data-book="leaf">
             <div className="pho-book-face is-front">
-              <PhotoPage page={leaf.front} spine="left" eager={j === 0} />
+              {leaf.front === TITLE_PAGE ? (
+                <TitlePage headingRef={greetingRef} eager />
+              ) : (
+                <PhotoPage page={leaf.front} spine="left" eager={j === 0} />
+              )}
               <span className="pho-book-shade" data-shade="front" aria-hidden="true" />
             </div>
             <div className="pho-book-face is-back">
@@ -176,9 +190,14 @@ export function BookPanels({ headingId, greetingRef, narrow, actions, spreadRef 
         {actions}
       </div>
       {SPREADS.map(([left, right], i) => (
-        <div key={left.n} data-book-panel="" ref={i === 0 ? spreadRef : undefined} className="pho-flat-spread">
-          {i === 0 ? <FirstPage spine="right" headingRef={greetingRef} /> : <PhotoPage page={left} spine="right" />}
-          <PhotoPage page={right} spine="left" eager={i === 0} />
+        <div key={right.n} data-book-panel="" ref={i === 0 ? spreadRef : undefined} className="pho-flat-spread">
+          {/* The blank inside of the cover is left out here: the title page stands alone. */}
+          {left ? <PhotoPage page={left} spine="right" /> : null}
+          {right === TITLE_PAGE ? (
+            <TitlePage headingRef={greetingRef} eager />
+          ) : (
+            <PhotoPage page={right} spine="left" eager={i === 0} />
+          )}
         </div>
       ))}
     </div>

@@ -1,4 +1,10 @@
-import { ArrowRight, CornerDownRight, Landmark, MapPin } from "lucide-react";
+import {
+  ArrowRight,
+  BookOpen,
+  CornerDownRight,
+  Landmark,
+  MapPin,
+} from "lucide-react";
 import {
   Suspense,
   useEffect,
@@ -419,6 +425,8 @@ function dishText(t: T, id: DishId) {
   return {
     name: t(`dishes:${key}.name`),
     place: t(`dishes:${key}.place`),
+    /** A note from the book (history, sources); only some dishes have one. */
+    note: t(`dishes:${key}.note`, { defaultValue: "" }),
     /** The client's one-line subtitle; only some dishes have one. */
     tagline: t(`dishes:${key}.tagline`, { defaultValue: "" }),
     summary: t(`dishes:${key}.summary`),
@@ -466,7 +474,10 @@ function PanelContent({
   const stopDishes = s?.stop.dishIds ?? [dishId];
   const multi = stopDishes.length > 1;
   const current = stopDishes.indexOf(dishId);
-  const { name, place, tagline, summary, photoAlt } = dishText(t, dishId);
+  const { name, place, note, tagline, summary, photoAlt } = dishText(
+    t,
+    dishId,
+  );
   const parent = LINEAGE[dishId];
   const photo = getDishPhoto(dishId);
   const heritage = getDish(dishId)?.heritage === "national-ich";
@@ -606,6 +617,22 @@ function PanelContent({
               <LangRuns text={place} />
             </span>
           </p>
+
+          {note ? (
+            <p
+              data-reveal
+              className="mt-1.5 hidden gap-1.5 text-[0.75rem] leading-[1.5] text-gold-pale/75 md:flex"
+            >
+              <BookOpen
+                aria-hidden
+                className="mt-[0.2em] size-[1.1em] shrink-0 text-gold/80"
+                strokeWidth={1.75}
+              />
+              <span>
+                <LangRuns text={note} />
+              </span>
+            </p>
+          ) : null}
 
           <p
             data-reveal

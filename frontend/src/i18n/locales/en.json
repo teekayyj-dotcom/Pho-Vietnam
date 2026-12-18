@@ -123,7 +123,14 @@
     "panel": {
       "bornFrom": "Born from",
       "dishesHere": "Dishes at this stop"
-    }
+    },
+    "cue": {
+      "start": "Scroll to begin the journey",
+      "next": "Scroll to continue",
+      "end": "Scroll on to the kitchen",
+      "prev": "Back to the previous step"
+    },
+    "goTo": "Go to {{name}}"
   },
   "dish": {
     "panelCta": "Discover this bowl",

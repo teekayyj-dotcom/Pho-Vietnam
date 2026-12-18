@@ -202,6 +202,9 @@
 }
 
 /* A printed page: its picture fills it. */
+.pho-photo-page[data-tone='board'] {
+  background: var(--book-board);
+}
 .pho-photo-page > img {
   position: absolute;
   inset: 0;

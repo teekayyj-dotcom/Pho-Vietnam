@@ -14,11 +14,11 @@ export const SHORT_NAME: Partial<Record<DishId, string>> = {
   'pho-tai-lan': 'Tái lăn',
 }
 
-/** Dishes presented as born from another one (client brief): child → parent. */
-export const LINEAGE: Partial<Record<DishId, DishId>> = {
-  'pho-xao': 'pho-ha-noi',
-  'pho-cuon-truc-bach': 'pho-ha-noi',
-}
+/**
+ * Dishes presented as born from another one: child → parent. Empty since client feedback 2026-12-18: the book does
+ * not say Phở xào or Phở cuốn came from Phở bò Hà Nội, so the site does not either.
+ */
+export const LINEAGE: Partial<Record<DishId, DishId>> = {}
 
 /** Displayed photo width: a 4.5rem thumbnail on phones; on desktop the panel is min(400px, 32vw) minus padding. */
 export const DISH_PHOTO_SIZES = '(max-width: 767px) 72px, (max-width: 1250px) 28vw, 352px'

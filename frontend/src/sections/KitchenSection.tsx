@@ -1,4 +1,11 @@
-import { useRef, type CSSProperties, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 import { useTranslation } from "react-i18next";
 
 import ribbonWave from "@/assets/identity/ribbon-wave.png";
@@ -7,6 +14,7 @@ import { hostedPhoto } from "@/content/dishPhotos";
 import { LangRuns } from "@/features/journey/panels/LangRuns";
 import { EXIT_DIM_DONE, EXIT_SVH } from "@/features/terrain/useScrollTour";
 import { KitchenMedia } from "@/features/kitchen/KitchenMedia";
+import { KitchenNav } from "@/features/kitchen/KitchenNav";
 import {
   DARK_TONES,
   INTRO_W,
@@ -191,6 +199,34 @@ export function KitchenSection() {
   const pinRef = useRef<HTMLDivElement>(null);
   const shellRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
+
+  // Click navigation (KitchenNav): where each panel is fully in view. Stacked by default; the desktop strip
+  // replaces it while it is set up.
+  const panelTops = useCallback(() => {
+    const root = rootRef.current;
+    if (!root) return [];
+    // Stacked, the fixed header sits over the top of the screen: stop the panel just under it.
+    const header = document.querySelector("header")?.offsetHeight ?? 0;
+    return Array.from(
+      root.querySelectorAll<HTMLElement>("[data-kitchen-panel]"),
+      (p) => p.getBoundingClientRect().top + window.scrollY - header,
+    );
+  }, []);
+  const targetsRef = useRef<() => number[]>(panelTops);
+  const afterSection = useCallback(() => {
+    const root = rootRef.current;
+    return root ? root.getBoundingClientRect().bottom + window.scrollY : null;
+  }, []);
+  const [horizontal, setHorizontal] = useState(
+    () =>
+      typeof window !== "undefined" && window.matchMedia(HORIZONTAL).matches,
+  );
+  useEffect(() => {
+    const mq = window.matchMedia(HORIZONTAL);
+    const on = () => setHorizontal(mq.matches);
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
 
   useGSAP(
     () => {
@@ -510,6 +546,9 @@ export function KitchenSection() {
         trail();
 
         const stripStart = () => pinST.start + slideLength();
+        // A panel is fully in view once the track has brought its left edge to the screen's left edge.
+        targetsRef.current = () =>
+          panels.map((p) => Math.min(pinST.end, stripStart() + p.offsetLeft));
         gsap.to(track, {
           x: () => -distance(),
           ease: "none",
@@ -699,6 +738,7 @@ export function KitchenSection() {
           for (const p of trailing) p.style.visibility = "";
           root.removeAttribute("data-header-theme-start");
           root.removeAttribute("data-header-theme-end");
+          targetsRef.current = panelTops;
         };
       });
 
@@ -739,8 +779,26 @@ export function KitchenSection() {
               <StagePanelView key={panel.id} panel={panel} n={i + 1} tk={tk} />
             ))}
           </div>
+          {horizontal ? (
+            <KitchenNav
+              variant="strip"
+              targets={targetsRef}
+              after={afterSection}
+            />
+          ) : null}
         </div>
       </div>
+      {/* Stacked: the controls ride at the foot of the screen while the section is on it */}
+      {!horizontal ? (
+        <div className="pointer-events-none sticky bottom-0 z-20 h-0">
+          <KitchenNav
+            variant="stacked"
+            targets={targetsRef}
+            after={afterSection}
+            className="absolute right-4 bottom-[calc(1rem+env(safe-area-inset-bottom))]"
+          />
+        </div>
+      ) : null}
     </section>
   );
 }

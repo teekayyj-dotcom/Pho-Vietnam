@@ -123,7 +123,14 @@
     "panel": {
       "bornFrom": "Ra đời từ",
       "dishesHere": "Các món tại điểm dừng này"
-    }
+    },
+    "cue": {
+      "start": "Cuộn để bắt đầu hành trình",
+      "next": "Cuộn để đi tiếp",
+      "end": "Cuộn để vào gian bếp",
+      "prev": "Quay lại bước trước"
+    },
+    "goTo": "Đến {{name}}"
   },
   "dish": {
     "panelCta": "Khám phá bát phở này",

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { useNearViewport } from '@/features/map'
@@ -6,6 +6,8 @@ import { ApproachSteam } from '@/features/terrain/ApproachSteam'
 import { TERRAIN_PALETTE } from '@/features/terrain/contract'
 import { StopLabels, TransitReadout } from '@/features/terrain/hud'
 import { DishPanel } from '@/features/terrain/hud/DishPanel'
+import { TourCue } from '@/features/terrain/hud/TourCue'
+import { scrollToTarget } from '@/lib/scroll'
 import { warmDishPhotos } from '@/features/terrain/hud/dish/labels'
 import { TOUR_STEPS } from '@/features/terrain/tour'
 import { APPROACH_SLICES, EXIT_SLICES, REST, STEP_SVH, useScrollTour } from '@/features/terrain/useScrollTour'
@@ -47,7 +49,7 @@ export function TerrainSection() {
   const screenRef = useRef<HTMLDivElement>(null)
   const exitRef = useRef<HTMLDivElement>(null)
   const near = useNearViewport(sectionRef, '150%')
-  const { step, api, onReady, initialCamera } = useScrollTour({
+  const { stepIndex, step, api, onReady, initialCamera } = useScrollTour({
     section: sectionRef,
     map: mapRef,
     readout: readoutRef,
@@ -57,6 +59,27 @@ export function TerrainSection() {
     exit: exitRef,
   })
   const dishId = step.beat?.dishId ?? null
+
+  /** Page y where tour step `k` rests (k = TOUR_STEPS.length: the end of the way out, on to the kitchen). */
+  const stepY = useCallback((k: number) => {
+    const el = sectionRef.current
+    if (!el) return null
+    const top = el.getBoundingClientRect().top + window.scrollY
+    // The section is sized in svh (see its height below): measure one svh from it.
+    const svh = el.offsetHeight / ((APPROACH_SLICES + TOUR_STEPS.length + EXIT_SLICES) * STEP_SVH + 100)
+    const slices = k >= TOUR_STEPS.length ? APPROACH_SLICES + TOUR_STEPS.length + EXIT_SLICES : APPROACH_SLICES + k + REST
+    return top + slices * STEP_SVH * svh
+  }, [])
+
+  /** A stop's pin was clicked: on to its first dish. */
+  const goToStop = useCallback(
+    (stopId: string) => {
+      const k = TOUR_STEPS.findIndex((s) => s.stop?.id === stopId)
+      const y = k < 0 ? null : stepY(k)
+      if (y !== null) scrollToTarget(y)
+    },
+    [stepY],
+  )
 
   // Once the map is up, decode the dish photos in idle time: the first arrival at a stop then never stalls.
   const ready = api !== null
@@ -108,7 +131,7 @@ export function TerrainSection() {
           ) : null}
         </div>
 
-        <StopLabels api={api} activeId={step.stop?.id ?? null} />
+        <StopLabels api={api} activeId={step.stop?.id ?? null} onSelect={goToStop} avoid={readoutRef} />
 
         {/* Full-screen layers, faded by the scroll (useScrollTour); the words inside are placed as before. */}
         <div ref={panelRef} className="pointer-events-none absolute inset-0">
@@ -132,6 +155,9 @@ export function TerrainSection() {
             }
           />
         </div>
+
+        {/* Keep going: scroll or click on to the next step (under the exit layer, so it dims away with the map) */}
+        <TourCue stepIndex={stepIndex} steps={TOUR_STEPS.length} stepY={stepY} />
 
         {/* Way out: the map dims into the kitchen's opening colour (--exit-dim follows the scroll, useScrollTour) */}
         <div

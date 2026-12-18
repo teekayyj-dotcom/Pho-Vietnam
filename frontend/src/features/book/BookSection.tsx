@@ -139,6 +139,8 @@ interface Parts {
   cover: HTMLElement;
   leaves: Leaf[];
   under: HTMLElement;
+  /** Front edge of the page block: shown while the book is tilted, gone once it is framed flat for reading. */
+  blockEdge: HTMLElement;
   shadowLeft: HTMLElement;
   shades: Record<"coverFront" | "coverBack", HTMLElement>;
 }
@@ -150,6 +152,7 @@ function collectParts(stage: HTMLElement): Parts | null {
   const wrap = q("wrap");
   const cover = q("cover");
   const under = q("under");
+  const blockEdge = q("block-edge");
   const shadowLeft = q("shadow-left");
   const coverFront = q("shade-cover-front");
   const coverBack = q("shade-cover-back");
@@ -158,6 +161,7 @@ function collectParts(stage: HTMLElement): Parts | null {
     !wrap ||
     !cover ||
     !under ||
+    !blockEdge ||
     !shadowLeft ||
     !coverFront ||
     !coverBack
@@ -178,6 +182,7 @@ function collectParts(stage: HTMLElement): Parts | null {
     cover,
     leaves,
     under,
+    blockEdge,
     shadowLeft,
     shades: { coverFront, coverBack },
   };
@@ -223,6 +228,10 @@ function measure(
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 /** Depth between stacked leaves once the book is framed for reading (px): enough to keep them in order. */
 const FLAT_GAP = 0.1;
+/** A sideways swipe at least this long (px) turns the page. */
+const SWIPE_PX = 40;
+/** Depth of the flat leaves' base, just above the open cover and the board (z 0) (px). */
+const FLAT_BASE = 0.4;
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 
 /** Show or hide an element, writing only on change. */
@@ -320,9 +329,11 @@ function BookScroll({ id = "book", className }: BookSectionProps) {
       const angle = -180 * tj + f.lift * lerp(-2.2, 3, tj);
       // Unturned leaves stack on the right, a page block high; framed for reading (`flat`) they settle to the
       // left stack's height, so both pages of the spread show at the same size.
-      // The stacks also close up (FLAT_GAP apart) so their top pages lie at almost the same depth.
-      const zRight = lerp(T - j * gap, 1.5 + (n - j) * FLAT_GAP, f.flat);
-      const zLeft = lerp(1.5 + j * gap, 1.5 + j * FLAT_GAP, f.flat);
+      // Flat, only the drawn leaves (top - 1 … top + 1) need an order, FLAT_GAP apart just above the open cover
+      // (z 0): the right page then lies at the left page's depth and shows at its size, edge for edge (a full
+      // stack's height would bring it closer to the viewer, a pixel or two larger in perspective).
+      const zRight = lerp(T - j * gap, FLAT_BASE + (top + 2 - j) * FLAT_GAP, f.flat);
+      const zLeft = lerp(1.5 + j * gap, FLAT_BASE + (j - top + 2) * FLAT_GAP, f.flat);
       const z = lerp(zRight, zLeft, tj);
       leaf.el.style.transform = `translateZ(${z.toFixed(2)}px) rotateY(${angle.toFixed(3)}deg)`;
       if (leaf.front)
@@ -331,8 +342,13 @@ function BookScroll({ id = "book", className }: BookSectionProps) {
         leaf.back.style.opacity = (tj >= 0.5 ? turning(tj) : 0).toFixed(3);
     });
     if (underRef.current) setShown(underRef.current, top >= n - 1);
-    const underZ = lerp(T - n * gap - 0.5, 1, f.flat);
+    const underZ = lerp(T - n * gap - 0.5, FLAT_BASE, f.flat);
     parts.under.style.transform = `translateZ(${underZ.toFixed(2)}px) rotateY(${(-1.4 * f.lift).toFixed(3)}deg)`;
+    // The block's edge stands a full page block high: once the stacks settle flat it would stick out under the
+    // right page (a strip the left page lacks), so it goes as the book flattens.
+    const edgeZ = lerp(T, FLAT_BASE, f.flat);
+    parts.blockEdge.style.transform = `translateZ(${edgeZ.toFixed(2)}px) rotateX(-90deg) scaleY(${(1 - f.flat).toFixed(3)})`;
+    parts.blockEdge.style.opacity = (1 - f.flat).toFixed(3);
 
     parts.shades.coverFront.style.opacity = (
       f.cover < 0.5 ? turning(f.cover) : 0
@@ -499,6 +515,27 @@ function BookScroll({ id = "book", className }: BookSectionProps) {
     goTo(stopRef.current + (e.clientX - box.left < box.width / 2 ? -1 : 1));
   };
 
+  // Phones (client feedback 2026-12-18): a sideways swipe on the open book turns the page, like a real one; a
+  // mostly vertical move stays a scroll.
+  const touchRef = useRef<{ x: number; y: number } | null>(null);
+  const onTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
+    const p = e.touches[0];
+    touchRef.current =
+      readingRef.current && e.touches.length === 1
+        ? { x: p.clientX, y: p.clientY }
+        : null;
+  };
+  const onTouchEnd = (e: React.TouchEvent<HTMLDivElement>) => {
+    const start = touchRef.current;
+    touchRef.current = null;
+    const p = e.changedTouches[0];
+    if (!start || !p || !readingRef.current) return;
+    const dx = p.clientX - start.x;
+    const dy = p.clientY - start.y;
+    if (Math.abs(dx) < SWIPE_PX || Math.abs(dx) < Math.abs(dy) * 1.3) return;
+    goTo(stopRef.current + (dx < 0 ? 1 : -1));
+  };
+
   const openBook = () => {
     const st = triggerRef.current;
     if (!st) return;
@@ -528,6 +565,8 @@ function BookScroll({ id = "book", className }: BookSectionProps) {
         )}
         data-narrow={narrow || undefined}
         onClick={onStageClick}
+        onTouchStart={onTouchStart}
+        onTouchEnd={onTouchEnd}
       >
         <BookSpreads3D headingId={headingId} greetingRef={greetingRef} />
 

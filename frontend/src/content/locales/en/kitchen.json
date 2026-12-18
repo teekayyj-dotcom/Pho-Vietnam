@@ -44,5 +44,10 @@
       "closing": "Please, raise your spoon",
       "next": "Next · the keepsake book"
     }
+  },
+  "nav": {
+    "label": "Kitchen steps",
+    "prev": "Previous step",
+    "next": "Next step"
   }
 }

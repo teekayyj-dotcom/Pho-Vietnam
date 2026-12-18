@@ -44,5 +44,10 @@
       "closing": "Mời quý vị nâng thìa",
       "next": "Tiếp theo · Cuốn sách lưu niệm"
     }
+  },
+  "nav": {
+    "label": "Các công đoạn trong bếp",
+    "prev": "Bước trước",
+    "next": "Bước tiếp theo"
   }
 }

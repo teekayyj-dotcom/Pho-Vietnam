@@ -31,6 +31,17 @@ const SOUND_CONTROL = '[data-sound-control]'
 /** Bunny's HLS ladder tops out at 1080p; the progressive MP4s at 1080p too. */
 const MAX_HEIGHT = 1080
 
+/** Seconds of stall (playing wanted, no data) after which the locked rendition gives way to adaptive streaming. */
+const STALL_S = 2.5
+/** Fatal network errors retried before falling back to the progressive MP4. */
+const NETWORK_RETRIES = 2
+
+/** A slow or data-saving connection, where it reports one (Chrome, Android): start small and stay adaptive. */
+function slowNetwork(): boolean {
+  const c = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection
+  return !!c && (c.saveData === true || /(^|-)(2g|3g)$/.test(c.effectiveType ?? ''))
+}
+
 /**
  * Rendition height the element actually needs on screen. The video is `object-cover`, so a 16:9 frame
  * must cover both the box's height and its width, at the device pixel ratio (capped at 2: more is wasted
@@ -52,6 +63,11 @@ function neededHeight(el: HTMLElement): number {
  * until that first segment can play. Where hls.js cannot run (old iOS), a progressive MP4 of the right size
  * is used instead of native HLS, for the same reason.
  *
+ * Unreliable networks (client feedback 2026-12-18: "the video loads sometimes, depending on the network"): the lock
+ * is only a start. On a slow or data-saving connection it starts at 480p and stays adaptive; anywhere, if playback
+ * stalls for STALL_S the lock is released so hls.js steps down instead of waiting for sharp frames that never
+ * come; fatal network errors are retried and media errors recovered before falling back to the MP4.
+ *
  * Reduced motion: only the poster frame is shown and no video is loaded.
  * Pauses while off-screen or while the tab is hidden.
  */
@@ -70,10 +86,23 @@ export function BunnyBackgroundVideo({ videoId, play = true, sound = false, onAu
     if (!video || !enabled) return
     video.muted = true // set the property too: autoplay policies check it, not the attribute
 
-    const target = Math.min(neededHeight(video), MAX_HEIGHT)
+    const slow = slowNetwork()
+    const target = slow ? 480 : Math.min(neededHeight(video), MAX_HEIGHT)
     const mp4 = bunnyVideo.mp4(videoId, target > 720 ? 1080 : target > 480 ? 720 : 480)
     let destroyed = false
     let hls: { destroy(): void } | null = null
+    let stallTimer = 0
+    let unlock: (() => void) | null = null
+    // Playing is wanted but no data comes: after STALL_S, let the stream step down (once).
+    const onWaiting = () => {
+      window.clearTimeout(stallTimer)
+      stallTimer = window.setTimeout(() => unlock?.(), STALL_S * 1000)
+    }
+    const onFlowing = () => window.clearTimeout(stallTimer)
+    video.addEventListener('waiting', onWaiting)
+    video.addEventListener('stalled', onWaiting)
+    video.addEventListener('playing', onFlowing)
+    video.addEventListener('timeupdate', onFlowing)
 
     addLoadTask(
       new Promise<void>((resolve) => {
@@ -114,17 +143,35 @@ export function BunnyBackgroundVideo({ videoId, play = true, sound = false, onAu
           if (pick) {
             instance.startLevel = pick.index
             // Lock it (manual level: ABR off). Left to ABR, one slow early segment drops it to 480p and the
-            // blurry segments already buffered are what shows when the visitor scrolls to the video. A slow
-            // network now waits for sharp frames instead of showing soft ones.
-            instance.loadLevel = pick.index
+            // blurry segments already buffered are what shows when the visitor scrolls to the video. On a slow
+            // connection it stays adaptive from the start, and a stall releases the lock (`unlock`).
+            if (!slow) instance.loadLevel = pick.index
           }
           instance.startLoad()
         })
+        unlock = () => {
+          unlock = null
+          instance.loadLevel = -1
+          instance.nextLoadLevel = 0
+        }
+        let retries = 0
         instance.on(Hls.Events.ERROR, (_event, data) => {
           if (!data.fatal) return
+          if (data.type === Hls.ErrorTypes.NETWORK_ERROR && retries < NETWORK_RETRIES) {
+            retries += 1
+            unlock?.()
+            instance.startLoad()
+            return
+          }
+          if (data.type === Hls.ErrorTypes.MEDIA_ERROR && retries < NETWORK_RETRIES) {
+            retries += 1
+            instance.recoverMediaError()
+            return
+          }
           instance.destroy()
           hls = null
-          video.src = mp4
+          unlock = null
+          video.src = slow ? bunnyVideo.mp4(videoId, 480) : mp4
         })
         instance.loadSource(bunnyVideo.hls(videoId))
         instance.attachMedia(video)
@@ -135,6 +182,11 @@ export function BunnyBackgroundVideo({ videoId, play = true, sound = false, onAu
 
     return () => {
       destroyed = true
+      window.clearTimeout(stallTimer)
+      video.removeEventListener('waiting', onWaiting)
+      video.removeEventListener('stalled', onWaiting)
+      video.removeEventListener('playing', onFlowing)
+      video.removeEventListener('timeupdate', onFlowing)
       hls?.destroy()
       video.removeAttribute('src')
       video.load()

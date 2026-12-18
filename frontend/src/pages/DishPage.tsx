@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, CornerDownRight, ImageIcon, Landmark, MapPin, Play, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, BookOpen, CornerDownRight, ImageIcon, Landmark, MapPin, Play, X } from 'lucide-react'
 import { Suspense, useCallback, useEffect, useLayoutEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
@@ -46,6 +46,8 @@ function dishText(t: T, id: DishId) {
   return {
     name: t(`dishes:${key}.name`),
     place: t(`dishes:${key}.place`),
+    /** A note from the book (history, sources); only some dishes have one. */
+    note: t(`dishes:${key}.note`, { defaultValue: '' }),
     tagline: t(`dishes:${key}.tagline`, { defaultValue: '' }),
     story: t(`dishes:${key}.story`),
     summary: t(`dishes:${key}.summary`),
@@ -301,6 +303,14 @@ function DishBody({ id, lang, back, background }: DishBodyProps) {
                 <LangRuns text={text.place} />
               </span>
             </li>
+            {text.note ? (
+              <li className="flex gap-2 text-gold-pale/80">
+                <BookOpen aria-hidden className="mt-[0.15em] size-4 shrink-0 text-gold/80" strokeWidth={1.5} />
+                <span>
+                  <LangRuns text={text.note} />
+                </span>
+              </li>
+            ) : null}
             {heritage ? (
               <li className="flex gap-2 text-gold-pale/80">
                 <Landmark aria-hidden className="mt-[0.15em] size-4 shrink-0 text-gold/80" strokeWidth={1.5} />

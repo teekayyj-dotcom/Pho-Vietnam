@@ -286,7 +286,27 @@ export function useScrollTour({ section, map, readout, panel, steam, screen, exi
     const el = section.current
     if (!el) return
     const L = live.current
-    const st = ScrollTrigger.create({ trigger: el, start: 'top top', end: 'bottom bottom' })
+    // Touch screens (client feedback 2026-12-18, phones: "no control over how fast the dishes go by"): a flick
+    // ends wherever its momentum runs out, often between two dishes. Once the scroll stops inside the tour, it
+    // settles on the nearest step, fully shown; the approach and the exit are left alone.
+    const touch = window.matchMedia('(pointer: coarse)').matches
+    const rests = TOUR_STEPS.map((_, k) => (APPROACH_SLICES + k + REST) / T)
+    const st = ScrollTrigger.create({
+      trigger: el,
+      start: 'top top',
+      end: 'bottom bottom',
+      snap: touch
+        ? {
+            snapTo: (p: number) => {
+              if (p < rests[0] - 0.5 / T || p > rests[N - 1] + 0.5 / T) return p
+              return rests.reduce((a, b) => (Math.abs(b - p) < Math.abs(a - p) ? b : a))
+            },
+            duration: { min: 0.25, max: 0.7 },
+            delay: 0.12,
+            ease: 'power2.inOut',
+          }
+        : undefined,
+    })
     // One MediaQueryList, read every frame (matchMedia itself is costly to call per frame on slow phones).
     const reduce = window.matchMedia(MOTION_QUERIES.reduce)
     L.st = st

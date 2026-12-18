@@ -72,7 +72,12 @@ interface PageProps {
 function PhotoPage({ page, spine, eager, children }: PageProps) {
   const { t } = useTranslation("book");
   return (
-    <div className="pho-page pho-photo-page" data-spine={spine}>
+    <div
+      className="pho-page pho-photo-page"
+      data-spine={spine}
+      // The title page is printed on the cover's teal: the paper behind it matches, so no light rim shows.
+      data-tone={page === TITLE_PAGE ? "board" : undefined}
+    >
       <img
         src={page.src}
         srcSet={page.srcSet}

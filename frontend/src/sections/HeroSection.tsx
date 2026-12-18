@@ -92,6 +92,7 @@ export function HeroSection() {
       const hero = root?.querySelector<HTMLElement>("#hero");
       const intro = root?.querySelector<HTMLElement>("#event-intro");
       const caption = root?.querySelector<HTMLElement>("[data-story-caption]");
+      const shade = root?.querySelector<HTMLElement>("[data-story-shade]");
       if (
         !root ||
         !box ||
@@ -148,6 +149,7 @@ export function HeroSection() {
           caption.style.opacity = c.toFixed(3);
           caption.style.visibility = c <= 0.001 ? "hidden" : "";
         }
+        if (shade) shade.style.opacity = gsap.utils.clamp(0, 1, 1 - p / 0.2).toFixed(3);
       };
 
       ScrollTrigger.create({
@@ -387,6 +389,17 @@ export function HeroSection() {
               data-story-scrim=""
               className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-teal-night/45 to-transparent"
             />
+            {/* Shade under the event line: part of the video layer, so it stays on the video's bottom edge while the
+                page scrolls (in the hero section it rode up with the text and left a hard edge across the video).
+                Eased stops, no banding; fades with the line (layout). */}
+            <div
+              data-story-shade=""
+              className="absolute inset-x-0 bottom-0 h-[min(22rem,48%)]"
+              style={{
+                backgroundImage:
+                  "linear-gradient(to top, rgb(16 76 89 / 0.78) 0%, rgb(16 76 89 / 0.7) 14%, rgb(16 76 89 / 0.56) 30%, rgb(16 76 89 / 0.38) 47%, rgb(16 76 89 / 0.2) 64%, rgb(16 76 89 / 0.08) 81%, rgb(16 76 89 / 0) 100%)",
+              }}
+            />
           </div>
         </div>
       </div>
@@ -403,7 +416,7 @@ export function HeroSection() {
         {/* The event line, over the bottom of the full-bleed video; fades out as the video starts to shrink */}
         <div
           data-story-caption=""
-          className="pointer-events-none absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-teal-night/75 via-teal-night/35 to-transparent px-5 pt-24 pb-[clamp(1.5rem,5svh,3rem)] md:px-10"
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-20 px-5 pt-24 pb-[clamp(1.5rem,5svh,3rem)] md:px-10"
         >
           <div className="mx-auto flex max-w-[90rem] flex-col items-start gap-2 [text-shadow:0_1px_12px_var(--color-teal-night)]">
             <p className="font-caps text-[clamp(0.8rem,1vw,1rem)] leading-[1.4] font-semibold tracking-[0.22em] text-gold-pale uppercase">

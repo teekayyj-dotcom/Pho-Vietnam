@@ -232,12 +232,19 @@
   /* The way in from the map: the section overlaps the map section's last screen plus its exit, so this pins while
      the map is still on screen and the opening panel slides in over it (KitchenSection). Until the panel arrives
      the pinned area is transparent: the map shows through. */
+  /* Clicks pass through the overlap (and the transparent pinned area) to the map under it, where the last
+     stop's "explore" link sits; only the panels themselves take the pointer. */
   .kitchen {
     margin-top: calc(-100svh - var(--kitchen-overlap, 0svh));
+    pointer-events: none;
   }
   .kitchen-pin {
     height: 100svh;
     overflow: hidden;
+  }
+  .kitchen-intro,
+  .kitchen-panel {
+    pointer-events: auto;
   }
   .kitchen-shell {
     height: 100%;

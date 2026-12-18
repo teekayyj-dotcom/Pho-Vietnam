@@ -44,7 +44,9 @@
     "hostsLabel": "Organised by",
     "host1": "Ministry of Foreign Affairs of the Socialist Republic of Viet Nam",
     "host2": "Embassy of the Socialist Republic of Viet Nam in the Kingdom of Thailand",
-    "scrollCue": "Scroll to begin"
+    "scrollCue": "Scroll to begin",
+    "soundOn": "Turn sound on",
+    "soundOff": "Turn sound off"
   },
   "eventIntro": {
     "kicker": "Bangkok · 22–23/12/2026",

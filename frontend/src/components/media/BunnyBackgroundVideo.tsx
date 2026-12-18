@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, type RefObject } from 'react'
 
 import { addLoadTask } from '@/features/loader/preload'
 import { bunnyConfigured, bunnyVideo } from '@/lib/bunny'
@@ -10,8 +10,23 @@ type Props = {
   videoId: string
   /** Start playback only once this is true (e.g. after the loading screen). Default: true. */
   play?: boolean
+  /**
+   * Play with sound. Browsers refuse audible autoplay until the visitor has interacted with the page; then
+   * the video plays muted and its sound comes on at the first click, tap or key press. Default: false.
+   */
+  sound?: boolean
+  /** Told whether the sound is actually heard (false while muted, refused or paused). */
+  onAudibleChange?: (audible: boolean) => void
+  /** Receives the <video> element (e.g. for a sound toggle that must unmute inside its own click). */
+  mediaRef?: RefObject<HTMLVideoElement | null>
   className?: string
 }
+
+/** Events that count as user activation (HTML spec): after one of them, audible playback is allowed. */
+const ACTIVATION_EVENTS = ['pointerdown', 'pointerup', 'touchend', 'keydown', 'click'] as const
+
+/** A gesture on an element marked with this attribute (the sound toggle) does not unmute: it decides itself. */
+const SOUND_CONTROL = '[data-sound-control]'
 
 /** Bunny's HLS ladder tops out at 1080p; the progressive MP4s at 1080p too. */
 const MAX_HEIGHT = 1080
@@ -40,8 +55,12 @@ function neededHeight(el: HTMLElement): number {
  * Reduced motion: only the poster frame is shown and no video is loaded.
  * Pauses while off-screen or while the tab is hidden.
  */
-export function BunnyBackgroundVideo({ videoId, play = true, className }: Props) {
+export function BunnyBackgroundVideo({ videoId, play = true, sound = false, onAudibleChange, mediaRef, className }: Props) {
   const videoRef = useRef<HTMLVideoElement>(null)
+  const onAudibleRef = useRef(onAudibleChange)
+  useEffect(() => {
+    onAudibleRef.current = onAudibleChange
+  }, [onAudibleChange])
   const reduced = prefersReducedMotion()
   const enabled = bunnyConfigured && !reduced
 
@@ -122,20 +141,62 @@ export function BunnyBackgroundVideo({ videoId, play = true, className }: Props)
     }
   }, [videoId, enabled])
 
-  // Play only when allowed, on screen and the tab is visible.
+  // Play only when allowed, on screen and the tab is visible; with sound when asked and the browser allows it.
   useEffect(() => {
     const video = videoRef.current
     if (!video || !enabled) return
     let onScreen = true
+    let disposed = false
+    let waitingForGesture = false
+
+    const report = () => onAudibleRef.current?.(!video.muted && !video.paused)
+
+    const stopWaiting = () => {
+      if (!waitingForGesture) return
+      waitingForGesture = false
+      for (const type of ACTIVATION_EVENTS) document.removeEventListener(type, onGesture, true)
+    }
+    const waitForGesture = () => {
+      if (waitingForGesture) return
+      waitingForGesture = true
+      for (const type of ACTIVATION_EVENTS) document.addEventListener(type, onGesture, true)
+    }
+    function onGesture(event: Event) {
+      if (event.target instanceof Element && event.target.closest(SOUND_CONTROL)) return
+      stopWaiting()
+      sync()
+    }
 
     const sync = () => {
-      if (play && onScreen && !document.hidden) {
-        video.play().catch(() => {
-          /* autoplay refused (e.g. Low Power Mode): the poster stays */
-        })
-      } else {
+      if (!(play && onScreen && !document.hidden)) {
         video.pause()
+        report()
+        return
       }
+      video.muted = !sound
+      video
+        .play()
+        .then(() => {
+          if (!disposed) report()
+        })
+        .catch(() => {
+          if (disposed) return
+          if (!video.muted) {
+            // Audible autoplay refused: play muted now, unmute at the visitor's first gesture.
+            video.muted = true
+            waitForGesture()
+            video
+              .play()
+              .catch(() => {
+                /* autoplay refused altogether (e.g. Low Power Mode): the poster stays */
+              })
+              .finally(() => {
+                if (!disposed) report()
+              })
+          } else {
+            report()
+          }
+        })
     }
 
     const observer = new IntersectionObserver(([entry]) => {
@@ -146,19 +207,25 @@ export function BunnyBackgroundVideo({ videoId, play = true, className }: Props)
     // "on screen" by its own box, even when its section has scrolled away and clips it out.
     observer.observe(video.closest('section') ?? video)
     document.addEventListener('visibilitychange', sync)
+    if (!sound) stopWaiting()
     sync()
 
     return () => {
+      disposed = true
       observer.disconnect()
       document.removeEventListener('visibilitychange', sync)
+      stopWaiting()
     }
-  }, [play, enabled])
+  }, [play, sound, enabled])
 
   if (!bunnyConfigured) return null
 
   return (
     <video
-      ref={videoRef}
+      ref={(el) => {
+        videoRef.current = el
+        if (mediaRef) mediaRef.current = el
+      }}
       aria-hidden="true"
       tabIndex={-1}
       muted

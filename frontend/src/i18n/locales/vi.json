@@ -44,7 +44,9 @@
     "hostsLabel": "Đơn vị tổ chức",
     "host1": "Bộ Ngoại giao nước Cộng hòa Xã hội chủ nghĩa Việt Nam",
     "host2": "Đại sứ quán nước Cộng hòa Xã hội chủ nghĩa Việt Nam tại Vương quốc Thái Lan",
-    "scrollCue": "Cuộn để bắt đầu"
+    "scrollCue": "Cuộn để bắt đầu",
+    "soundOn": "Bật tiếng",
+    "soundOff": "Tắt tiếng"
   },
   "eventIntro": {
     "kicker": "Bangkok · 22–23/12/2026",

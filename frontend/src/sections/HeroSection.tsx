@@ -1,4 +1,5 @@
-import { useRef, type MouseEvent } from "react";
+import { Volume2, VolumeX } from "lucide-react";
+import { useRef, useState, type MouseEvent } from "react";
 import { useTranslation } from "react-i18next";
 
 import { BunnyBackgroundVideo } from "@/components/media/BunnyBackgroundVideo";
@@ -54,6 +55,28 @@ const enterEase = gsap.parseEase("sine.out");
  */
 export function HeroSection() {
   const { t, i18n } = useTranslation();
+  /** The visitor wants sound (on by default); `audible` is whether it is actually heard right now. */
+  const [soundOn, setSoundOn] = useState(true);
+  const [audible, setAudible] = useState(false);
+  const heroVideoRef = useRef<HTMLVideoElement | null>(null);
+
+  const toggleSound = () => {
+    if (audible) {
+      setSoundOn(false);
+      return;
+    }
+    setSoundOn(true);
+    // Unmute inside the click itself: Safari only allows audible playback from within the gesture.
+    const video = heroVideoRef.current;
+    if (!video) return;
+    video.muted = false;
+    video
+      .play()
+      .then(() => setAudible(true))
+      .catch(() => {
+        video.muted = true;
+      });
+  };
   const ready = useAppReady();
   const rootRef = useRef<HTMLDivElement>(null);
 
@@ -353,6 +376,9 @@ export function HeroSection() {
               <BunnyBackgroundVideo
                 videoId={VIDEOS.hero}
                 play={ready}
+                sound={soundOn}
+                onAudibleChange={setAudible}
+                mediaRef={heroVideoRef}
                 className="absolute inset-0"
               />
             </div>
@@ -388,6 +414,18 @@ export function HeroSection() {
             </p>
           </div>
         </div>
+        {/* Sound toggle. Muted (refused autoplay or turned off) shows the crossed speaker; a press turns it on. */}
+        <button
+          type="button"
+          data-sound-control=""
+          onClick={toggleSound}
+          aria-pressed={audible}
+          aria-label={audible ? t("hero.soundOff") : t("hero.soundOn")}
+          title={audible ? t("hero.soundOff") : t("hero.soundOn")}
+          className="absolute right-5 bottom-[clamp(1.5rem,5svh,3rem)] z-30 grid size-11 place-items-center rounded-full border border-gold-pale/40 bg-teal-night/55 text-steam backdrop-blur-sm transition-colors hover:bg-teal-night/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-pale md:right-10"
+        >
+          {audible ? <Volume2 className="size-5" strokeWidth={1.6} /> : <VolumeX className="size-5" strokeWidth={1.6} />}
+        </button>
       </section>
 
       <section

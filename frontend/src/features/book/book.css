@@ -202,8 +202,12 @@
 }
 
 /* A printed page: its picture fills it. */
-.pho-photo-page[data-tone='board'] {
+/* The inside of the front cover: the cover's own teal, with a deeper shade by the spine. */
+.pho-page[data-tone='board'] {
   background: var(--book-board);
+}
+.pho-page[data-tone='board']::before {
+  background: linear-gradient(270deg, rgb(6 30 36 / 0.35), rgb(6 30 36 / 0) 14%);
 }
 .pho-photo-page > img {
   position: absolute;

@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "PHỞ Việt Nam · A Heritage Journey",
+    "title": "PHỞ Việt Nam: A Heritage Journey",
     "description": "A journey through the heritage regions of Vietnam, one bowl of phở at a time. Bangkok, 22–23/12/2026."
   },
   "brand": {
@@ -44,6 +44,10 @@
     "hostsLabel": "Organised by",
     "host1": "Ministry of Foreign Affairs of the Socialist Republic of Viet Nam",
     "host2": "Embassy of the Socialist Republic of Viet Nam in the Kingdom of Thailand",
+    "partnersLabel": "Participating",
+    "partner1": "VICA – Vietnam Association for Chef Vocational Training and Employment",
+    "partner2": "Phở Thìn Bờ Hồ",
+    "partner3": "Phở Gà Đỗ Gia",
     "scrollCue": "Scroll to begin",
     "soundOn": "Turn sound on",
     "soundOff": "Turn sound off"

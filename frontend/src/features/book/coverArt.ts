@@ -82,7 +82,7 @@ function paper(
   ctx.fillRect(x, y, w, h);
 }
 
-/** Inside of the front cover: teal board, cream endpaper flush with the spine (on the right once open). */
+/** Inside of the front cover: all the cover's teal, with a deeper shade by the spine (right once open), as the DOM book. */
 export function drawInside(
   canvas: HTMLCanvasElement,
   overhangX: number,
@@ -94,7 +94,11 @@ export function drawInside(
   const h = canvas.height;
   ctx.fillStyle = C.board;
   ctx.fillRect(0, 0, w, h);
-  paper(ctx, overhangX, overhangY, w - overhangX, h - overhangY * 2, "right");
+  const g = ctx.createLinearGradient(w, 0, w - (w - overhangX) * 0.14, 0);
+  g.addColorStop(0, "rgba(6, 30, 36, 0.35)");
+  g.addColorStop(1, "rgba(6, 30, 36, 0)");
+  ctx.fillStyle = g;
+  ctx.fillRect(overhangX, overhangY, w - overhangX, h - overhangY * 2);
 }
 
 /** Top page of the block: spread 1's right page, filling it (as `.pho-photo-page > img`, object-fit: cover). */

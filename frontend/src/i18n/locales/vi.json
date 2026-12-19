@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "PHỞ Việt Nam · Hành trình di sản",
+    "title": "PHỞ Việt Nam: Hành trình di sản",
     "description": "Hành trình qua những miền di sản của Việt Nam, qua từng bát phở. Bangkok, 22–23/12/2026."
   },
   "brand": {
@@ -40,10 +40,14 @@
     "tagline": "Hành trình di sản",
     "lead": "Theo làn hơi ấm của nồi nước dùng qua những miền di sản của Việt Nam.",
     "eventName": "Phở Việt Nam – Hành trình di sản",
-    "eventOccasion": "Sự kiện ngoại giao ẩm thực nhân kỷ niệm 50 năm thiết lập quan hệ ngoại giao Việt Nam – Thái Lan (1976–2026)",
+    "eventOccasion": "Sự kiện ngoại giao ẩm thực nhân kỷ niệm 50 năm thiết lập quan hệ ngoại giao Việt Nam – Thái Lan (1976–2026)",
     "hostsLabel": "Đơn vị tổ chức",
     "host1": "Bộ Ngoại giao nước Cộng hòa Xã hội chủ nghĩa Việt Nam",
     "host2": "Đại sứ quán nước Cộng hòa Xã hội chủ nghĩa Việt Nam tại Vương quốc Thái Lan",
+    "partnersLabel": "Đơn vị tham dự",
+    "partner1": "VICA – Hiệp hội Dạy nghề và Việc làm Đầu bếp Việt Nam",
+    "partner2": "Phở Thìn Bờ Hồ",
+    "partner3": "Phở Gà Đỗ Gia",
     "scrollCue": "Cuộn để bắt đầu",
     "soundOn": "Bật tiếng",
     "soundOff": "Tắt tiếng"

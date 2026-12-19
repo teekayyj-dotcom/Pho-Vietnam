@@ -583,6 +583,22 @@ export function HeroIntroSection() {
             <p className="max-w-[75ch] text-[clamp(0.78rem,0.9vw,0.88rem)] leading-snug text-balance text-steam">
               {t("hero.host2")}
             </p>
+            <p className="mt-[clamp(0.4rem,1.2svh,0.9rem)] font-caps text-[0.66rem] leading-[1.3] font-medium tracking-[0.28em] text-gold-pale/80 uppercase">
+              {t("hero.partnersLabel")}
+            </p>
+            {/* Participating units: one under another on phones; from sm up one line, a dot between them. */}
+            <ul className="flex max-w-[90ch] flex-col items-center sm:flex-row sm:flex-wrap sm:justify-center gap-x-2.5 gap-y-0.5 text-[clamp(0.78rem,0.9vw,0.88rem)] leading-snug text-steam">
+              {(["partner1", "partner2", "partner3"] as const).map((key, i) => (
+                <li key={key} className="flex items-center gap-x-2.5">
+                  {i > 0 ? (
+                    <span aria-hidden="true" className="hidden text-gold-pale/70 sm:inline">
+                      ·
+                    </span>
+                  ) : null}
+                  <span className="text-balance">{t(`hero.${key}`)}</span>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
 

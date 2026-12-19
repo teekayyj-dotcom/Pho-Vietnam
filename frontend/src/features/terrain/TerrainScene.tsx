@@ -123,6 +123,7 @@ function createController(
   initialCamera: TerrainCameraState,
   initialParams: TerrainParams,
   onReady: (api: TerrainSceneApi | null) => void,
+  onContextLost: () => void = () => {},
 ): Controller {
   const tier = detectQualityTier()
   // Dev diagnostics: ?post=0 never loads the bloom composer.
@@ -426,6 +427,7 @@ function createController(
   const onLost = (e: Event) => {
     e.preventDefault()
     contextLost = true
+    onContextLost()
   }
   canvas.addEventListener('webglcontextlost', onLost)
 
@@ -561,6 +563,10 @@ function createController(
   }
 }
 
+/** After a lost WebGL context: rebuild attempts, and the wait before each (times the attempt number). */
+const MAX_REBUILDS = 3
+const REBUILD_DELAY_MS = 600
+
 /** Lazy default export: `React.lazy(() => import('@/features/terrain/TerrainScene'))`. */
 export default function TerrainScene({ onReady, initialCamera, initialParams, className }: TerrainSceneProps) {
   const hostRef = useRef<HTMLDivElement>(null)
@@ -575,16 +581,39 @@ export default function TerrainScene({ onReady, initialCamera, initialParams, cl
     const host = hostRef.current
     if (!host) return
     const { initialCamera: c, initialParams: p } = initRef.current
-    let ctl: Controller
-    try {
-      ctl = createController(host, c ?? DEFAULT_CAMERA, { ...DEFAULT_PARAMS, ...p }, (api) => onReadyRef.current(api))
-    } catch (err) {
-      console.error('[TerrainScene] WebGL unavailable', err)
-      onReadyRef.current(null)
-      return
+    let ctl: Controller | null = null
+    let retry = 0
+    let attempts = 0
+    // The browser can take the WebGL context away (GPU reset, sleep and wake, too many canvases): the map would
+    // stay blank. Build the scene again on a fresh context instead, a few times at most, a moment later.
+    const build = () => {
+      ctl?.dispose()
+      ctl = null
+      try {
+        ctl = createController(
+          host,
+          c ?? DEFAULT_CAMERA,
+          { ...DEFAULT_PARAMS, ...p },
+          (api) => onReadyRef.current(api),
+          onLost,
+        )
+      } catch (err) {
+        console.error('[TerrainScene] WebGL unavailable', err)
+        onReadyRef.current(null)
+        onLost()
+      }
     }
+    const onLost = () => {
+      if (attempts >= MAX_REBUILDS) return
+      attempts += 1
+      onReadyRef.current(null)
+      window.clearTimeout(retry)
+      retry = window.setTimeout(build, REBUILD_DELAY_MS * attempts)
+    }
+    build()
     return () => {
-      ctl.dispose()
+      window.clearTimeout(retry)
+      ctl?.dispose()
       onReadyRef.current(null)
     }
   }, [])

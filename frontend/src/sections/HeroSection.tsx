@@ -79,6 +79,64 @@ export function HeroSection() {
   };
   const ready = useAppReady();
   const rootRef = useRef<HTMLDivElement>(null);
+  /** The video's part of the page is on screen: it plays only then (client feedback 2026-12-19). */
+  const [inView, setInView] = useState(false);
+
+  // ── Play on screen only, the sound following the scroll (client feedback 2026-12-19: "start when scrolled to,
+  //    stop once past, but let the sound fade as you scroll down so it never cuts off"). From the moment the hero
+  //    starts to come up (its top at 60% of the screen) until the whole story has left (its bottom at the top of
+  //    the screen, after the hold under the map's steam), the video plays. The volume rises over the way in, is
+  //    full while the video fills the screen, then falls (eased) over the shrink into the frame and the way out,
+  //    so it is silent by the time playback stops; the same in reverse coming back up. Browsers that ignore
+  //    `volume` (iOS Safari) simply play and stop with the scroll.
+  useGSAP(
+    () => {
+      const root = rootRef.current;
+      if (!root) return;
+      const fade = gsap.parseEase("sine.inOut");
+      const setVolume = (v: number) => {
+        const video = heroVideoRef.current;
+        if (video) video.volume = gsap.utils.clamp(0, 1, v);
+      };
+      // Measured after the hero intro's pin (created once the app is ready, above this on the page): refreshed
+      // first, these would miss its spacing and start a screen early (`refreshPriority: -1`).
+      // Way in: silent → full as the hero comes up to the top.
+      ScrollTrigger.create({
+        id: "hero-sound-in",
+        trigger: root,
+        refreshPriority: -1,
+        start: "top 60%",
+        end: "top top",
+        onUpdate: (self) => setVolume(fade(self.progress)),
+        onLeaveBack: () => setVolume(0),
+      });
+      // Way out: full → silent over the shrink and the hold.
+      ScrollTrigger.create({
+        id: "hero-sound-out",
+        trigger: root,
+        refreshPriority: -1,
+        start: "top top",
+        end: "bottom top",
+        onUpdate: (self) => setVolume(1 - fade(self.progress)),
+        onLeave: () => setVolume(0),
+      });
+      // Playback: the whole range.
+      ScrollTrigger.create({
+        id: "hero-play",
+        trigger: root,
+        refreshPriority: -1,
+        start: "top 60%",
+        end: "bottom top",
+        // From the scroll position itself: on a refresh `isActive` still holds the state from before it.
+        onToggle: (self) => setInView(self.isActive),
+        onRefresh: (self) => {
+          const y = self.scroll();
+          setInView(y >= self.start && y <= self.end);
+        },
+      });
+    },
+    { scope: rootRef },
+  );
 
   // ── Video placement (always on: it is layout, not decoration)
   useGSAP(
@@ -377,7 +435,7 @@ export function HeroSection() {
             >
               <BunnyBackgroundVideo
                 videoId={VIDEOS.hero}
-                play={ready}
+                play={ready && inView}
                 sound={soundOn}
                 onAudibleChange={setAudible}
                 mediaRef={heroVideoRef}
@@ -416,7 +474,7 @@ export function HeroSection() {
         {/* The event line, over the bottom of the full-bleed video; fades out as the video starts to shrink */}
         <div
           data-story-caption=""
-          className="pointer-events-none absolute inset-x-0 bottom-0 z-20 px-5 pt-24 pb-[clamp(1.5rem,5svh,3rem)] md:px-10"
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-20 pt-24 pr-20 pb-[clamp(1.5rem,5svh,3rem)] pl-5 md:px-10"
         >
           <div className="mx-auto flex max-w-[90rem] flex-col items-start gap-2 [text-shadow:0_1px_12px_var(--color-teal-night)]">
             <p className="font-caps text-[clamp(0.8rem,1vw,1rem)] leading-[1.4] font-semibold tracking-[0.22em] text-gold-pale uppercase">

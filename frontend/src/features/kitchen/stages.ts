@@ -9,18 +9,13 @@
  * Media without a source yet (`videoId` / `photo` unset) render as a placeholder frame; `note` says what to shoot
  * and shows on that frame in dev builds only. A video slot with a `photo` shows the photo until its clip exists.
  *
- * Kitchen photos: the client's picks (2026-12-18 list) from docs/references/Assest/[204] PHỞ VN - Ảnh & Video Web-1/
- * 5 bước/, exported to R2 as `kitchen/s<step>-<subject>-<DSCF number>`.
+ * Kitchen photos: the client's picks per step (sheet "Ảnh chọn web", 2026-12-19) from
+ * docs/references/Assest/[204] PHỞ VN - Ảnh & Video Web-1/5 Bước/; the spices from the same folder. Files: see
+ * content/photoLibrary.ts.
  */
-import { dishPhotos, hostedPhoto, type DishPhoto } from "@/content/dishPhotos";
+import { dishPhotos, type DishPhoto } from "@/content/dishPhotos";
+import { PHOTOS } from "@/content/photoLibrary";
 import { VIDEOS } from "@/content/videos";
-
-/**
- * A shot from the kitchen shoot, exported at 640 / 1024 / 1600 px wide. `height` is the 1600 file's: 1067 for the
- * 3:2 landscape frames (6240 × 4160 sources), 2400 for a portrait one.
- */
-const shot = (name: string, height = 1067) =>
-  hostedPhoto(`kitchen/${name}`, [640, 1024, 1600], height);
 
 export const STAGE_IDS = [
   "ingredients",
@@ -50,9 +45,9 @@ export type SpiceId = "cinnamon" | "starAnise" | "cardamom";
 
 /** Round spice photos (~140 px frames): one 480 px file each. */
 export const SPICE_PHOTOS: Readonly<Record<SpiceId, DishPhoto>> = {
-  cinnamon: hostedPhoto("kitchen/spice-cinnamon", [480], 320),
-  starAnise: hostedPhoto("kitchen/spice-star-anise", [480], 270),
-  cardamom: hostedPhoto("kitchen/spice-cardamom", [480], 300),
+  cinnamon: PHOTOS.spiceCinnamon,
+  starAnise: PHOTOS.spiceStarAnise,
+  cardamom: PHOTOS.spiceCardamom,
 };
 
 export interface MediaSpec {
@@ -125,7 +120,7 @@ export const STAGES: readonly StagePanel[] = [
         media: {
           type: "photo",
           note: "Ảnh lớn dọc · tỏi, ớt, hành treo, rổ nguyên liệu",
-          photo: shot("s1-market-9595", 2400),
+          photo: PHOTOS.dscf9595,
         },
         d: { x: 520, y: 90, w: 480, h: 660 },
         reveal: "wipe",
@@ -145,7 +140,7 @@ export const STAGES: readonly StagePanel[] = [
           type: "video",
           note: "Video · chợ sáng, chọn thịt bò · loop 6s",
           videoId: VIDEOS.kitchenIngredients,
-          photo: shot("s1-choosing-9586"),
+          photo: PHOTOS.dscf9586,
           focus: "65% 50%",
         },
         d: { x: 90, y: 540, w: 380, h: 250 },
@@ -159,7 +154,7 @@ export const STAGES: readonly StagePanel[] = [
         media: {
           type: "photo",
           note: "Ảnh · thịt, xương treo trên vách tre",
-          photo: shot("s1-meat-9625"),
+          photo: PHOTOS.dscf9625,
           focus: "45% 50%",
         },
         d: { x: 1040, y: 250, w: 220, h: 300 },
@@ -172,7 +167,7 @@ export const STAGES: readonly StagePanel[] = [
         media: {
           type: "photo",
           note: "Ảnh · bàn nguyên liệu: bánh phở, rau thơm, chanh, ớt",
-          photo: shot("s1-spread-9615"),
+          photo: PHOTOS.dscf9615,
           focus: "50% 65%",
         },
         d: { x: 1040, y: 580, w: 220, h: 170 },
@@ -201,7 +196,7 @@ export const STAGES: readonly StagePanel[] = [
           type: "video",
           note: "Video dọc toàn chiều cao · nồi nước dùng sôi lăn tăn, hơi nước bốc lên · loop 12s",
           videoId: VIDEOS.kitchenBroth,
-          photo: shot("s3-pot-9847"),
+          photo: PHOTOS.dscf9847,
           focus: "62% 50%",
         },
         d: { x: 470, y: 0, w: 480, h: 900 },
@@ -214,7 +209,7 @@ export const STAGES: readonly StagePanel[] = [
         media: {
           type: "photo",
           note: "Ảnh · muôi hớt bọt, cận cảnh mặt nước dùng",
-          photo: shot("s3-skimming-9758"),
+          photo: PHOTOS.dscf9758,
           focus: "40% 50%",
         },
         d: { x: 1010, y: 110, w: 330, h: 400 },
@@ -233,7 +228,7 @@ export const STAGES: readonly StagePanel[] = [
         media: {
           type: "video",
           note: "Video · nếm nước dùng · loop 6s",
-          photo: shot("s3-basket-9823"),
+          photo: PHOTOS.dscf9823,
         },
         d: { x: 1010, y: 640, w: 330, h: 170 },
         reveal: "slide",
@@ -260,7 +255,7 @@ export const STAGES: readonly StagePanel[] = [
           type: "video",
           note: "Video lớn · hành, gừng nướng trên than hồng, cận cảnh vỏ sém vàng · loop 10s",
           videoId: VIDEOS.kitchenAroma,
-          photo: shot("aroma-charring"),
+          photo: PHOTOS.dscf0065,
           focus: "35% 50%",
         },
         d: { x: 80, y: 90, w: 600, h: 720 },
@@ -310,7 +305,7 @@ export const STAGES: readonly StagePanel[] = [
           type: "video",
           note: "Video dọc · trần bánh phở trong rổ · loop 6s",
           videoId: VIDEOS.kitchenNoodles,
-          photo: shot("s4-herbs-bowl-9941"),
+          photo: PHOTOS.dscf9941,
           focus: "40% 50%",
         },
         d: { x: 560, y: 90, w: 300, h: 520 },
@@ -323,7 +318,7 @@ export const STAGES: readonly StagePanel[] = [
         media: {
           type: "photo",
           note: "Ảnh · thái thịt bò mỏng",
-          photo: shot("s4-slicing-9909"),
+          photo: PHOTOS.dscf9909,
           focus: "55% 50%",
         },
         d: { x: 890, y: 220, w: 260, h: 330 },
@@ -337,7 +332,7 @@ export const STAGES: readonly StagePanel[] = [
         media: {
           type: "photo",
           note: "Ảnh ngang · cắt tấm bánh phở",
-          photo: shot("s4-sheets-0702"),
+          photo: PHOTOS.dscf0702,
           focus: "50% 45%",
         },
         d: { x: 560, y: 640, w: 590, h: 170 },
@@ -360,7 +355,7 @@ export const STAGES: readonly StagePanel[] = [
         media: {
           type: "photo",
           note: "Ảnh · chan nước dùng vào bát",
-          photo: shot("s5-pouring-9855"),
+          photo: PHOTOS.dscf9855,
           focus: "55% 50%",
         },
         alt: "photoAlt",

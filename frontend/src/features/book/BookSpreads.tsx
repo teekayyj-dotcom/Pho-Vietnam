@@ -72,12 +72,7 @@ interface PageProps {
 function PhotoPage({ page, spine, eager, children }: PageProps) {
   const { t } = useTranslation("book");
   return (
-    <div
-      className="pho-page pho-photo-page"
-      data-spine={spine}
-      // The title page is printed on the cover's teal: the paper behind it matches, so no light rim shows.
-      data-tone={page === TITLE_PAGE ? "board" : undefined}
-    >
+    <div className="pho-page pho-photo-page" data-spine={spine}>
       <img
         src={page.src}
         srcSet={page.srcSet}
@@ -93,9 +88,16 @@ function PhotoPage({ page, spine, eager, children }: PageProps) {
   );
 }
 
-/** The blank inside of the front cover (spread 1, left): plain paper. */
+/** The blank inside of the front cover (spread 1, left): the cover's teal (client feedback 2026-12-19). */
 function BlankPage({ spine }: { spine: "left" | "right" }) {
-  return <div className="pho-page" data-spine={spine} aria-hidden="true" />;
+  return (
+    <div
+      className="pho-page"
+      data-spine={spine}
+      data-tone="board"
+      aria-hidden="true"
+    />
+  );
 }
 
 /** The title page, the first right-hand page. Its heading takes the focus on "Open". */

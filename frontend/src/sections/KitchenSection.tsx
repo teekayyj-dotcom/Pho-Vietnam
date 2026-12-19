@@ -10,7 +10,7 @@ import { useTranslation } from "react-i18next";
 
 import ribbonWave from "@/assets/identity/ribbon-wave.png";
 import chefPhoto from "@/assets/people/chef-quan.jpg";
-import { hostedPhoto } from "@/content/dishPhotos";
+import { PHOTOS } from "@/content/photoLibrary";
 import { LangRuns } from "@/features/journey/panels/LangRuns";
 import { EXIT_DIM_DONE, EXIT_SVH } from "@/features/terrain/useScrollTour";
 import { KitchenMedia } from "@/features/kitchen/KitchenMedia";
@@ -77,13 +77,13 @@ const MEDIA_RISE = 28;
 /**
  * The opening panel's right half (desktop): three dish photos, layered, in design px from the panel's right edge
  * and top (canvas 900 tall). `narrow`: left out on screens narrower than 3 : 2, where it would meet the words.
- * Photos: the client's styled shots (R2 `dish-media/`, see content/dishMedia.ts): phở tái from above, the phở cuốn
- * set under the coloured noodle sheets, phở bò Hà Nội on a bamboo mat.
+ * Photos: the client's styled shots (content/photoLibrary.ts): phở bò Hà Nội on a bamboo mat, the phở cuốn plate,
+ * phở gà with quẩy.
  */
 const INTRO_PHOTOS = [
   {
     id: "a",
-    photo: hostedPhoto("dish-media/tai-bowl-portrait", [640, 1024, 1600], 2133),
+    photo: PHOTOS.styledHaNoi,
     r: 120,
     t: 150,
     w: 380,
@@ -91,7 +91,7 @@ const INTRO_PHOTOS = [
   },
   {
     id: "b",
-    photo: hostedPhoto("dish-media/cuon-set", [640, 1024, 1600], 1163),
+    photo: PHOTOS.phoCuon,
     r: 440,
     t: 470,
     w: 250,
@@ -100,7 +100,7 @@ const INTRO_PHOTOS = [
   },
   {
     id: "c",
-    photo: hostedPhoto("dish-media/ha-noi-bowl", [640, 1024, 1600], 1600),
+    photo: PHOTOS.styledGa,
     r: 40,
     t: 560,
     w: 220,
